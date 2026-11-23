@@ -12,7 +12,7 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote
 from telegram_sources import CHANNELS, parse_public_channel
-from gpu_assessment import assess, signal, description
+from gpu_assessment import assess, signal, description as gpu_description
 from solo_intel import summary, source_quality
 from telegram_commands import process_commands
 from project_links import from_text, format_links
@@ -175,13 +175,13 @@ def main():
                 title = (item.findtext("title") or "").strip()
                 link = (item.findtext("link") or "").strip()
                 published = ts(item.findtext("pubDate"))
-                description = re.sub(r"<[^>]+>", " ", item.findtext("description") or "")
+                rss_description = re.sub(r"<[^>]+>", " ", item.findtext("description") or "")
                 if not title or not link or not published:
                     continue
                 if NOW - published > timedelta(days=7) or published > NOW + timedelta(days=1):
                     continue
                 results["rss:" + link] = {
-                    "title": title, "body": title + " " + html.unescape(description[:400]),
+                    "title": title, "body": title + " " + html.unescape(rss_description[:400]),
                     "url": link, "source": "2Miners — публикация",
                     "date": published.isoformat(), "kind": "news"}
                 count += 1
@@ -273,7 +273,7 @@ def main():
                 + item["title"][:160] + "\n"
                 + "Источник: " + item["source"] + "\n"
                 + "Дата публикации/создания: " + (item["date"] or "не определена") + "\n\n"
-                + description(item["body"], NOW) + "\n\n"
+                + gpu_description(item["body"], NOW) + "\n\n"
                 + summary(item["body"]) + "\n\n"
                 + ("🔗 ССЫЛКИ ИЗ АНОНСА (НЕ ПРОВЕРЕНЫ):\n"
                    + format_links(item.get("links")) + "\n\n"
