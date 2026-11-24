@@ -75,7 +75,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,6 +88,7 @@ jobs:
       - name: Test announcement parser
         run: python -m unittest -v test_radar_smoke.py test_telegram_sources.py test_gpu_assessment.py test_solo_intel.py test_telegram_commands.py test_project_links.py test_telegram_recipients.py test_project_facts.py test_research_agent.py test_daily_ai.py test_discovery_watch.py test_coin_filter.py test_extended_sources.py test_github_releases_source.py test_mineability.py test_network_evidence.py test_mining_economics.py test_pool_validation.py test_coincalculators_source.py test_evidence_alerts.py test_gpu_families.py test_gpu_readme_evidence.py test_chain_progress.py test_bitcointalk_threads.py test_explorer_source.py test_explorer_progress.py test_evm_rpc_source.py
       - name: Check announcements and notify Telegram
+        timeout-minutes: 8
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
@@ -97,6 +98,7 @@ jobs:
           DISCORD_CHANNEL_IDS: ${{ secrets.DISCORD_CHANNEL_IDS }}
         run: python radar.py
       - name: Remember seen announcements
+        if: ${{ always() && !cancelled() }}
         run: |
           if [ -f data/state.json ]; then
             git config user.name 'solo-radar-bot'
@@ -108,15 +110,16 @@ jobs:
                 git fetch origin main
                 if ! git rebase -X ours origin/main; then
                   git rebase --abort
-                  echo "::warning::Could not rebase state; will retry on next scan"
-                  break
+                  echo "::error::Could not rebase scan state"
+                  exit 1
                 fi
                 if git push origin HEAD:main; then
                   echo "Scan state saved"
                   break
                 fi
                 if [ "$attempt" -eq 3 ]; then
-                  echo "::warning::State push conflicted repeatedly; next scan will retry"
+                  echo "::error::State push conflicted repeatedly"
+                  exit 1
                 fi
               done
             fi
