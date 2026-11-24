@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime,timezone
 from discord_sources import parse_channels,parse_messages,fetch_channels
-from mining_scan_source import parse_directory,matches_for,refresh,catalog_discovery,market_watch,exchange_pairs
+from mining_scan_source import parse_directory,matches_for,refresh,catalog_discovery,market_watch,exchange_pairs,market_depth
 
 NOW=datetime(2026,11,20,9,0,tzinfo=timezone.utc)
 class DiscordTest(unittest.TestCase):
@@ -93,4 +93,18 @@ class MiningScanTest(unittest.TestCase):
   self.assertEqual(state["Gate"]["status"],"error")
   self.assertIn("NEB/USDT",state["Gate"]["known"])
   self.assertEqual(events,[])
+ def test_depth_simulates_partial_and_full_sales(self):
+  book={"bids":[["1","10"],["0.9","50"]],"asks":[["1.1","20"]]}
+  result=market_depth(book)
+  self.assertEqual(result["status"],"observed")
+  self.assertEqual(result["bid_depth_within_2pct_usdt"],10)
+  small,medium,large=result["sell_scenarios"]
+  self.assertEqual(small["proceeds_usdt"],10)
+  self.assertEqual(medium["proceeds_usdt"],46)
+  self.assertEqual(medium["slippage_percent"],8)
+  self.assertFalse(large["filled"])
+  self.assertIsNone(large["slippage_percent"])
+ def test_empty_and_crossed_book(self):
+  self.assertEqual(market_depth({"bids":[],"asks":[]})["status"],"empty_or_invalid_book")
+  self.assertEqual(market_depth({"bids":[[2,1]],"asks":[[1,1]]})["status"],"crossed_book")
 if __name__=="__main__":unittest.main()
