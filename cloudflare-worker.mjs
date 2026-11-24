@@ -152,7 +152,7 @@ function projectFactLines(key, item, options={}) {
   const created=shortDate(f.repo_created_utc || item.repo_created);
   const publication=shortDate(f.publication_utc || item.date);
   const updated=shortDate(f.repo_updated_utc || item.repo_updated);
-  const launch=shortDate(f.launch_claim_utc||w.launch_utc);
+  const launch=shortDate(f.launch_claim_utc);
   const algorithm=f.algorithm || algFromText(content);
   const ticker=f.ticker || firstMatching(content,/\b(?:ticker|symbol)\s*:\s*\$?([A-Za-z0-9]{2,12})\b/i);
   if (group==="gh") {
@@ -326,7 +326,7 @@ function navRows() {
 }
 function simpleFacts(item) {
   const f=item?.facts||{}, e=item?.economics||{}, w=item?.website_research||{};
-  const launch=shortDate(f.launch_claim_utc);
+  const launch=shortDate(f.launch_claim_utc||w.launch_utc);
   const stage=item?.mining_readiness?.stage;
   const activity=["rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported"].includes(stage);
   return [
