@@ -151,9 +151,15 @@ def main():
 
     results = {}
     ok = 0
+    source_health = {}
 
     # Multiple bounded GitHub searches. Creation ≠ launch; do not star/watch repositories.
-    github_results, github_ok = discover_github(fetch, NOW)
+    try:
+        github_results, github_ok = discover_github(fetch, NOW)
+    except Exception as exc:
+        print("GitHub discovery failed:", type(exc).__name__)
+        github_results, github_ok = {}, 0
+    source_health["github"] = {"successful_queries": github_ok, "items": len(github_results)}
     results.update(github_results)
     ok += github_ok
     print("GitHub discovery: sources:", github_ok, "repos:", len(github_results))
@@ -169,9 +175,12 @@ def main():
                     "url": f"https://bitcointalk.org/index.php?topic={topic}.0",
                     "source": "Bitcointalk ANN — дата первого сообщения не проверена",
                     "date": None, "kind": "announcement"}
-            ok += 1
+            if parser.topics:
+                ok += 1
+            source_health[url] = {"status": "ok" if parser.topics else "empty_parse", "items": len(parser.topics)}
             print("Bitcointalk source OK:", len(parser.topics))
         except Exception as exc:
+            source_health[url] = {"status": "error", "error": type(exc).__name__}
             print("Bitcointalk unavailable:", type(exc).__name__)
 
     # Industry RSS: publications are news evidence, not proof of actual block production.
@@ -227,8 +236,10 @@ def main():
             posts = parse_public_channel(fetch(url), channel, now=NOW)
             results.update(posts)
             ok += 1
+            source_health["telegram:" + channel] = {"status": "ok" if posts else "no_recent_parsed_posts", "items": len(posts)}
             print("Telegram public channel:", channel, "recent posts:", len(posts))
         except Exception as exc:
+            source_health["telegram:" + channel] = {"status": "error", "error": type(exc).__name__}
             print("Telegram public source unavailable:", channel, type(exc).__name__)
 
     # Discord requires an explicitly installed bot and permitted channel IDs.
@@ -242,6 +253,7 @@ def main():
           "authorized channels:", discord_status["success"],
           "posts:", discord_status["items"])
 
+    state["source_health"] = source_health
     # Retain project-specific URLs only when explicitly present in the source.
     for candidate in results.values():
         extracted = from_text(candidate.get("body") or "")
@@ -253,9 +265,18 @@ def main():
         # Still write connection state so greeting isn't repeated.
     seen = state.setdefault("topics", {})
     unseen = [(key, item) for key, item in results.items() if key not in seen]
+    pending = state.setdefault("pending_candidate_alerts", {})
     if ok and state.get("baseline_done"):
-        candidates = sorted(((assess(item["body"], NOW)["score"], key, item)
-                             for key, item in unseen), key=lambda x: x[0], reverse=True)
+        for key, item in unseen:
+            if classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
+                pending[key] = {"item": item, "queued_at": NOW.isoformat()}
+        for key, record in list(pending.items()):
+            queued = ts(record.get("queued_at"))
+            if not queued or NOW - queued > timedelta(days=7):
+                pending.pop(key, None)
+        save_state(state)
+        candidates = sorted(((assess(record["item"]["body"], NOW)["score"], key, record["item"])
+                             for key, record in pending.items()), key=lambda x: x[0], reverse=True)
         sent = 0
         for points, key, item in candidates:
             classification, exclusion = classify(key, item)
@@ -273,8 +294,11 @@ def main():
                   "|", "rejected: " + reason if reason else "alert: " + tier,
                   "|", item["url"])
             if reason:
+                if reason != "limit 3 alerts per run":
+                    pending.pop(key, None)
                 continue
-            notify(
+            try:
+                notify(
                 ("🚀 РАННИЙ GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН" if tier == "EARLY" else
                  "🪙 ПУЛ / НАКОПЛЕНИЕ — КАНДИДАТ, НЕ ПРОВЕРЕН" if tier == "HOLD" else
                  "🔎 GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН") + "\n\n"
@@ -289,9 +313,14 @@ def main():
                 + "Надёжность источника: " + source_quality(item) + "\n\n"
                 + "⚠️ Это не подтверждённый запуск и не совет майнить.\n"
                 + item["url"]
-            )
+                )
+            except RuntimeError as exc:
+                print("Candidate delivery failed; retained in queue:", key, type(exc).__name__)
+                continue
+            pending.pop(key, None)
             sent += 1
-        print("Alerts sent:", sent)
+            save_state(state)
+        print("Alerts sent:", sent, "pending:", len(pending))
     elif ok:
         state["baseline_done"] = True
         print("Baseline saved; old entries suppressed.")
