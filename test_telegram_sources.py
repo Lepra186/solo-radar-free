@@ -24,5 +24,10 @@ class TelegramPublicTests(unittest.TestCase):
     def test_landing_page_not_processed(self):
         self.assertEqual(parse_public_channel("<h1>Mining Release</h1>","miningrelease"), {})
 
+    def test_six_day_old_announcement_recovered(self):
+        body = '<div data-post="miningrelease/99"><div class="tgme_widget_message_text">Coin Name: Nova GPU KawPow blockchain</div><time datetime="2026-11-14T04:00:00Z"></time></div>'
+        items = parse_public_channel(body, "miningrelease", datetime(2026,11,20,5,tzinfo=timezone.utc))
+        self.assertIn("tg:miningrelease:99", items)
+
 if __name__ == "__main__":
     unittest.main()
