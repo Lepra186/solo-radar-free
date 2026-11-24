@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime,timezone
 from discord_sources import parse_channels,parse_messages,fetch_channels
-from mining_scan_source import parse_directory,matches_for,refresh
+from mining_scan_source import parse_directory,matches_for,refresh,catalog_discovery
 
 NOW=datetime(2026,11,20,9,0,tzinfo=timezone.utc)
 class DiscordTest(unittest.TestCase):
@@ -47,4 +47,19 @@ class MiningScanTest(unittest.TestCase):
  def test_stale_not_accepted(self):
   with self.assertRaises(ValueError):
    parse_directory({"meta":{"stale":True},"data":[]})
+ def test_catalog_discovery_baseline_and_delta(self):
+  first={"checked_at":"2026-11-20T08:00:00Z","coins":[{"name":"OldCoin","symbol":"OLD","algorithm":"KawPow"}]}
+  state,added=catalog_discovery(first,{},NOW)
+  self.assertEqual(added,[])
+  next_snapshot={"checked_at":"2026-11-20T08:55:00Z","coins":first["coins"]+[{"name":"NewCoin","symbol":"NEW","algorithm":"Ethash"}]}
+  state,added=catalog_discovery(next_snapshot,state,NOW)
+  self.assertEqual(len(added),1)
+  self.assertEqual(added[0]["symbol"],"NEW")
+  self.assertEqual(added[0]["status"],"new_catalog_entry_not_verified_launch")
+  _,again=catalog_discovery(next_snapshot,state,NOW)
+  self.assertEqual(again,[])
+ def test_catalog_discovery_rejects_old_snapshot(self):
+  state,added=catalog_discovery({"checked_at":"2026-11-19T08:00:00Z","coins":[{"name":"Old","symbol":"OLD","algorithm":"KawPow"}]}, {},NOW)
+  self.assertEqual(state,{})
+  self.assertEqual(added,[])
 if __name__=="__main__":unittest.main()
