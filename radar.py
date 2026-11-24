@@ -33,7 +33,7 @@ from explorer_source import verify as verify_public_explorers
 from explorer_progress import update as update_explorer_progress
 from evm_rpc_source import update as update_public_evm_rpc
 from discord_sources import fetch_channels as scan_discord
-from mining_scan_source import refresh as refresh_mining_scan, matches_for
+from mining_scan_source import refresh as refresh_mining_scan, matches_for, catalog_discovery
 from pool_validation import update as update_pool_directory, match_pools, stratum_by_coin, parsed as parse_pool_time
 from coincalculators_source import update as update_coin_calculators, matched as match_coin_calculators
 from evidence_alerts import transitions as evidence_transitions, confirmed as confirm_evidence_alert
@@ -446,6 +446,20 @@ def main():
     pool_catalog, updated_pool_catalog = refresh_mining_scan(fetch, state, NOW)
     if updated_pool_catalog:
         state["mining_scan"] = pool_catalog
+    discovery, new_catalog_entries = catalog_discovery(pool_catalog, state.get("pool_discovery"), NOW)
+    state["pool_discovery"] = discovery
+    if new_catalog_entries:
+        print("New GPU catalog entries:", len(new_catalog_entries))
+    save_state(state)
+    # Notify separately: catalog addition is not a confirmed mainnet or listing.
+    if updated_pool_catalog:
+        for asset_key, candidate in list((discovery.get("pending") or {}).items())[:3]:
+            try:
+                notify("⛏️ НОВАЯ ЗАПИСЬ В КАТАЛОГЕ ПУЛОВ — НЕ ПРОВЕРЕНА\n\n" + candidate["name"] + " (" + candidate["symbol"] + ")\nАлгоритм: " + candidate["algorithm"] + "\nПулов по каталогу: " + str(candidate["pools_reported"]) + "\nДата запуска сети неизвестна; SOLO и выплаты не проверены.\n" + candidate["source"])
+            except RuntimeError:
+                continue
+            discovery["pending"].pop(asset_key, None)
+            save_state(state)
     pool_matches = matches_for(seen,pool_catalog)
     for coin_key,info in pool_matches.items():
         seen[coin_key]["pool_evidence"] = info
