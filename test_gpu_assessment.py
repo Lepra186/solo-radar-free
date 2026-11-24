@@ -41,5 +41,10 @@ class GPUAssessmentTests(unittest.TestCase):
     def test_vendor_independent(self):
         self.assertNotIn("5070", description("GPU PoW mining", NOW))
 
+    def test_extended_launch_window(self):
+        self.assertEqual(signal("GPU KawPow PoW coin mainnet launch 2026-12-01 10:30 UTC", NOW), "EARLY")
+        self.assertEqual(signal("GPU KawPow PoW coin mainnet launch 2026-11-14 10:30 UTC", NOW), "EARLY")
+        self.assertNotEqual(signal("GPU KawPow PoW coin mainnet launch 2026-11-12 10:30 UTC", NOW), "EARLY")
+
 if __name__ == "__main__":
     unittest.main()
