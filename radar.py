@@ -114,6 +114,14 @@ def ts(value):
         except (ValueError, TypeError, IndexError):
             return None
 
+def save_state(state):
+    """Atomic checkpoint; never publish a partially written JSON file."""
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    temp = STATE.with_suffix(".tmp")
+    temp.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    temp.replace(STATE)
+
+
 def main():
     if not TOKEN or not CHAT:
         raise RuntimeError("Telegram secrets missing: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
@@ -378,6 +386,10 @@ def main():
         historic_item["coin_class"] = coin_class
         historic_item["coin_reason"] = coin_reason
         breakdown[coin_class] = breakdown.get(coin_class, 0) + 1
+    state["topics"] = seen
+    state["last_discovery"] = stamp if ok else state.get("last_discovery")
+    state["scan_health"] = {"status": "partial", "started_at": stamp, "sources_available": ok}
+    save_state(state)
     state["coin_filter_stats"] = breakdown
     print("Coin-only classification:", breakdown)
 
@@ -561,9 +573,10 @@ def main():
     print("Research agent: analyzed", len(seen), "records; shortlist:", len(shortlist),
           "daily delivery delegated to Daily OpenAI PoW Analyst")
 
-    state["last_scan"] = stamp
-    STATE.parent.mkdir(parents=True, exist_ok=True)
-    STATE.write_text(json.dumps(state, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if ok:
+        state["last_scan"] = stamp
+    state["scan_health"] = {"status": "complete" if ok else "no_sources", "started_at": stamp, "sources_available": ok}
+    save_state(state)
     print(f"Sources available: {ok}, items: {len(results)}, new items: {len(unseen)}")
 
 if __name__ == "__main__":
