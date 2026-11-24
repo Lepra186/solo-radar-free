@@ -376,9 +376,12 @@ export function renderMenu(view, state = {}, now = new Date()) {
     for(const name of ["Gate","SafeTrade"])lines.push(name+": "+(market[name]?.status==="ok"?"список пар получен":"нет подтверждённых данных"));
     for(const row of Object.values(state?.sale_checks?.rows||{})){
       const age=now.getTime()-Date.parse(row.checked_at||"");if(!Number.isFinite(age)||age<0||age>3600000)continue;
+      if(!row.name_match)continue;
       lines.push("",row.pair+" · "+row.exchange,row.name_match?"Название совпало; сеть не проверена":"Совпадение только по тикеру", "Пополнение: "+(row.deposit_chains?.length?row.deposit_chains.map(c=>c.chain+": "+(c.deposit_enabled?"открыто":"закрыто")).join("; "):"нет подтверждения"),"Покупатели: "+(row.depth?.status==="observed"?"есть заявки; цена "+row.depth.bid+" USDT":"не подтверждены"));
     }
     for(const [pair,p] of Object.entries(depth)){
+      // Legacy depth snapshots lack network identity and must not appear as sale routes.
+      if(p.identity_verified!==true)continue;
       const age=now.getTime()-Date.parse(p.checked_at||"");
       if(p.status!=="observed"||!Number.isFinite(age)||age<0||age>3600000)continue;
       const sale=(p.sell_scenarios||[]).find(x=>x.reference_usdt===50);
