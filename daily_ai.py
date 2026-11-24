@@ -89,24 +89,25 @@ def rules_only(items):
             "watchouts":["Рыночная ликвидность, премайн и возможность майнинга не подтверждены"]}
 
 def message(data):
-    lines=["🧠 SOLO RADAR • ЕЖЕДНЕВНЫЙ АНАЛИЗ",
-           "Режим: "+("OpenAI API" if data["mode"]=="openai" else "ПРАВИЛА (без ИИ)"),
-           "Проверено: "+data["generated_at"][:16].replace("T"," ")+" UTC",
-           "Кандидатов: "+str(data["candidate_count"]),"",data["summary"],""]
+    lines=["📋 SOLO RADAR • ЧТО МАЙНИТЬ СЕГОДНЯ?",
+           "", "🟡 Решение: не менять монету без проверки дохода и продажи.",
+           "Отчёт: "+data["generated_at"][:16].replace("T"," ")+" UTC",
+           "Интересных проектов: "+str(len(data["picks"])),""]
     if not data["picks"]:
-        lines.append("Обоснованных кандидатов пока нет.")
+        lines.append("Подходящих новых вариантов не найдено. Это не означает, что их нет.")
     for i,p in enumerate(data["picks"],1):
-        lines += [str(i)+". "+p["title"][:125],
-                  "Источник: "+p["source"]+(" • "+p["algorithm"] if p["algorithm"] else ""),
-                  "Почему: "+p["rationale"][:170],
-                  "Майнинг: "+p["mining"][:110],
-                  "Риски: "+p["risks"][:150],
-                  "Проверка добычи: "+str((p.get("mining_readiness") or {}).get("label") or "нет свежих доказательств"),
-                  "Экономика GPU-рига GTX 10xx / RTX 20xx–50xx: "+("условная оценка "+str(p["economics"]["expected_coin_day"])+" монет/сут" if isinstance((p.get("economics") or {}).get("expected_coin_day"),(float,int)) else "нет измеренного хешрейта/сетевых данных"),
-                  "Чистая прибыль: не подтверждена (нет достоверной цены продажи)",
-                  "Mainnet: "+(p["launch_claim"][:16].replace("T"," ")+" UTC (заявлено)" if p["launch_claim"] else "не подтверждён"),
-                  p["url"] or "Адрес не получен",""]
-    lines.append("⚠️ Это не инвестиционная рекомендация и не проверка блокчейна.")
+        e=p.get("economics") or {}
+        ready=(p.get("mining_readiness") or {}).get("stage")
+        active=ready in ("rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported")
+        lines += [str(i)+". "+p["title"][:100],
+                  "Действие: "+("изучить условия добычи" if active else "наблюдать"),
+                  "Запуск: "+(p["launch_claim"][:16].replace("T"," ")+" UTC (объявлен)" if p.get("launch_claim") else "дата неизвестна"),
+                  "Добыча: "+("есть признаки работы сети; выплаты не проверены" if active else "не подтверждена"),
+                  "Доход: "+(str(e["expected_coin_day"])+" монет/сут (оценка)" if isinstance(e.get("expected_coin_day"),(float,int)) else "пока нельзя рассчитать"),
+                  "Продажа: не подтверждена",
+                  p.get("url") or "Ссылка отсутствует",""]
+    lines += ["Подробности — /start → Все найденные монеты.",
+              "Метод анализа: "+("OpenAI" if data["mode"]=="openai" else "правила (без ИИ)")]
     return "\n".join(lines)[:3900]
 
 def main():
