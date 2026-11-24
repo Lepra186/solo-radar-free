@@ -91,11 +91,46 @@ export function sourceEntries(state, group) {
     .map(([key,item])=>({key,item}))
     .sort((a,b)=>String(b.item?.last_seen || b.item?.seen || "").localeCompare(String(a.item?.last_seen || a.item?.seen || "")));
 }
+// Merge only strong identity clues: same repository, same explorer URL,
+// or exact normalized name AND ticker. Never merge on ticker/algorithm alone.
+function identityKeys(key,item) {
+  const ids=[];
+  const repo=String(item.github?.name||"").toLowerCase().trim();
+  if(repo && /^(gh:|gh-)/.test(key))ids.push("repo:"+repo);
+  const explorer=cleanUrl(item.links?.explorer);
+  if(explorer){const u=new URL(explorer);ids.push("explorer:"+u.hostname.toLowerCase()+u.pathname.replace(/\/$/,""));}
+  const title=String(item.title||"");
+  const explicit=/Coin Name:\s*(.+?)\s+Ticker:\s*\$?([A-Za-z0-9]{2,12})\b/i.exec(title);
+  const bracket=/(?:^|\]\s*|—\s*)([A-Za-z0-9][A-Za-z0-9 ._-]{1,50}?)\s*\(([A-Za-z0-9]{2,12})\)/.exec(title);
+  const found=explicit||bracket;
+  if(found)ids.push("name:"+found[1].toLowerCase().replace(/[^a-z0-9]/g,"")+":"+found[2].toUpperCase());
+  return ids;
+}
+function coinLabel(item) {
+  const title=String(item.title||"");
+  const m=/Coin Name:\s*(.+?)\s+Ticker:\s*\$?([A-Za-z0-9]{2,12})\b/i.exec(title)||/(?:^|\]\s*|—\s*)([A-Za-z0-9][A-Za-z0-9 ._-]{1,50}?)\s*\(([A-Za-z0-9]{2,12})\)/.exec(title);
+  return m?m[1].trim()+" ("+m[2].toUpperCase()+")":title;
+}
 export function candidatesFromState(state) {
-  return Object.entries(state?.topics || {})
-    .filter(([key,item]) => potentialCoin(key,item))
-    .map(([key,item]) => ({key,item}))
-    .sort((a,b)=>String(b.item?.last_seen || b.item?.seen || "").localeCompare(String(a.item?.last_seen || a.item?.seen || "")));
+  const entries=Object.entries(state?.topics||{}).filter(([key,item])=>potentialCoin(key,item)).map(([key,item])=>({key,item,ids:identityKeys(key,item)}));
+  const groups=[];
+  for(const entry of entries){
+    const matches=groups.filter(g=>entry.ids.some(id=>g.ids.has(id)));
+    if(!matches.length){groups.push({ids:new Set(entry.ids),entries:[entry]});continue;}
+    const first=matches[0]; first.entries.push(entry);for(const id of entry.ids)first.ids.add(id);
+    for(const other of matches.slice(1)){first.entries.push(...other.entries);for(const id of other.ids)first.ids.add(id);groups.splice(groups.indexOf(other),1);}
+  }
+  const stages=["excluded","announcement_only","activity_reported","rpc_head_reported","height_advanced","rpc_height_advanced"];
+  return groups.map(g=>{
+    const sorted=g.entries.slice().sort((a,b)=>String(b.item.last_seen||b.item.seen||"").localeCompare(String(a.item.last_seen||a.item.seen||"")));
+    const primary=sorted[0];
+    const best=g.entries.slice().sort((a,b)=>stages.indexOf(b.item.mining_readiness?.stage)-stages.indexOf(a.item.mining_readiness?.stage))[0];
+    const labeled=sorted.find(x=>coinLabel(x.item)!==x.item.title)||primary;
+    const item={...primary.item,title:coinLabel(labeled.item),links:{},facts:{},source_records:sorted.map(x=>({key:x.key,source:sourceGroup(x.key,x.item),url:announcementUrl(x.key,x.item)}))};
+    for(const x of sorted.slice().reverse()){Object.assign(item.links,x.item.links||{});for(const [k,v] of Object.entries(x.item.facts||{}))if(v!==null&&v!==undefined&&v!==false&&v!=="")item.facts[k]=v;}
+    for(const k of ["mining_readiness","rpc_evidence","rpc_progress","network_evidence","pool_evidence","economics","pool_validation","chain_progress"])if(best.item[k])item[k]=best.item[k];
+    return {key:primary.key,item,aliases:sorted.map(x=>x.key)};
+  }).sort((a,b)=>String(b.item.last_seen||b.item.seen||"").localeCompare(String(a.item.last_seen||a.item.seen||"")));
 }
 function shortDate(raw) {
   if (!raw || typeof raw !== "string" || !Number.isFinite(Date.parse(raw))) return null;
@@ -403,9 +438,8 @@ export function renderMenu(view, state = {}, now = new Date()) {
   }
   if (view === "analysis") {
     const daily=state?.daily_analysis || {};
-    const picks=(Array.isArray(daily.picks)?daily.picks:[])
-      .filter(p=>p?.key && state?.topics?.[p.key] && potentialCoin(p.key,state.topics[p.key]))
-      .slice(0,4);
+    const used=new Set();
+    const picks=(Array.isArray(daily.picks)?daily.picks:[]).flatMap(p=>{const coin=list.find(x=>x.aliases.includes(p?.key));if(!coin||used.has(coin.key))return [];used.add(coin.key);return [{...p,title:coin.item.title,merged:coin.item}];}).slice(0,4);
     const updated=shortDate(daily.generated_at) || "ещё нет данных";
     const mode=daily.mode==="openai"?"OpenAI API":"Правила (без ИИ)";
     const lines=[
@@ -421,7 +455,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
         "Источник: "+String(p.source||"неизвестен"),
         "⚙️ "+String(p.algorithm||"Алгоритм неизвестен"),
         "🚀 "+(p.launch_claim?(shortDate(p.launch_claim)+" (заявлено)"):"Дата запуска неизвестна"),
-        ...simpleFacts(state.topics[p.key]).filter(x=>!x.startsWith("Запуск:")),"");
+        ...simpleFacts(p.merged||state.topics[p.key]).filter(x=>!x.startsWith("Запуск:")),"");
     }
     lines.push("Не доказаны работающий майнинг, ликвидность или рост цены.",
       "Отчёт обновляется GitHub Actions раз в сутки.");
@@ -441,7 +475,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
       "Последняя проверка: "+info.text,"",
       "🆕 Найдено за 7 дней: "+recent.length,
       "⏳ До запуска: "+Object.keys(state?.prelaunch_watch||{}).length,
-      "🎯 Активно отслеживаем: "+Object.keys(state?.tracked_projects||{}).length,
+      "🎯 Активно отслеживаем: "+list.filter(x=>x.aliases.some(k=>state?.tracked_projects?.[k])).length,
       "",...preview.flatMap(x=>[textFor(x.item.title),...simpleFacts(x.item).slice(0,3),""]),
       "Выбери раздел ниже."].join("\n"),reply_markup:{inline_keyboard:rows}};
   }
@@ -492,23 +526,22 @@ export function renderMenu(view, state = {}, now = new Date()) {
   }
   const trackedMatch=/^tracked:(\d{1,3})$/.exec(view);
   if (trackedMatch) {
-    const records=Object.entries(state?.tracked_projects||{})
-      .filter(([key])=>Boolean(state?.topics?.[key]) && potentialCoin(key,state.topics[key]))
-      .sort((a,b)=>(Number(b[1]?.score)||0)-(Number(a[1]?.score)||0));
+    const records=list.filter(x=>x.aliases.some(k=>state?.tracked_projects?.[k]))
+      .map(x=>[x.key,{item:x.item,score:Math.max(...x.aliases.map(k=>Number(state?.tracked_projects?.[k]?.score)||0))}])
+      .sort((a,b)=>b[1].score-a[1].score);
     const total=Math.max(1,Math.ceil(records.length/PAGE_SIZE));
     const page=Math.min(Number(trackedMatch[1]),total-1);
     const visible=records.slice(page*PAGE_SIZE,(page+1)*PAGE_SIZE);
     const lines=["🎯 АКТИВНОЕ ОТСЛЕЖИВАНИЕ",
-      "Подписка внутри радара: внешние аккаунты не затрагиваются.",
+      "Одна монета — одна карточка.",
       "Отслеживаем: "+records.length+" • Страница "+(page+1)+"/"+total,""];
     const rows=visible.map(([key,entry],i)=>{
-      const info=state.topics[key];
+      const info=entry.item;
       lines.push((page*PAGE_SIZE+i+1)+". "+textFor(info.title).slice(0,80),
-        "Источник: "+String(entry.source||"не определён"),
-        "Оценка данных: "+Number(entry.score||0),
+        "Источников: "+new Set((info.source_records||[]).map(x=>x.source)).size,
         ...simpleFacts(info).slice(0,3),"");
       const globalIndex=list.findIndex(x=>x.key===key);
-      return [btn("🔎 Проект "+(page*PAGE_SIZE+i+1),
+      return [btn("🔎 "+textFor(info.title).slice(0,40),
         globalIndex>=0?"coin:"+globalIndex+":"+page+":w":"home")];
     });
     if(!visible.length)lines.push("Пока нет проектов, прошедших автоматический фильтр.");
@@ -572,6 +605,8 @@ function renderProject(result,back,details=false) {
   const links=[];
   const announcement=announcementUrl(key,item);
   if (announcement) links.push(linkButton("📄 Первоисточник",announcement));
+  const sourceUrls=new Set(announcement?[announcement]:[]);
+  for(const source of (item.source_records||[])){if(source.url&&!sourceUrls.has(source.url)){links.push(linkButton(SOURCE_LABELS[source.source]||"Источник",source.url));sourceUrls.add(source.url);}}
   for (const [kind,label] of LINK_BUTTONS) {
     const url=cleanUrl(item?.links?.[kind]);
     if (url && url!==announcement) links.push(linkButton(label,url));
