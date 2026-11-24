@@ -129,7 +129,7 @@ export function candidatesFromState(state) {
     const item={...primary.item,title:coinLabel(labeled.item),links:{},facts:{},source_records:sorted.map(x=>({key:x.key,source:sourceGroup(x.key,x.item),url:announcementUrl(x.key,x.item)}))};
     for(const x of sorted.slice().reverse()){Object.assign(item.links,x.item.links||{});for(const [k,v] of Object.entries(x.item.facts||{}))if(v!==null&&v!==undefined&&v!==false&&v!=="")item.facts[k]=v;}
     const site=sorted.find(x=>x.item.website_research?.status==="developer_claims");if(site)item.website_research=site.item.website_research;
-    for(const k of ["mining_readiness","rpc_evidence","rpc_progress","network_evidence","pool_evidence","economics","pool_validation","chain_progress","website_research"])if(best.item[k])item[k]=best.item[k];
+    for(const k of ["mining_readiness","rpc_evidence","rpc_progress","network_evidence","pool_evidence","economics","pool_validation","chain_progress","website_research","opportunity"])if(best.item[k])item[k]=best.item[k];
     return {key:primary.key,item,aliases:sorted.map(x=>x.key)};
   }).sort((a,b)=>String(b.item.last_seen||b.item.seen||"").localeCompare(String(a.item.last_seen||a.item.seen||"")));
 }
@@ -318,6 +318,7 @@ function navRows() {
   return [
     [btn("📋 Что майнить сегодня?", "analysis")],
     [btn("🆕 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
+    [btn("🛠 Новости майнеров", "miners")],
     [btn("🎯 Перспективные проекты", "tracked:0")],
     [btn("🪙 Все найденные монеты", "watch:0")],
     [btn("💵 Где продать", "markets"),btn("📡 Работа бота", "status")],
@@ -325,16 +326,16 @@ function navRows() {
   ];
 }
 function simpleFacts(item) {
-  const f=item?.facts||{}, e=item?.economics||{}, w=item?.website_research||{};
+  const f=item?.facts||{}, e=item?.economics||{}, w=item?.website_research||{}, o=item?.opportunity||{};
   const launch=shortDate(f.launch_claim_utc||w.launch_utc);
   const stage=item?.mining_readiness?.stage;
   const activity=["rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported"].includes(stage);
   return [
-    "Решение: "+(activity?"изучить условия добычи":"наблюдать, не переключать риг без проверки"),
+    "Решение: "+(o.action||(activity?"изучить условия добычи":"наблюдать, не переключать риг без проверки")),
     "Запуск: "+(launch?launch+" (объявлен)":w.launch_date?w.launch_date+" (по сайту проекта)":"дата неизвестна"),
     "Добыча: "+(activity?"есть признаки работы сети; выплаты не проверены":"пока не подтверждена"),
     "Доход: "+(Number.isFinite(e.expected_coin_day)?e.expected_coin_day+" монет/сут (оценка)":"пока нельзя рассчитать"),
-    "Продажа: не подтверждена",
+    "Продажа: "+(o.sale||"не подтверждена"),
     ...(w.block_reward?["Награда: "+w.block_reward+" за блок (по сайту)"]:[]),
     ...(Number.isFinite(w.pool_fee_percent)?["Комиссия пула: "+w.pool_fee_percent+"% (по сайту)"]:[])
   ];
@@ -364,11 +365,19 @@ export function renderMenu(view, state = {}, now = new Date()) {
     const entries=Object.values(state?.prelaunch_watch||{}).slice(0,12);
     return {text:["⏳ ЖДЁМ ЗАПУСКА","",...(entries.length?entries.flatMap((p,i)=>[(i+1)+". "+textFor(p.title),"Добыча пока не подтверждена.",""]):["Пока нет проектов в этом списке."]),"Не переключай риг только на основании анонса."].join("\n"),reply_markup:{inline_keyboard:[...entries.map((p,i)=>cleanUrl(p.url)?[linkButton("Анонс "+(i+1),cleanUrl(p.url))]:[]).filter(r=>r.length),[btn("🏠 Меню","home")]]}};
   }
+  if(view==="miners"){
+    const rows=Object.values(state?.miner_signals?.findings||{}).sort((a,b)=>String(b.published_at).localeCompare(String(a.published_at))).slice(0,5);
+    return {text:["🛠 НОВОСТИ МАЙНЕРОВ","","Поддержка новой монеты в программе — повод проверить проект, а не доказательство запуска.",...rows.flatMap(x=>["",textFor(x.miner)+" · "+textFor(x.title),...(x.lines||[]).slice(0,2)]),...(rows.length?[]:["Пока нет свежих сведений."])].join("\n").slice(0,3900),reply_markup:{inline_keyboard:[...rows.map((x,i)=>[linkButton("Обновление "+(i+1),x.url)]),[btn("🏠 Меню","home")]]}};
+  }
   if(view==="markets"){
     const market=state?.exchange_watch||{};
     const depth=state?.liquidity_watch?.Gate||{};
     const lines=["💵 ГДЕ ПРОДАТЬ","","Совпадение тикера не доказывает, что это нужная монета."];
     for(const name of ["Gate","SafeTrade"])lines.push(name+": "+(market[name]?.status==="ok"?"список пар получен":"нет подтверждённых данных"));
+    for(const row of Object.values(state?.sale_checks?.rows||{})){
+      const age=now.getTime()-Date.parse(row.checked_at||"");if(!Number.isFinite(age)||age<0||age>3600000)continue;
+      lines.push("",row.pair+" · "+row.exchange,row.name_match?"Название совпало; сеть не проверена":"Совпадение только по тикеру", "Пополнение: "+(row.deposit_chains?.length?row.deposit_chains.map(c=>c.chain+": "+(c.deposit_enabled?"открыто":"закрыто")).join("; "):"нет подтверждения"),"Покупатели: "+(row.depth?.status==="observed"?"есть заявки; цена "+row.depth.bid+" USDT":"не подтверждены"));
+    }
     for(const [pair,p] of Object.entries(depth)){
       const age=now.getTime()-Date.parse(p.checked_at||"");
       if(p.status!=="observed"||!Number.isFinite(age)||age<0||age>3600000)continue;
@@ -733,7 +742,7 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|diagnostics|prelaunch|markets|help|analysis|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         return new Response("OK");
       }
     } else if (command) {
