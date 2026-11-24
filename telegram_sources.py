@@ -55,7 +55,7 @@ def parse_public_channel(body, channel, now=None):
             published = published.astimezone(timezone.utc)
         except ValueError:
             continue
-        if not timedelta(0) <= now - published <= timedelta(hours=72):
+        if not timedelta(0) <= now - published <= timedelta(days=7):
             continue
         parser = Text()
         parser.feed(fragment)
