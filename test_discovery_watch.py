@@ -23,6 +23,18 @@ class GitHubDiscoveryTests(unittest.TestCase):
         self.assertEqual(found["gh:101"]["github"]["stars"],7)
         self.assertEqual(found["gh:101"]["kind"],"repository")
         self.assertIn("repo_created",found["gh:101"])
+    def test_prelaunch_search_accepts_active_older_repository(self):
+        old=dict(REPO,created_at="2026-09-01T08:00:00Z")
+        calls=[]
+        def fetch(url):
+            calls.append(unquote(url))
+            return json.dumps({"items":[old]})
+        found,count=gather(fetch,NOW,prelaunch=True)
+        self.assertEqual(count,7)
+        self.assertEqual(len(calls),7)
+        self.assertIn("gh:101",found)
+        self.assertTrue(any("pushed:" in url for url in calls))
+
     def test_public_repo_update_without_following(self):
         topics={"gh:101":{"url":REPO["html_url"],"kind":"repository","title":"GPU PoW coin",
                  "github":{"name":REPO["full_name"]}}}
