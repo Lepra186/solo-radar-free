@@ -66,16 +66,25 @@ def extract(raw,url):
 
 def enrich(topics,now,fetch=public_page,limit=2):
     checked=found=0; cache={}
+    # Reuse only fresh results for the exact same source URL, preserving timestamp.
+    for item in topics.values():
+        if not isinstance(item,dict):continue
+        old=item.get("website_research") or {}
+        url=old.get("source_url")
+        try: last=datetime.fromisoformat(old.get("checked_at",""))
+        except (ValueError,TypeError):continue
+        if isinstance(url,str) and last.tzinfo and timedelta(0)<=now-last<timedelta(hours=12):
+            if url not in cache or last>datetime.fromisoformat(cache[url]["checked_at"]):cache[url]=old
     for key,item in topics.items():
-        if checked>=limit:break
         if not isinstance(item,dict) or not is_coin(key,item):continue
         url=(item.get("github") or {}).get("homepage") or (item.get("links") or {}).get("website")
         if not isinstance(url,str):continue
         old=item.get("website_research") or {}
         try: last=datetime.fromisoformat(old.get("checked_at",""))
         except (ValueError,TypeError):last=None
-        if last and last.tzinfo and timedelta(0)<=now-last<timedelta(hours=12):continue
+        if old.get("source_url")==url and last and last.tzinfo and timedelta(0)<=now-last<timedelta(hours=12):continue
         if url not in cache:
+            if checked>=limit:continue
             checked+=1
             try:
                 result,links=extract(fetch(url),url)
@@ -89,6 +98,7 @@ def enrich(topics,now,fetch=public_page,limit=2):
                     except Exception:pass
                 cache[url]=result
             except Exception as exc:cache[url]={"status":"unavailable","source_url":url,"error":type(exc).__name__}
-        item["website_research"]={**cache[url],"checked_at":now.isoformat()}
+            cache[url]["checked_at"]=now.isoformat()
+        item["website_research"]=dict(cache[url])
         if cache[url]["status"]=="developer_claims":found+=1
     return {"sites_checked":checked,"records_enriched":found}
