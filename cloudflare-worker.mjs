@@ -409,7 +409,8 @@ export function renderMenu(view, state = {}, now = new Date()) {
     const updated=shortDate(daily.generated_at) || "ещё нет данных";
     const mode=daily.mode==="openai"?"OpenAI API":"Правила (без ИИ)";
     const lines=[
-      "🧠 SOLO RADAR • СУТОЧНЫЙ АНАЛИЗ",
+      "📋 ЧТО МАЙНИТЬ СЕГОДНЯ?",
+      "Решение: не переключать риг без подтверждённой доходности.",
       "Режим: "+mode,
       "📅 Отчёт: "+updated,
       "📂 Кандидатов просмотрено: "+String(daily.candidate_count||0),
@@ -419,10 +420,8 @@ export function renderMenu(view, state = {}, now = new Date()) {
       lines.push((i+1)+". "+textFor(p.title).slice(0,125),
         "Источник: "+String(p.source||"неизвестен"),
         "⚙️ "+String(p.algorithm||"Алгоритм неизвестен"),
-        "🚀 "+(p.launch_claim?(shortDate(p.launch_claim)+" (заявлено)"):"Mainnet не подтверждён"),
-        "✅ "+String(p.rationale||"требуются данные").slice(0,160),
-        "🧪 "+String(p?.mining_readiness?.label||"Добыча не проверена").slice(0,110),
-        "⚠️ "+String(p.risks||"риски требуют проверки").slice(0,140),"");
+        "🚀 "+(p.launch_claim?(shortDate(p.launch_claim)+" (заявлено)"):"Дата запуска неизвестна"),
+        ...simpleFacts(state.topics[p.key]).filter(x=>!x.startsWith("Запуск:")),"");
     }
     lines.push("Не доказаны работающий майнинг, ликвидность или рост цены.",
       "Отчёт обновляется GitHub Actions раз в сутки.");
@@ -507,7 +506,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
       lines.push((page*PAGE_SIZE+i+1)+". "+textFor(info.title).slice(0,80),
         "Источник: "+String(entry.source||"не определён"),
         "Оценка данных: "+Number(entry.score||0),
-        ...projectFactLines(key,info,{compact:true}),"");
+        ...simpleFacts(info).slice(0,3),"");
       const globalIndex=list.findIndex(x=>x.key===key);
       return [btn("🔎 Проект "+(page*PAGE_SIZE+i+1),
         globalIndex>=0?"coin:"+globalIndex+":"+page+":w":"home")];
@@ -526,7 +525,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
     const isRecent = pageMatch[1] === "recent";
     const pool = isRecent ? list.filter(x => {
       const stamp = Date.parse(String(x.item?.seen || ""));
-      return Number.isFinite(stamp) && 0 <= now.getTime()-stamp && now.getTime()-stamp <= 72*3600*1000;
+      return Number.isFinite(stamp) && 0 <= now.getTime()-stamp && now.getTime()-stamp <= 7*86400*1000;
     }) : list;
     const totalPages = Math.max(1, Math.ceil(pool.length / PAGE_SIZE));
     const page = Math.min(Number(pageMatch[2]), totalPages-1);
@@ -549,7 +548,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
         "🕒 Скан: "+info.text+(info.stale?" ⚠️":""),
         "", ...(pool.length?pool.slice(start,start+PAGE_SIZE).flatMap((x,i)=>[
           (start+i+1)+". "+textFor(x.item.title).slice(0,85),
-          ...projectFactLines(x.key,x.item,{compact:true}), ""
+          ...simpleFacts(x.item).slice(0,3), ""
         ]):["Сейчас в этом разделе записей нет."]),
         "Выбери номер кнопкой для ссылок.",
         "⚠️ Даты mainnet — только заявления, не подтверждение работающей сети."].join("\n").slice(0,3900),
@@ -587,12 +586,12 @@ function renderProject(result,back,details=false) {
     kind==="news" || ["pool","rss"].includes(group)?"Новость не подтверждает запуск GPU-монеты.":
     "Данные из анонса не проверены.";
   return {
-    text:["🔎 ПУБЛИКАЦИЯ • "+SOURCE_LABELS[group], "",
+    text:["🪙 КАРТОЧКА МОНЕТЫ • "+SOURCE_LABELS[group], "",
       textFor(item.title).slice(0,180), "",
       ...(details?projectFactLines(key,item):simpleFacts(item)),
       "👀 Впервые найдено радаром: "+(shortDate(item.seen) || "неизвестно"),
       "🔗 Доступных ссылок: "+links.length, "",
-      "⚠️ "+note+" Проверяй кошельки, пулы и Discord перед использованием."].join("\n"),
+      "⚠️ "+(details?note:"Ссылки и возможность добычи требуют проверки.")].join("\n"),
     reply_markup:{inline_keyboard:rows}
   };
 }
@@ -695,7 +694,7 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|help|analysis|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|status|diagnostics|prelaunch|markets|help|analysis|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         return new Response("OK");
       }
     } else if (command) {
