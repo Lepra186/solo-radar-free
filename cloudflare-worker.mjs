@@ -307,6 +307,8 @@ export function renderMenu(view, state = {}, now = new Date()) {
         ...(state?.scan_health ? ["🩺 Последняя попытка: "+({complete:"завершена",partial:"частично сохранена",no_sources:"источники недоступны"}[state.scan_health.status]||"неизвестно")+" • источников: "+Number(state.scan_health.sources_available||0)] : []),
         "🔍 Записей в истории: " + Object.keys(state?.topics || {}).length,
         "🪙 GPU PoW на наблюдении: " + list.length,
+        "🧪 До mainnet (не проверены): "+Object.keys(state?.prelaunch_watch||{}).length,
+        "📨 Очередь уведомлений: "+Object.keys(state?.pending_candidate_alerts||{}).length,
         "🧪 Активность сети по внешним данным: "+
             Number(state?.mining_readiness_counts?.activity_reported||0),
         "📈 Рост высоты между снимками: "+Number(state?.mining_readiness_counts?.height_advanced||0),
