@@ -284,7 +284,7 @@ function navRows() {
     [btn("🆕 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
     [btn("🎯 Перспективные проекты", "tracked:0")],
     [btn("🪙 Все найденные монеты", "watch:0")],
-    [btn("💵 Где продать", "markets"),btn("🟢 Работа бота", "status")],
+    [btn("💵 Где продать", "markets"),btn("📡 Работа бота", "status")],
     [btn("ℹ️ Как пользоваться", "help")],
   ];
 }
@@ -314,7 +314,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
-    return {text:["📡 РАБОТА БОТА","",good?"🟢 Поиск работает":info.stale?"🔴 Данные устарели":"🟡 Проверка не завершена",
+    return {text:["📡 РАБОТА БОТА","",good?"🟢 Поиск работает":info.stale?"🔴 Сканирование: устарело":"🟡 Проверка не завершена",
       "Последняя успешная проверка: "+info.text,
       "Источников ответило: "+Number(state?.scan_health?.sources_available||0),
       "Монет на наблюдении: "+list.length,
@@ -393,7 +393,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
         "🆕 Последние — недавно замеченные записи",
         "📊 Статус — время последнего сканирования",
         "🔗 В карточке проекта — ссылки на анонс, Discord, пул и другие ресурсы, если они сохранены.",
-        "🧠 Суточный анализ — отбор монет по проверяемым правилам, без OpenAI.",
+        "📋 Что майнить сегодня — краткий отчёт. Технические данные находятся в карточках монет.",
         "",
         "Команды: /start /latest /status /help /analysis",
         "⚠️ Найденные ссылки и заявления проектов не проверены на безопасность.",
@@ -414,7 +414,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
       "Режим: "+mode,
       "📅 Отчёт: "+updated,
       "📂 Кандидатов просмотрено: "+String(daily.candidate_count||0),
-      "",String(daily.summary||"Первый отчёт ещё не сформирован."),""
+      "",(daily.generated_at?"Подходящие проекты ниже.":"Первый отчёт ещё не сформирован."),""
     ];
     for (const [i,p] of picks.entries()) {
       lines.push((i+1)+". "+textFor(p.title).slice(0,125),
