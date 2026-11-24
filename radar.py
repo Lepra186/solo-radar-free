@@ -19,6 +19,7 @@ from project_links import from_text, format_links
 from telegram_recipients import parse_recipients
 from project_facts import get_facts
 from website_research import enrich as enrich_websites
+from opportunity_review import miner_signals, sale_checks, decision
 from coin_filter import classify, is_coin
 from research_agent import analyze, report
 from github_discovery import gather as discover_github, refresh_tracked
@@ -607,6 +608,8 @@ def main():
 
     state["website_research_status"]=enrich_websites(seen,NOW,limit=2)
     print("Project website research:",state["website_research_status"])
+    state["miner_signals"]=miner_signals(fetch,state.get("miner_signals"),NOW)
+    state["sale_checks"]=sale_checks(fetch,seen,markets,state.get("sale_checks"),NOW)
     readiness_counts=evaluate_all(seen,NOW)
     state["mining_readiness_counts"]=readiness_counts
     print("GPU mining readiness:",readiness_counts)
@@ -624,6 +627,10 @@ def main():
             print("Evidence alert delivery failed:",type(exc).__name__)
     state["evidence_history"]=evidence_history
 
+    for key,item in seen.items():
+        if item.get("coin_class")=="coin_candidate":
+            item["opportunity"]=decision(item,state["sale_checks"].get("rows",{}),NOW)
+    save_state(state)
     economic_counts=calculate_all(seen,NOW)
     state["mining_economics_counts"]=economic_counts
     print("All-generation GPU rig economics:",economic_counts)
