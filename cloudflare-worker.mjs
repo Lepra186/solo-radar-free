@@ -304,6 +304,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
         "",
         "🟢 Telegram: отвечает через Cloudflare",
         "🕒 Сканирование: " + info.text + (info.stale?" ⚠️ устарело":""),
+        ...(state?.scan_health ? ["🩺 Последняя попытка: "+({complete:"завершена",partial:"частично сохранена",no_sources:"источники недоступны"}[state.scan_health.status]||"неизвестно")+" • источников: "+Number(state.scan_health.sources_available||0)] : []),
         "🔍 Записей в истории: " + Object.keys(state?.topics || {}).length,
         "🪙 GPU PoW на наблюдении: " + list.length,
         "🧪 Активность сети по внешним данным: "+
@@ -613,7 +614,42 @@ async function api(env,method,payload) {
   if (!body.ok) throw Error("Telegram "+method+" failed");
   return body;
 }
+// Fixed repository and workflow: no user-supplied dispatch targets.
+export async function watchdog(env, now=new Date(), request=fetch) {
+  const token=env.GITHUB_RADAR_TOKEN;
+  if (!token) return "not_configured";
+  const base="https://api.github.com/repos/Lepra186/solo-radar-free/actions/workflows/solo-radar.yml";
+  const headers={"Authorization":"Bearer "+token,"Accept":"application/vnd.github+json",
+    "User-Agent":"SOLO-Radar-Watchdog","X-GitHub-Api-Version":"2022-11-28"};
+  const response=await request(STATE_URL+"?watchdog="+Math.floor(now.getTime()/300000),
+    {headers:{"User-Agent":"SOLO-Radar-Watchdog"},cf:{cacheTtl:0,cacheEverything:false}});
+  let stamp=NaN;
+  if(response.ok) {
+    const state=await response.json();
+    stamp=Date.parse(state.last_scan||"");
+  }
+  if(Number.isFinite(stamp)&&stamp<=now.getTime()&&now.getTime()-stamp<20*60000) return "fresh";
+  // Check each active status separately; completed runs cannot hide queued runs.
+  for(const status of ["queued","in_progress","pending","waiting","requested"]) {
+    const result=await request(base+"/runs?status="+status+"&per_page=1",{headers});
+    if(!result.ok) throw Error("GitHub status HTTP "+result.status);
+    if((await result.json()).total_count>0) return "already_running";
+  }
+  const recent=await request(base+"/runs?per_page=1",{headers});
+  if(!recent.ok) throw Error("GitHub history HTTP "+recent.status);
+  const last=(await recent.json()).workflow_runs?.[0];
+  if(last&&now.getTime()-Date.parse(last.created_at)<15*60000) return "cooldown";
+  const launch=await request(base+"/dispatches",{method:"POST",headers:{...headers,"Content-Type":"application/json"},
+    body:JSON.stringify({ref:"main"})});
+  if(!launch.ok) throw Error("GitHub dispatch HTTP "+launch.status);
+  return "dispatched";
+}
 export default {
+  async scheduled(controller,env,ctx) {
+    ctx.waitUntil(watchdog(env,new Date(controller.scheduledTime)).then(result=>{
+      console.log("Radar watchdog:",result);
+    }).catch(error=>console.error("Radar watchdog failed:",error.message)));
+  },
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     if (path==="/health" && request.method==="GET") return new Response("SOLO Radar webhook online");
