@@ -87,7 +87,7 @@ test("main menu is compact without individual source buttons",()=>{
   for (const key of ["tg","gh","btt","pool","rss","dc"]) {
     assert.ok(!menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="source:"+key+":0"),key);
   }
-  assert.match(menu.text,/Источники: GitHub, публичные Telegram-анонсы/);
+  assert.match(menu.text,/ГЛАВНОЕ СЕЙЧАС/);
   assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="watch:0"));
   assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="analysis"));
 });
@@ -129,7 +129,7 @@ test("GitHub list preview distinguishes repository creation from mainnet",()=>{
   assert.match(page.text,/Репозиторий создан: 2026-11-17 12:00 UTC/);
   assert.match(page.text,/Алгоритм: Ethash/);
   assert.doesNotMatch(page.text,/Заявлен mainnet/);
-  const detail=renderMenu("entry:gh:0:0",s,now);
+  const detail=renderMenu("detail:gh%3A123",s,now);
   assert.match(detail.text,/Mainnet: дата не указана/);
 });
 test("Telegram source list shows post timestamp and announced launch",()=>{
@@ -163,17 +163,15 @@ test("home /start shows project facts and direct project buttons",()=>{
   "btt:200":{title:"[ANN] Some GPU PoW new coin Ethash",seen:"2026-11-17T10:00:00Z"}
  }};
  const home=renderMenu("home",sample,now);
- assert.match(home.text,/Репозиторий создан: 2026-11-18 10:00 UTC/);
- assert.match(home.text,/Публикация: 2026-11-19 09:00 UTC/);
- assert.match(home.text,/Заявлен mainnet: 2026-11-22 14:00 UTC/);
- assert.match(home.text,/Алгоритм: KawPow/);
- assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.text==="🔎 Проект 1"));
- assert.match(home.text,/Даты репозиториев ≠ даты запуска сети/);
+ assert.match(home.text,/ГЛАВНОЕ СЕЙЧАС/);
+ assert.match(home.text,/Запуск: 2026-11-22 14:00 UTC/);
+ assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data.startsWith("coin:")));
+ assert.doesNotMatch(home.text,/Репозиторий создан/);
 });
 test("home handles missing metadata without guessing dates",()=>{
  const s={topics:{"gh:19":{title:"repo GPU PoW cryptocurrency mining Ethash",body:"GPU PoW cryptocurrency mining Ethash blockchain",kind:"repository"}}};
  const home=renderMenu("home",s,now);
- assert.match(home.text,/дата не получена/);
+ assert.match(home.text,/Найдено за 7 дней: 0/);
  assert.doesNotMatch(home.text,/Заявлен mainnet:/);
 });
 
@@ -195,7 +193,7 @@ test("daily report without key is labeled not AI and hides unknown launch",()=>{
    summary:"Rule check",picks:[{key:"btt:111",title:"GPUPoW",source:"GitHub",risks:"unknown"}]};
  const result=renderMenu("analysis",{...state,daily_analysis:data},now);
  assert.match(result.text,/Правила \(без ИИ\)/);
- assert.match(result.text,/Mainnet не подтверждён/);
+ assert.match(result.text,/Дата запуска неизвестна/);
  assert.doesNotMatch(result.text,/null \(заявлено\)/);
 });
 
@@ -233,7 +231,10 @@ test("coin detail exposes honest rig-power sensitivity without fake income",()=>
         {wall_power_w:250,eur_day:0.60},{wall_power_w:300,eur_day:0.72}],
       required:["замер RTX 5070 Ti на этом алгоритме (HiveOS)","награда за блок"]}};
  const s={topics:{"btt:80":project}};
- const page=renderMenu("coin:0:0:w",s,now);
+ const brief=renderMenu("coin:0:0:w",s,now);
+ assert.match(brief.text,/Доход: пока нельзя рассчитать/);
+ assert.doesNotMatch(brief.text,/200 Вт/);
+ const page=renderMenu("detail:btt%3A80",s,now);
  assert.match(page.text,/200 Вт → 0\.48 €\/сут/);
  assert.match(page.text,/Добыча за сутки: нет замеров карт и\/или сетевых данных/);
  assert.match(page.text,/Чистая прибыль: нельзя определить/);
@@ -266,4 +267,12 @@ test("watchdog skips active run and refuses dispatch on API failure",async()=>{
  const state={ok:true,json:async()=>({last_scan:"2026-11-24T10:00:00Z"})};
  assert.equal(await watchdog({GITHUB_RADAR_TOKEN:"test"},now,async url=>url.includes("raw.githubusercontent")?state:{ok:true,json:async()=>({total_count:1})}),"already_running");
  await assert.rejects(watchdog({GITHUB_RADAR_TOKEN:"test"},now,async url=>url.includes("raw.githubusercontent")?state:{ok:false,status:403}),/403/);
+});
+
+test("new simple navigation retains diagnostics and safe market warnings",()=>{
+ const menu=renderMenu("home",state,now);
+ for(const v of ["prelaunch","markets","status"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
+ assert.match(renderMenu("markets",state,now).text,/не доказывает/);
+ assert.match(renderMenu("status",state,now).text,/устарели/);
+ assert.ok(renderMenu("status",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="diagnostics"));
 });
