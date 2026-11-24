@@ -183,7 +183,7 @@ test("daily AI menu and command show report with source links",()=>{
           risks:"нет реального хешрейта",url:"https://t.me/example/42"}]};
  const result=renderMenu("analysis",{...state,daily_analysis:data},now);
  assert.match(result.text,/OpenAI API/);
- assert.match(result.text,/ExampleCoin/);
+ assert.match(result.text,/NewCoin KawPow/);
  assert.ok(result.reply_markup.inline_keyboard.flat().some(x=>x.url==="https://t.me/example/42"));
  assert.ok(renderMenu("home",state,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="analysis"));
  assert.equal(commandOf({text:"/analysis"}),"/analysis");
@@ -273,7 +273,7 @@ test("new simple navigation retains diagnostics and safe market warnings",()=>{
  const menu=renderMenu("home",state,now);
  for(const v of ["prelaunch","markets","status"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
  assert.match(renderMenu("markets",state,now).text,/не доказывает/);
- assert.match(renderMenu("status",state,now).text,/устарели/);
+ assert.match(renderMenu("status",state,now).text,/устарело/);
  assert.ok(renderMenu("status",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="diagnostics"));
 });
 
