@@ -18,6 +18,7 @@ from telegram_commands import process_commands
 from project_links import from_text, format_links
 from telegram_recipients import parse_recipients
 from project_facts import get_facts
+from website_research import enrich as enrich_websites
 from coin_filter import classify, is_coin
 from research_agent import analyze, report
 from github_discovery import gather as discover_github, refresh_tracked
@@ -604,6 +605,8 @@ def main():
     state["gpu_support_status"]=model_clues
     print("GPU support README clues:",model_clues)
 
+    state["website_research_status"]=enrich_websites(seen,NOW,limit=2)
+    print("Project website research:",state["website_research_status"])
     readiness_counts=evaluate_all(seen,NOW)
     state["mining_readiness_counts"]=readiness_counts
     print("GPU mining readiness:",readiness_counts)
