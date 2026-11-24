@@ -57,7 +57,7 @@ class RadarSmokeTests(unittest.TestCase):
                 RSS=("https://example.org/feed",),
                 POOL_NEWS=(),
                 CHANNELS=(),
-                discover_github=lambda fetch, now: ({"synthetic:1": candidate}, 1),
+                discover_github=lambda fetch, now, **kwargs: ({"synthetic:1": candidate}, 1),
                 fetch=lambda url: rss,
                 classify=lambda key, item: ("coin_candidate", ""),
                 signal=lambda body, now: "EARLY",
