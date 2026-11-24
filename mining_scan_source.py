@@ -1,14 +1,14 @@
 """Mining Scan public pool-directory verification, not new-coin discovery.
 
 The directory's data is only corroboration for pre-existing candidates.
-Respect source freshness and rate limit with a 6-hour project-wide cache.
+Respect source freshness with a one-hour project-wide cache.
 """
 import json
 from datetime import datetime,timezone,timedelta
 from coin_filter import is_coin
 
 URL="https://mining-scan.com/api/export/coins"
-REFRESH=timedelta(hours=6)
+REFRESH=timedelta(hours=1)
 ALGORITHMS={"kawpow","ethash","etchash","progpow","fishhash","autolykos",
             "equihash","octopus","verthash","firopow","zelhash","cuckoocycle","ubqhash"}
 
@@ -87,3 +87,38 @@ def refresh(fetch,state,now):
     except Exception as exc:
         print("Mining Scan evidence unavailable:",type(exc).__name__)
         return (previous or {}),False
+
+
+def catalog_discovery(listing, previous, now):
+    """Detect additions to successive fresh catalogs, not blockchain launch dates."""
+    previous = previous if isinstance(previous, dict) else {}
+    checked = timestamp(listing.get("checked_at"))
+    if not checked or not timedelta(0) <= now-checked <= timedelta(hours=6):
+        return previous, []
+    if previous.get("snapshot_at") and (timestamp(previous["snapshot_at"]) or checked) >= checked:
+        return previous, []
+    rows = listing.get("coins") or []
+    if not rows:
+        return previous, []
+    def identity(row):
+        asset = str(row.get("asset_key") or "").strip().lower()
+        return "asset:"+asset if asset else "coin:"+"|".join(str(row.get(k) or "").strip().lower() for k in ("name","symbol","algorithm"))
+    known = dict(previous.get("known") or {})
+    pending = dict(previous.get("pending") or {})
+    baseline = bool(previous.get("snapshot_at"))
+    stamp = now.isoformat(timespec="seconds")
+    added = []
+    for row in rows:
+        key = identity(row)
+        if key not in known:
+            known[key] = stamp
+            if baseline:
+                candidate = {"name":row["name"],"symbol":row["symbol"],"algorithm":row["algorithm"],
+                    "first_observed":stamp,"catalog_at":listing["checked_at"],"source":URL,
+                    "pools_reported":row.get("pools"),"blocks_48h_reported":row.get("blocks_48h"),
+                    "status":"new_catalog_entry_not_verified_launch"}
+                pending[key] = candidate
+                added.append(candidate)
+    # Keep identities for the lifetime of this bounded catalog; prune pending only.
+    pending = {key:row for key,row in pending.items() if timestamp(row.get("first_observed")) and now-timestamp(row["first_observed"]) <= timedelta(days=7)}
+    return {"snapshot_at":listing["checked_at"],"known":known,"pending":pending}, added
