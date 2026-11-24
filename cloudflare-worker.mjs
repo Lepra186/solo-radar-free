@@ -280,11 +280,25 @@ function btn(text, callback_data) { return {text, callback_data}; }
 function linkButton(text, url) { return {text, url}; }
 function navRows() {
   return [
-    [btn("🧠 Суточный анализ", "analysis")],
-    [btn("🎯 Активное отслеживание", "tracked:0")],
-    [btn("🪙 Монеты на наблюдении", "watch:0")],
-    [btn("🆕 Последние находки", "recent:0"), btn("📊 Статус", "status")],
-    [btn("ℹ️ Справка", "help")],
+    [btn("📋 Что майнить сегодня?", "analysis")],
+    [btn("🆕 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
+    [btn("🎯 Перспективные проекты", "tracked:0")],
+    [btn("🪙 Все найденные монеты", "watch:0")],
+    [btn("💵 Где продать", "markets"),btn("🟢 Работа бота", "status")],
+    [btn("ℹ️ Как пользоваться", "help")],
+  ];
+}
+function simpleFacts(item) {
+  const f=item?.facts||{}, e=item?.economics||{};
+  const launch=shortDate(f.launch_claim_utc);
+  const stage=item?.mining_readiness?.stage;
+  const activity=["rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported"].includes(stage);
+  return [
+    "Решение: "+(activity?"изучить условия добычи":"наблюдать, не переключать риг без проверки"),
+    "Запуск: "+(launch?launch+" (объявлен)":"дата неизвестна"),
+    "Добыча: "+(activity?"есть признаки работы сети; выплаты не проверены":"пока не подтверждена"),
+    "Доход: "+(Number.isFinite(e.expected_coin_day)?e.expected_coin_day+" монет/сут (оценка)":"пока нельзя рассчитать"),
+    "Продажа: не подтверждена"
   ];
 }
 function timeInfo(state, now) {
@@ -298,6 +312,34 @@ export function renderMenu(view, state = {}, now = new Date()) {
   const list = candidatesFromState(state);
   const info = timeInfo(state, now);
   if (view === "status") {
+    const health=state?.scan_health?.status;
+    const good=!info.stale&&health==="complete";
+    return {text:["📡 РАБОТА БОТА","",good?"🟢 Поиск работает":info.stale?"🔴 Данные устарели":"🟡 Проверка не завершена",
+      "Последняя успешная проверка: "+info.text,
+      "Источников ответило: "+Number(state?.scan_health?.sources_available||0),
+      "Монет на наблюдении: "+list.length,
+      "Ожидают отправки: "+Object.keys(state?.pending_candidate_alerts||{}).length,
+      "",good?"Ничего делать не нужно.": "Результаты могут быть неполными. Резервный запуск предусмотрен, но не гарантирован."].join("\n"),
+      reply_markup:{inline_keyboard:[[btn("🔄 Обновить","status"),btn("🛠 Подробности","diagnostics")],[btn("🏠 Меню","home")]]}};
+  }
+  if(view==="prelaunch"){
+    const entries=Object.values(state?.prelaunch_watch||{}).slice(0,12);
+    return {text:["⏳ ЖДЁМ ЗАПУСКА","",...(entries.length?entries.flatMap((p,i)=>[(i+1)+". "+textFor(p.title),"Добыча пока не подтверждена.",""]):["Пока нет проектов в этом списке."]),"Не переключай риг только на основании анонса."].join("\n"),reply_markup:{inline_keyboard:[...entries.map((p,i)=>cleanUrl(p.url)?[linkButton("Анонс "+(i+1),cleanUrl(p.url))]:[]).filter(r=>r.length),[btn("🏠 Меню","home")]]}};
+  }
+  if(view==="markets"){
+    const market=state?.exchange_watch||{};
+    const depth=state?.liquidity_watch?.Gate||{};
+    const lines=["💵 ГДЕ ПРОДАТЬ","","Совпадение тикера не доказывает, что это нужная монета."];
+    for(const name of ["Gate","SafeTrade"])lines.push(name+": "+(market[name]?.status==="ok"?"список пар получен":"нет подтверждённых данных"));
+    for(const [pair,p] of Object.entries(depth)){
+      const age=now.getTime()-Date.parse(p.checked_at||"");
+      if(p.status!=="observed"||!Number.isFinite(age)||age<0||age>3600000)continue;
+      const sale=(p.sell_scenarios||[]).find(x=>x.reference_usdt===50);
+      lines.push("",pair+" · Gate","Цена покупателя: "+p.bid+" USDT","Разница цен покупки и продажи: "+p.spread_percent+"%",sale?"При продаже на 50 USDT: "+(sale.filled?sale.proceeds_usdt+" USDT до комиссии":"покупателей недостаточно"):"Нет расчёта продажи","Монета и депозиты не проверены.");
+    }
+    return {text:lines.join("\n").slice(0,3900),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","markets")],[btn("🏠 Меню","home")]]}};
+  }
+  if (view === "diagnostics") {
     return {
       text: [
         "📊 SOLO RADAR • СТАТУС",
@@ -339,7 +381,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
         "",
         "Поиск монет выполняет GitHub Actions. Его запуск может задерживаться.",
       ].join("\n"),
-      reply_markup: {inline_keyboard:[[btn("🔄 Обновить", "status")], [btn("🏠 Меню", "home")]]},
+      reply_markup: {inline_keyboard:[[btn("◀️ К статусу", "status")], [btn("🏠 Меню", "home")]]},
     };
   }
   if (view === "help") {
@@ -391,56 +433,24 @@ export function renderMenu(view, state = {}, now = new Date()) {
     return {text:lines.join("\n").slice(0,3900),reply_markup:{inline_keyboard:buttons}};
   }
   if (view === "home") {
-    // Give the user an immediately useful preview instead of raw hyperlinks.
-    // Distribute picks across sources to avoid a wall of Bitcointalk topics.
-    const eligible=list.filter(x=>!EXCLUDE.test(String(x.item?.body||x.item?.title||"")));
-    const ranked=eligible.map(x=>{
-      const f=x.item?.facts||{};
-      const date=Date.parse(String(f.publication_utc||f.repo_created_utc||x.item?.date||x.item?.repo_created||x.item?.seen||""));
-      const age=Number.isFinite(date)?(now.getTime()-date)/86400000:Infinity;
-      const trustworthy=age>=0 && age<=30?5:0;
-      const score=(f.launch_claim_utc?3:0)+(f.algorithm?2:0)+(f.solo_mentioned||f.pool_mentioned?1:0)+trustworthy;
-      return {...x,score,date:Number.isFinite(date)?date:0};
-    }).sort((a,b)=>b.score-a.score||b.date-a.date);
-    const featured=[],picked=new Set();
-    for(const entry of ranked){
-      const group=sourceGroup(entry.key,entry.item);
-      if(!picked.has(group)){featured.push(entry);picked.add(group);}
-      if(featured.length>=3)break;
-    }
-    for(const entry of ranked){
-      if(featured.length>=3)break;
-      if(!featured.some(x=>x.key===entry.key))featured.push(entry);
-    }
-    const previews=featured.flatMap((x,i)=>[
-      (i+1)+". "+textFor(x.item.title).slice(0,80)+" • "+SOURCE_LABELS[sourceGroup(x.key,x.item)],
-      ...projectFactLines(x.key,x.item,{compact:true}),""
-    ]);
+    const recent=list.filter(x=>{const t=Date.parse(x.item.seen||"");return Number.isFinite(t)&&now.getTime()-t>=0&&now.getTime()-t<=7*86400000;});
     const rows=navRows();
-    if(featured.length){
-      rows.unshift(featured.map((x,i)=>btn("🔎 Проект "+(i+1),"coin:"+list.findIndex(y=>y.key===x.key)+":0:w")));
-    }
-    return {
-      text:[
-        "📡 SOLO RADAR • GPU PoW",
-        "NVIDIA / AMD • SOLO / пулы • накопление",
-        "🕒 Последний скан: "+info.text+(info.stale?" ⚠️":""),
-        "🪙 На наблюдении: "+list.length,
-        "🎯 Активно отслеживаем: "+Object.keys(state?.tracked_projects||{}).length,
-        "",
-        "🔎 ПРОЕКТЫ ДЛЯ ИЗУЧЕНИЯ",
-        ...(previews.length?previews:["Подходящие записи пока не обнаружены."]),
-        "Даты репозиториев ≠ даты запуска сети.",
-        "Mainnet указывается только по заявлению разработчика.",
-        "",
-        "🔎 Источники: GitHub, публичные Telegram-анонсы,",
-        "Bitcointalk, майнинг-пулы и RSS.",
-        "Discord — если настроен доступ к каналам.",
-        "",
-        "⚠️ GPU-совместимость, premine и возможность продажи не проверены."
-      ].join("\n").slice(0,3900),
-      reply_markup:{inline_keyboard:rows}
-    };
+    const preview=recent.slice(0,2);
+    if(preview.length)rows.unshift(preview.map(x=>btn("🔎 "+textFor(x.item.facts?.ticker||x.item.title).slice(0,22),"coin:"+list.findIndex(y=>y.key===x.key)+":0:w")));
+    return {text:["📡 SOLO RADAR","","🎯 ГЛАВНОЕ СЕЙЧАС",
+      info.stale?"🔴 Данные устарели. Не меняй настройки по этому отчёту.":"🟡 Не переключай риг без проверки дохода и продажи.",
+      "Последняя проверка: "+info.text,"",
+      "🆕 Найдено за 7 дней: "+recent.length,
+      "⏳ До запуска: "+Object.keys(state?.prelaunch_watch||{}).length,
+      "🎯 Активно отслеживаем: "+Object.keys(state?.tracked_projects||{}).length,
+      "",...preview.flatMap(x=>[textFor(x.item.title),...simpleFacts(x.item).slice(0,3),""]),
+      "Выбери раздел ниже."].join("\n"),reply_markup:{inline_keyboard:rows}};
+  }
+  const detailMatch=/^(detail|brief):(.+)$/.exec(view);
+  if(detailMatch){
+    const result=list.find(x=>encodeURIComponent(x.key).slice(0,48)===detailMatch[2]);
+    if(result)return renderProject(result,"watch:0",detailMatch[1]==="detail");
+    return renderMenu("watch:0",state,now);
   }
   const sourceMatch=/^source:(tg|gh|btt|pool|rss|dc|other):(\d{1,3})$/.exec(view);
   if (sourceMatch) {
@@ -558,7 +568,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   return renderMenu("home",state,now);
 }
 
-function renderProject(result,back) {
+function renderProject(result,back,details=false) {
   const {key,item}=result;
   const links=[];
   const announcement=announcementUrl(key,item);
@@ -569,6 +579,7 @@ function renderProject(result,back) {
   }
   const rows=[];
   for (let i=0;i<links.length;i+=2) rows.push(links.slice(i,i+2));
+  rows.push([btn(details?"📋 Кратко":"🛠 Технические подробности",(details?"brief:":"detail:")+encodeURIComponent(key).slice(0,48))]);
   rows.push([btn("◀️ К списку",back),btn("🏠 Меню","home")]);
   const kind=String(item.kind || "");
   const group=sourceGroup(key,item);
@@ -578,7 +589,7 @@ function renderProject(result,back) {
   return {
     text:["🔎 ПУБЛИКАЦИЯ • "+SOURCE_LABELS[group], "",
       textFor(item.title).slice(0,180), "",
-      ...projectFactLines(key,item),
+      ...(details?projectFactLines(key,item):simpleFacts(item)),
       "👀 Впервые найдено радаром: "+(shortDate(item.seen) || "неизвестно"),
       "🔗 Доступных ссылок: "+links.length, "",
       "⚠️ "+note+" Проверяй кошельки, пулы и Discord перед использованием."].join("\n"),
