@@ -33,7 +33,7 @@ from explorer_source import verify as verify_public_explorers
 from explorer_progress import update as update_explorer_progress
 from evm_rpc_source import update as update_public_evm_rpc
 from discord_sources import fetch_channels as scan_discord
-from mining_scan_source import refresh as refresh_mining_scan, matches_for, catalog_discovery, market_watch
+from mining_scan_source import refresh as refresh_mining_scan, matches_for, catalog_discovery, market_watch, liquidity_watch
 from pool_validation import update as update_pool_directory, match_pools, stratum_by_coin, parsed as parse_pool_time
 from coincalculators_source import update as update_coin_calculators, matched as match_coin_calculators
 from evidence_alerts import transitions as evidence_transitions, confirmed as confirm_evidence_alert
@@ -482,6 +482,9 @@ def main():
             snapshot["pending"].pop(pair, None)
             save_state(state)
     print("Exchange watch:", {k:v.get("status") for k,v in markets.items()}, "new:", len(market_changes))
+    state["liquidity_watch"] = liquidity_watch(fetch, seen, pool_catalog, markets, state.get("liquidity_watch"), NOW)
+    print("Liquidity watch:", {k:v.get("status") for k,v in state["liquidity_watch"].get("Gate",{}).items()})
+    save_state(state)
 
     # Read-only cross-check of pools already associated with a coin by full
     # name plus ticker. Do not use pool-wide block totals as coin data.
