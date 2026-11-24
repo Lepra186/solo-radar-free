@@ -33,7 +33,7 @@ from explorer_source import verify as verify_public_explorers
 from explorer_progress import update as update_explorer_progress
 from evm_rpc_source import update as update_public_evm_rpc
 from discord_sources import fetch_channels as scan_discord
-from mining_scan_source import refresh as refresh_mining_scan, matches_for, catalog_discovery
+from mining_scan_source import refresh as refresh_mining_scan, matches_for, catalog_discovery, market_watch
 from pool_validation import update as update_pool_directory, match_pools, stratum_by_coin, parsed as parse_pool_time
 from coincalculators_source import update as update_coin_calculators, matched as match_coin_calculators
 from evidence_alerts import transitions as evidence_transitions, confirmed as confirm_evidence_alert
@@ -470,6 +470,18 @@ def main():
         "attribution":"mining-scan.com"
     }
     print("Mining Scan reference:", state["mining_scan_status"])
+    markets, market_changes = market_watch(fetch, seen, pool_catalog, state.get("exchange_watch"), NOW)
+    state["exchange_watch"] = markets
+    save_state(state)
+    for exchange, snapshot in markets.items():
+        for pair, event in list((snapshot.get("pending") or {}).items())[:2]:
+            try:
+                notify("📈 НОВАЯ БИРЖЕВАЯ ПАРА — КАНДИДАТ\n" + exchange + ": " + pair + "\n" + ("Название и тикер совпали с каталогом; сеть не проверена." if event["identity_matched"] else "Совпал только тикер; принадлежность к монете не подтверждена.") + "\nСтатус торговли: " + (event["status"] or "неизвестен") + "\nДепозиты, ликвидность и возможность продажи не проверены.\n" + event["source"])
+            except RuntimeError:
+                continue
+            snapshot["pending"].pop(pair, None)
+            save_state(state)
+    print("Exchange watch:", {k:v.get("status") for k,v in markets.items()}, "new:", len(market_changes))
 
     # Read-only cross-check of pools already associated with a coin by full
     # name plus ticker. Do not use pool-wide block totals as coin data.
