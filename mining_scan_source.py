@@ -191,3 +191,74 @@ def market_watch(fetch, topics, catalog, previous, now):
         except Exception as exc:
             state[exchange]={**old,"attempted_at":stamp,"status":"error","error":type(exc).__name__}
     return state,changes
+
+
+def market_depth(book):
+    """Simulate sell sizes at best bid reference, not actual orders."""
+    import math
+    def num(x):
+        try:
+            v=float(x)
+            return v if not isinstance(x,bool) and math.isfinite(v) and v>0 else None
+        except (ValueError,TypeError):return None
+    def levels(rows,reverse):
+        out=[]
+        for row in rows or []:
+            if not isinstance(row,(list,tuple)) or len(row)<2:continue
+            p,q=num(row[0]),num(row[1])
+            if p and q:out.append((p,q))
+        return sorted(out,reverse=reverse)
+    bids=levels(book.get("bids"),True)
+    asks=levels(book.get("asks"),False)
+    if not bids or not asks:return {"status":"empty_or_invalid_book"}
+    bid,ask=bids[0][0],asks[0][0]
+    if bid>ask:return {"status":"crossed_book"}
+    cases=[]
+    for target in (10,50,100):
+        amount=target/bid
+        remaining=amount
+        proceeds=0
+        for price,quantity in bids:
+            take=min(remaining,quantity)
+            proceeds+=take*price
+            remaining-=take
+            if remaining<=amount*1e-10:break
+        complete=remaining<=amount*1e-10
+        cases.append({"reference_usdt":target,"coins":amount,"filled":complete,
+            "proceeds_usdt":round(proceeds,8),"slippage_percent":round(max(0,100*(1-proceeds/target)),4) if complete else None})
+    return {"status":"observed","bid":bid,"ask":ask,"spread_percent":round(100*(ask-bid)/((ask+bid)/2),4),
+        "bid_depth_within_2pct_usdt":round(sum(p*q for p,q in bids if p>=bid*.98),8),
+        "sell_scenarios":cases}
+
+def liquidity_watch(fetch, topics, catalog, exchanges, previous, now):
+    """Bounded read-only Gate USDT books. SafeTrade schema remains unverified."""
+    from urllib.parse import quote
+    previous=previous if isinstance(previous,dict) else {}
+    last=timestamp(previous.get("attempted_at"))
+    if last and timedelta(0)<=now-last<timedelta(minutes=30):return previous
+    gate=exchanges.get("Gate") or {}
+    known=set(gate.get("known") or [])
+    stamp=now.isoformat(timespec="seconds")
+    # Retain only candidate tickers and explicit reference assets; never assert identity.
+    candidates={str((item.get("facts") or {}).get("ticker") or "").upper()
+        for item in topics.values() if isinstance(item,dict) and item.get("coin_class")=="coin_candidate"}
+    candidates.update(("PRL","NEB"))
+    pairs=sorted(p for p in known if p.endswith("/USDT") and p.split("/")[0] in candidates)
+    slot=int(now.timestamp()//1800)
+    selected=[pairs[(slot*3+i)%len(pairs)] for i in range(min(3,len(pairs)))] if pairs else []
+    rows={}
+    for pair in selected:
+        market=quote(pair.replace("/","_"),safe="")
+        base="https://api.gateio.ws/api/v4/spot/"
+        try:
+            book=json.loads(fetch(base+"order_book?currency_pair="+market+"&limit=50"))
+            metrics=market_depth(book)
+            tickers=json.loads(fetch(base+"tickers?currency_pair="+market))
+            ticker=next((t for t in tickers if t.get("currency_pair")==pair.replace("/","_")),{})
+            rows[pair]={**metrics,"last":ticker.get("last"),"quote_volume_24h":ticker.get("quote_volume"),
+                "checked_at":stamp,"identity_verified":False,"deposit_verified":False,
+                "source":base+"order_book?currency_pair="+market}
+        except Exception as exc:
+            rows[pair]={"status":"error","error":type(exc).__name__,"checked_at":stamp}
+    return {"attempted_at":stamp,"Gate":rows,"SafeTrade":{"status":"depth_schema_not_verified"},
+            "note":"Snapshot simulation excluding fees; ticker identity and deposits unverified"}
