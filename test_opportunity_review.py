@@ -16,3 +16,8 @@ class OpportunityTest(unittest.TestCase):
   self.assertEqual(coin_identity(item),("Nova","NV"))
   self.assertEqual(decision(item,{},NOW)["action"],"Изучить условия добычи")
   self.assertIn("нет",decision(item,{},NOW)["sale"])
+
+ def test_same_ticker_different_name(self):
+  item={"title":"[ANN] Pearl (PRL)"}
+  row={"pair":"PRL/USDT","name_match":True,"coin_name":"Perle","checked_at":NOW.isoformat()}
+  self.assertEqual(decision(item,{"Gate:PRL/USDT":row},NOW)["markets"],[])
