@@ -24,7 +24,7 @@ class DailyAI(unittest.TestCase):
                 "candidate_count":1,**rules_only([EXAMPLE])}
         txt=message(result)
         self.assertIn("без ИИ",txt)
-        self.assertIn("Mainnet:",txt)
+        self.assertIn("Запуск:",txt)
     def test_empty_candidates(self):
         self.assertEqual(rules_only([])["picks"],[])
         self.assertEqual(candidates({"topics":{}},NOW),[])
