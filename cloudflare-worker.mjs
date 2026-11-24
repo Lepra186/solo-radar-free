@@ -349,7 +349,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
-    return {text:["📡 РАБОТА БОТА","",good?"🟢 Поиск работает":info.stale?"🔴 Сканирование: устарело":"🟡 Проверка не завершена",
+    return {text:["📡 РАБОТА БОТА","Версия: уникальные монеты v2","",good?"🟢 Поиск работает":info.stale?"🔴 Сканирование: устарело":"🟡 Проверка не завершена",
       "Последняя успешная проверка: "+info.text,
       "Источников ответило: "+Number(state?.scan_health?.sources_available||0),
       "Монет на наблюдении: "+list.length,
@@ -699,7 +699,7 @@ export default {
   },
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
-    if (path==="/health" && request.method==="GET") return new Response("SOLO Radar webhook online");
+    if (path==="/health" && request.method==="GET") return new Response("SOLO Radar webhook online | interface=unique-coins-v2",{headers:{"Cache-Control":"no-store"}});
     if (path!=="/webhook") return new Response("Not found",{status:404});
     if (request.method!=="POST") return new Response("Method not allowed",{status:405});
     if (!env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
