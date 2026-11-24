@@ -82,7 +82,7 @@ def decision(item,rows,now):
     stage=(item.get("mining_readiness") or {}).get("stage")
     activity=stage in ("rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported")
     matches=[r for r in rows.values() if ticker and r.get("pair","").split("/")[0]==ticker]
-    fresh=[r for r in matches if timestamp(r.get("checked_at")) and timedelta(0)<=now-timestamp(r["checked_at"])<=timedelta(hours=1)]
+    fresh=[r for r in matches if r.get("name_match") is True and timestamp(r.get("checked_at")) and timedelta(0)<=now-timestamp(r["checked_at"])<=timedelta(hours=1)]
     label="Изучить условия добычи" if activity else "Наблюдать"
     reason="Есть признаки работы сети, но выплаты не проверены." if activity else "Работа сети и добыча пока не подтверждены."
     return {"action":label,"reason":reason,"sale":("Есть торговая пара, сеть и депозит требуют проверки." if fresh else "Свежих данных о продаже нет."),"markets":fresh[:3]}
