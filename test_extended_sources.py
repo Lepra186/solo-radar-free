@@ -1,7 +1,7 @@
 import unittest
 from datetime import datetime,timezone
 from discord_sources import parse_channels,parse_messages,fetch_channels
-from mining_scan_source import parse_directory,matches_for,refresh,catalog_discovery
+from mining_scan_source import parse_directory,matches_for,refresh,catalog_discovery,market_watch,exchange_pairs
 
 NOW=datetime(2026,11,20,9,0,tzinfo=timezone.utc)
 class DiscordTest(unittest.TestCase):
@@ -62,4 +62,35 @@ class MiningScanTest(unittest.TestCase):
   state,added=catalog_discovery({"checked_at":"2026-11-19T08:00:00Z","coins":[{"name":"Old","symbol":"OLD","algorithm":"KawPow"}]}, {},NOW)
   self.assertEqual(state,{})
   self.assertEqual(added,[])
+ def test_market_baseline_and_new_pair(self):
+  import json
+  from datetime import timedelta
+  catalog={"coins":[{"symbol":"NEB","name":"Neural Engine Byte"}]}
+  old=[{"base":"OLD","quote":"USDT","base_name":"OldCoin","trade_status":"tradable"}]
+  new=old+[{"base":"NEB","quote":"USDT","base_name":"Neural Engine Byte","trade_status":"tradable"}]
+  def fetch(rows):
+   return lambda url:json.dumps(rows if "gateio" in url else [{"base_unit":"old","quote_unit":"usdt","state":"enabled"}])
+  state,events=market_watch(fetch(old),{},catalog,{},NOW)
+  self.assertEqual(events,[])
+  state,events=market_watch(fetch(new),{},catalog,state,NOW+timedelta(minutes=31))
+  self.assertEqual(len(events),1)
+  self.assertTrue(events[0]["identity_matched"])
+  self.assertTrue(events[0]["sell_reported"])
+  state,events=market_watch(fetch(new),{},catalog,state,NOW+timedelta(minutes=62))
+  self.assertEqual(events,[])
+ def test_market_ticker_collision_and_failure(self):
+  import json
+  from datetime import timedelta
+  old=[{"base":"OLD","quote":"USDT","trade_status":"tradable"}]
+  catalog={"coins":[{"symbol":"NEB","name":"Neural Engine Byte"}]}
+  state,_=market_watch(lambda url:json.dumps(old),{},catalog,{},NOW)
+  rows=old+[{"base":"NEB","quote":"USDT","base_name":"Other Project","trade_status":"untradable"}]
+  state,events=market_watch(lambda url:json.dumps(rows),{},catalog,state,NOW+timedelta(minutes=31))
+  self.assertEqual(len(events),1)
+  self.assertFalse(events[0]["identity_matched"])
+  self.assertFalse(events[0]["sell_reported"])
+  state,events=market_watch(lambda url:"[]",{},catalog,state,NOW+timedelta(minutes=62))
+  self.assertEqual(state["Gate"]["status"],"error")
+  self.assertIn("NEB/USDT",state["Gate"]["known"])
+  self.assertEqual(events,[])
 if __name__=="__main__":unittest.main()
