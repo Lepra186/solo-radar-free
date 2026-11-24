@@ -48,7 +48,7 @@ def assess(body, now=None):
     score = (5 if gpu else 0) + (3 if pow_ else 0) + (2 if launch else 0) + (2 if solo else 0) + (2 if pool else 0) + (1 if NO_PREMINE.search(body) else 0)
     if time and not exclude:
         delta = time - now
-        if timedelta(hours=-24) <= delta <= timedelta(hours=72):
+        if timedelta(days=-7) <= delta <= timedelta(days=14):
             score += 4
     if exclude:
         score -= 12
@@ -61,7 +61,7 @@ def signal(body, now=None):
         return None
     if v["launch_utc"]:
         offset = v["launch_utc"] - (now or datetime.now(timezone.utc))
-        if timedelta(hours=-24) <= offset <= timedelta(hours=72):
+        if timedelta(days=-7) <= offset <= timedelta(days=14):
             return "EARLY"
     if v["score"] >= 10 and v["launch"] and v["pool"]:
         return "HOLD"
