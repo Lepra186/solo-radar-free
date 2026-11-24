@@ -46,7 +46,7 @@ def sale_checks(fetch,topics,exchanges,previous,now):
     for key,item in topics.items():
         if not isinstance(item,dict) or item.get("coin_class")!="coin_candidate":continue
         name,ticker=coin_identity(item)
-        if name and ticker and re.fullmatch(r"[A-Z0-9]{2,12}",ticker):known.setdefault(ticker,set()).add(name)
+        if name and ticker and re.fullmatch(r"[A-Z0-9]{2,12}",ticker):known.setdefault(ticker,set()).add(norm(name))
     rows={};stamp=now.isoformat()
     pairs=[]
     for exchange in ("Gate","SafeTrade"):
@@ -55,14 +55,14 @@ def sale_checks(fetch,topics,exchanges,previous,now):
         current=snap.get("current") or {}
         for pair,market in current.items():
             ticker=pair.split("/")[0]
-            if pair.endswith("/USDT") and ticker in known:pairs.append((exchange,pair,market,ticker))
+            if pair.endswith("/USDT") and ticker in known and len(known[ticker])==1 and norm(market.get("name")) in known[ticker]:pairs.append((exchange,pair,market,ticker))
     pairs.sort(key=lambda x:(x[0],x[1]))
     if pairs:
         start=(int(now.timestamp()//1800)*2)%len(pairs)
         pairs=[pairs[(start+i)%len(pairs)] for i in range(min(2,len(pairs)))]
     for exchange,pair,market,ticker in pairs:
         identity=len(known[ticker])==1 and norm(market.get("name")) in {norm(x) for x in known[ticker]}
-        out={"exchange":exchange,"pair":pair,"checked_at":stamp,"name_match":identity,"network_match":False,"trade_status":market.get("status"),"sell_reported":market.get("sell_reported") is True,"deposit_chains":[]}
+        out={"exchange":exchange,"pair":pair,"checked_at":stamp,"name_match":identity,"coin_name":market.get("name"),"network_match":False,"trade_status":market.get("status"),"sell_reported":market.get("sell_reported") is True,"deposit_chains":[]}
         try:
             if exchange=="Gate":
                 base="https://api.gateio.ws/api/v4/spot/"; mid=quote(pair.replace("/","_"),safe="")
@@ -82,7 +82,7 @@ def decision(item,rows,now):
     stage=(item.get("mining_readiness") or {}).get("stage")
     activity=stage in ("rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported")
     matches=[r for r in rows.values() if ticker and r.get("pair","").split("/")[0]==ticker]
-    fresh=[r for r in matches if r.get("name_match") is True and timestamp(r.get("checked_at")) and timedelta(0)<=now-timestamp(r["checked_at"])<=timedelta(hours=1)]
+    fresh=[r for r in matches if r.get("name_match") is True and norm(name) and norm(r.get("coin_name"))==norm(name) and timestamp(r.get("checked_at")) and timedelta(0)<=now-timestamp(r["checked_at"])<=timedelta(hours=1)]
     label="Изучить условия добычи" if activity else "Наблюдать"
     reason="Есть признаки работы сети, но выплаты не проверены." if activity else "Работа сети и добыча пока не подтверждены."
     return {"action":label,"reason":reason,"sale":("Есть торговая пара, сеть и депозит требуют проверки." if fresh else "Свежих данных о продаже нет."),"markets":fresh[:3]}
