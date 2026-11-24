@@ -49,6 +49,8 @@ on:
       - 'test_research_agent.py'
       - 'test_daily_ai.py'
       - 'project_facts.py'
+      - 'website_research.py'
+      - 'test_website_research.py'
       - 'test_project_facts.py'
       - 'cloudflare-worker.mjs'
       - 'test_cloudflare_worker.mjs'
@@ -86,7 +88,7 @@ jobs:
       - name: Test instant webhook
         run: node --test test_cloudflare_worker.mjs
       - name: Test announcement parser
-        run: python -m unittest -v test_radar_smoke.py test_telegram_sources.py test_gpu_assessment.py test_solo_intel.py test_telegram_commands.py test_project_links.py test_telegram_recipients.py test_project_facts.py test_research_agent.py test_daily_ai.py test_discovery_watch.py test_coin_filter.py test_extended_sources.py test_github_releases_source.py test_mineability.py test_network_evidence.py test_mining_economics.py test_pool_validation.py test_coincalculators_source.py test_evidence_alerts.py test_gpu_families.py test_gpu_readme_evidence.py test_chain_progress.py test_bitcointalk_threads.py test_explorer_source.py test_explorer_progress.py test_evm_rpc_source.py
+        run: python -m unittest -v test_radar_smoke.py test_telegram_sources.py test_gpu_assessment.py test_solo_intel.py test_telegram_commands.py test_project_links.py test_telegram_recipients.py test_project_facts.py test_research_agent.py test_daily_ai.py test_discovery_watch.py test_coin_filter.py test_extended_sources.py test_github_releases_source.py test_mineability.py test_network_evidence.py test_mining_economics.py test_pool_validation.py test_coincalculators_source.py test_evidence_alerts.py test_gpu_families.py test_gpu_readme_evidence.py test_chain_progress.py test_bitcointalk_threads.py test_explorer_source.py test_explorer_progress.py test_evm_rpc_source.py test_website_research.py
       - name: Check announcements and notify Telegram
         timeout-minutes: 8
         env:
