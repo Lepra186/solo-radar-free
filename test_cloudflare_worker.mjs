@@ -276,3 +276,24 @@ test("new simple navigation retains diagnostics and safe market warnings",()=>{
  assert.match(renderMenu("status",state,now).text,/устарели/);
  assert.ok(renderMenu("status",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="diagnostics"));
 });
+
+test("same coin from Telegram, GitHub and forum is one card; unrelated ticker stays separate",()=>{
+ const mk=(title,explorer,github)=>({title,coin_class:"coin_candidate",seen:"2026-11-20T05:00:00Z",links:{explorer},github});
+ const topics={
+  "tg:test:1":mk("Coin Name: Quinvium Ticker: $QU Algo: Ethash","https://explorer.quinvium.com/"),
+  "gh:1":mk("Lakylife/quinvium","https://explorer.quinvium.com",{name:"Lakylife/quinvium"}),
+  "gh-1":mk("[GitHub] Lakylife/quinvium — Quinvium (QU): blockchain","https://explorer.quinvium.com",{name:"Lakylife/quinvium"}),
+  "btt:3":mk("[ANN] Quinvium (QU) | GPU PoW","https://explorer.quinvium.com"),
+  "btt:4":mk("[ANN] OtherCoin (QU) | GPU PoW","https://other.example")
+ };
+ const st={topics,tracked_projects:Object.fromEntries(Object.keys(topics).map(k=>[k,{score:7}]))};
+ const coins=candidatesFromState(st);
+ assert.equal(coins.length,2);
+ const qu=coins.find(x=>x.item.title==="Quinvium (QU)");
+ assert.equal(qu.aliases.length,4);
+ assert.equal(qu.item.source_records.length,4);
+ const page=renderMenu("tracked:0",st,now);
+ assert.match(page.text,/Отслеживаем: 2/);
+ assert.match(page.text,/Источников: 3/);
+ assert.equal((page.text.match(/Quinvium \(QU\)/g)||[]).length,1);
+});
