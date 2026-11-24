@@ -122,3 +122,72 @@ def catalog_discovery(listing, previous, now):
     # Keep identities for the lifetime of this bounded catalog; prune pending only.
     pending = {key:row for key,row in pending.items() if timestamp(row.get("first_observed")) and now-timestamp(row["first_observed"]) <= timedelta(days=7)}
     return {"snapshot_at":listing["checked_at"],"known":known,"pending":pending}, added
+
+
+# Public market discovery. No account, trade or wallet access.
+GATE_PAIRS="https://api.gateio.ws/api/v4/spot/currency_pairs"
+SAFE_MARKETS="https://safetrade.com/api/v2/trade/public/markets"
+
+def exchange_pairs(payload, exchange):
+    if not isinstance(payload,list) or not payload:
+        raise ValueError("Empty or invalid exchange market list")
+    out={}
+    for row in payload:
+        if not isinstance(row,dict):continue
+        if exchange=="Gate":
+            base=str(row.get("base") or "").upper()
+            quote=str(row.get("quote") or "").upper()
+            name=str(row.get("base_name") or "")
+            status=str(row.get("trade_status") or "")
+            enabled=status in ("tradable","sellable")
+        else:
+            base=str(row.get("base_unit") or "").upper()
+            quote=str(row.get("quote_unit") or "").upper()
+            name=str(row.get("base_name") or "")
+            status=str(row.get("state") or "")
+            enabled=status=="enabled"
+        if not base or quote not in ("USDT","BTC","USDC","XBT"):continue
+        out[base+"/"+quote]={"symbol":base,"quote":quote,"name":name[:100],
+            "status":status,"sell_reported":enabled}
+    if not out:raise ValueError("No recognized market rows")
+    return out
+
+def market_watch(fetch, topics, catalog, previous, now):
+    """Match ticker AND normalized full name; ticker-only is explicitly unverified."""
+    import re
+    previous=previous if isinstance(previous,dict) else {}
+    state=dict(previous)
+    changes=[]
+    names={}
+    def norm(value):return re.sub(r"[^a-z0-9]","",str(value or "").lower())
+    for row in catalog.get("coins",[]):
+        symbol=row.get("symbol")
+        if symbol and row.get("name"):names.setdefault(symbol.upper(),set()).add(norm(row["name"]))
+    for item in topics.values():
+        if not isinstance(item,dict):continue
+        facts=item.get("facts") or {}
+        ticker=str(facts.get("ticker") or "").upper()
+        if ticker and item.get("coin_class")=="coin_candidate":
+            names.setdefault(ticker,set())
+    for exchange,url in (("Gate",GATE_PAIRS),("SafeTrade",SAFE_MARKETS)):
+        old=state.get(exchange) or {}
+        last=timestamp(old.get("attempted_at"))
+        if last and timedelta(0)<=now-last<timedelta(minutes=30):continue
+        stamp=now.isoformat(timespec="seconds")
+        try:
+            markets=exchange_pairs(json.loads(fetch(url)),exchange)
+            known=set(old.get("known") or [])
+            pending=dict(old.get("pending") or {})
+            if old.get("checked_at"):
+                for pair,row in markets.items():
+                    if pair in known or row["symbol"] not in names:continue
+                    identity=bool(row["name"] and norm(row["name"]) in names[row["symbol"]] and len(names[row["symbol"]])==1)
+                    event={**row,"pair":pair,"exchange":exchange,"identity_matched":identity,
+                        "first_observed":stamp,"source":url}
+                    pending[pair]=event
+                    changes.append(event)
+            state[exchange]={"attempted_at":stamp,"checked_at":stamp,"status":"ok",
+                "known":sorted(known|set(markets)),"pending":pending,"market_count":len(markets)}
+        except Exception as exc:
+            state[exchange]={**old,"attempted_at":stamp,"status":"error","error":type(exc).__name__}
+    return state,changes
