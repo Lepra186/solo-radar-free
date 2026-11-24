@@ -214,10 +214,10 @@ def main():
             plain = html.unescape(re.sub(r"<[^>]+>", " ", raw))
             plain = " ".join(plain.split())
             count = 0
-            for match in re.finditer(r"2026-\d{2}-\d{2}\s*[—–-]\s*", plain):
+            for match in re.finditer(r"20\d{2}-\d{2}-\d{2}\s*[—–-]\s*", plain):
                 date = ts(match.group(0)[:10])
                 if date and timedelta(0) <= NOW - date <= timedelta(days=7):
-                    snippet = plain[match.end():match.end()+360].split("2026-", 1)[0].strip()
+                    snippet = plain[match.end():match.end()+360].split(match.group(0)[:4] + "-", 1)[0].strip()
                     if snippet:
                         key = "pool:" + match.group(0)[:10] + ":" + str(count)
                         results[key] = {"title": snippet[:150], "body": snippet,
@@ -266,9 +266,14 @@ def main():
     seen = state.setdefault("topics", {})
     unseen = [(key, item) for key, item in results.items() if key not in seen]
     pending = state.setdefault("pending_candidate_alerts", {})
+    delivered = state.setdefault("delivered_candidate_alerts", {})
+    for key, value in list(delivered.items()):
+        date = ts(value)
+        if not date or NOW - date > timedelta(days=30):
+            delivered.pop(key, None)
     if ok and state.get("baseline_done"):
         for key, item in unseen:
-            if classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
+            if key not in delivered and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
                 pending[key] = {"item": item, "queued_at": NOW.isoformat()}
         for key, record in list(pending.items()):
             queued = ts(record.get("queued_at"))
@@ -318,6 +323,7 @@ def main():
                 print("Candidate delivery failed; retained in queue:", key, type(exc).__name__)
                 continue
             pending.pop(key, None)
+            delivered[key] = NOW.isoformat()
             sent += 1
             save_state(state)
         print("Alerts sent:", sent, "pending:", len(pending))
