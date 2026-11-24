@@ -128,7 +128,8 @@ export function candidatesFromState(state) {
     const labeled=sorted.find(x=>coinLabel(x.item)!==x.item.title)||primary;
     const item={...primary.item,title:coinLabel(labeled.item),links:{},facts:{},source_records:sorted.map(x=>({key:x.key,source:sourceGroup(x.key,x.item),url:announcementUrl(x.key,x.item)}))};
     for(const x of sorted.slice().reverse()){Object.assign(item.links,x.item.links||{});for(const [k,v] of Object.entries(x.item.facts||{}))if(v!==null&&v!==undefined&&v!==false&&v!=="")item.facts[k]=v;}
-    for(const k of ["mining_readiness","rpc_evidence","rpc_progress","network_evidence","pool_evidence","economics","pool_validation","chain_progress"])if(best.item[k])item[k]=best.item[k];
+    const site=sorted.find(x=>x.item.website_research?.status==="developer_claims");if(site)item.website_research=site.item.website_research;
+    for(const k of ["mining_readiness","rpc_evidence","rpc_progress","network_evidence","pool_evidence","economics","pool_validation","chain_progress","website_research"])if(best.item[k])item[k]=best.item[k];
     return {key:primary.key,item,aliases:sorted.map(x=>x.key)};
   }).sort((a,b)=>String(b.item.last_seen||b.item.seen||"").localeCompare(String(a.item.last_seen||a.item.seen||"")));
 }
@@ -151,7 +152,7 @@ function projectFactLines(key, item, options={}) {
   const created=shortDate(f.repo_created_utc || item.repo_created);
   const publication=shortDate(f.publication_utc || item.date);
   const updated=shortDate(f.repo_updated_utc || item.repo_updated);
-  const launch=shortDate(f.launch_claim_utc);
+  const launch=shortDate(f.launch_claim_utc||w.launch_utc);
   const algorithm=f.algorithm || algFromText(content);
   const ticker=f.ticker || firstMatching(content,/\b(?:ticker|symbol)\s*:\s*\$?([A-Za-z0-9]{2,12})\b/i);
   if (group==="gh") {
@@ -324,16 +325,18 @@ function navRows() {
   ];
 }
 function simpleFacts(item) {
-  const f=item?.facts||{}, e=item?.economics||{};
+  const f=item?.facts||{}, e=item?.economics||{}, w=item?.website_research||{};
   const launch=shortDate(f.launch_claim_utc);
   const stage=item?.mining_readiness?.stage;
   const activity=["rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported"].includes(stage);
   return [
     "Решение: "+(activity?"изучить условия добычи":"наблюдать, не переключать риг без проверки"),
-    "Запуск: "+(launch?launch+" (объявлен)":"дата неизвестна"),
+    "Запуск: "+(launch?launch+" (объявлен)":w.launch_date?w.launch_date+" (по сайту проекта)":"дата неизвестна"),
     "Добыча: "+(activity?"есть признаки работы сети; выплаты не проверены":"пока не подтверждена"),
     "Доход: "+(Number.isFinite(e.expected_coin_day)?e.expected_coin_day+" монет/сут (оценка)":"пока нельзя рассчитать"),
-    "Продажа: не подтверждена"
+    "Продажа: не подтверждена",
+    ...(w.block_reward?["Награда: "+w.block_reward+" за блок (по сайту)"]:[]),
+    ...(Number.isFinite(w.pool_fee_percent)?["Комиссия пула: "+w.pool_fee_percent+"% (по сайту)"]:[])
   ];
 }
 function timeInfo(state, now) {
@@ -606,6 +609,7 @@ function renderProject(result,back,details=false) {
   const announcement=announcementUrl(key,item);
   if (announcement) links.push(linkButton("📄 Первоисточник",announcement));
   const sourceUrls=new Set(announcement?[announcement]:[]);
+  const site=cleanUrl(item.website_research?.source_url);if(site&&!sourceUrls.has(site)){links.push(linkButton("🌐 Изученный сайт",site));sourceUrls.add(site);}
   for(const source of (item.source_records||[])){if(source.url&&!sourceUrls.has(source.url)){links.push(linkButton(SOURCE_LABELS[source.source]||"Источник",source.url));sourceUrls.add(source.url);}}
   for (const [kind,label] of LINK_BUTTONS) {
     const url=cleanUrl(item?.links?.[kind]);
