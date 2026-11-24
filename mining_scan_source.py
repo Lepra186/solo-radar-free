@@ -148,7 +148,7 @@ def exchange_pairs(payload, exchange):
             enabled=status=="enabled"
         if not base or quote not in ("USDT","BTC","USDC","XBT"):continue
         out[base+"/"+quote]={"symbol":base,"quote":quote,"name":name[:100],
-            "status":status,"sell_reported":enabled}
+            "status":status,"sell_reported":enabled,"market_id":str(row.get("id") or "")[:40]}
     if not out:raise ValueError("No recognized market rows")
     return out
 
@@ -187,7 +187,8 @@ def market_watch(fetch, topics, catalog, previous, now):
                     pending[pair]=event
                     changes.append(event)
             state[exchange]={"attempted_at":stamp,"checked_at":stamp,"status":"ok",
-                "known":sorted(known|set(markets)),"pending":pending,"market_count":len(markets)}
+                "known":sorted(known|set(markets)),"pending":pending,"market_count":len(markets),
+                "current":{pair:row for pair,row in markets.items() if row["symbol"] in names}}
         except Exception as exc:
             state[exchange]={**old,"attempted_at":stamp,"status":"error","error":type(exc).__name__}
     return state,changes
