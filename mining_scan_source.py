@@ -243,8 +243,8 @@ def liquidity_watch(fetch, topics, catalog, exchanges, previous, now):
     # Retain only candidate tickers and explicit reference assets; never assert identity.
     candidates={str((item.get("facts") or {}).get("ticker") or "").upper()
         for item in topics.values() if isinstance(item,dict) and item.get("coin_class")=="coin_candidate"}
-    candidates.update(("PRL","NEB"))
-    pairs=sorted(p for p in known if p.endswith("/USDT") and p.split("/")[0] in candidates)
+    # Only discovered candidate symbols; do not force unrelated reference assets.
+    pairs=sorted(p for p in known if p.endswith("/USDT") and p.split("/")[0] in candidates and (gate.get("current") or {}).get(p,{}).get("name") and any(str((i.get("facts") or {}).get("ticker") or "").upper()==p.split("/")[0] and str((i.get("facts") or {}).get("coin_name") or "").strip().casefold()==str(gate["current"][p]["name"]).strip().casefold() for i in topics.values() if isinstance(i,dict) and i.get("coin_class")=="coin_candidate"))
     slot=int(now.timestamp()//1800)
     selected=[pairs[(slot*3+i)%len(pairs)] for i in range(min(3,len(pairs)))] if pairs else []
     rows={}
