@@ -15,6 +15,13 @@ QUERIES=(
     'gpu proof of work blockchain created:>{date}',
     'gpu coin fair launch created:>{date}',
 )
+PRELAUNCH_QUERIES=(
+    '"proof of work" "testnet" GPU pushed:>{date}',
+    '"genesis" "GPU" blockchain pushed:>{date}',
+    '"fair launch" mining blockchain pushed:>{date}',
+    '"GPU" "mainnet" cryptocurrency pushed:>{date}',
+    '"proof of work" GPU blockchain pushed:>{date}',
+)
 MAX_PER_QUERY=20
 MAX_CALLS=5
 
@@ -25,12 +32,16 @@ def parse_date(raw):
     except (ValueError,TypeError):
         return None
 
-def gather(fetch, now, max_calls=MAX_CALLS):
+def gather(fetch, now, max_calls=MAX_CALLS, prelaunch=False):
     date=(now-timedelta(days=14)).date().isoformat()
     items={}; successes=0
-    for template in QUERIES[:max_calls]:
+    templates = [(q, False) for q in QUERIES[:max_calls]]
+    if prelaunch:
+        slot = int(now.timestamp() // 600) % len(PRELAUNCH_QUERIES)
+        templates += [(PRELAUNCH_QUERIES[(slot+i)%len(PRELAUNCH_QUERIES)], True) for i in range(2)]
+    for template, is_prelaunch in templates:
         query=template.format(date=date)
-        url="https://api.github.com/search/repositories?q="+quote(query)+"&sort=created&order=desc&per_page="+str(MAX_PER_QUERY)
+        url="https://api.github.com/search/repositories?q="+quote(query)+"&sort="+("updated" if is_prelaunch else "created")+"&order=desc&per_page="+str(MAX_PER_QUERY)
         try:
             payload=json.loads(fetch(url))
             if not isinstance(payload.get('items'),list):
@@ -42,7 +53,11 @@ def gather(fetch, now, max_calls=MAX_CALLS):
                 created=parse_date(repo.get("created_at"))
                 if not isinstance(rid,int) or not name or not created:
                     continue
-                if not timedelta(0)<=now-created<=timedelta(days=14):
+                pushed=parse_date(repo.get("pushed_at"))
+                if is_prelaunch:
+                    if not pushed or not timedelta(0)<=now-pushed<=timedelta(days=14) or not timedelta(0)<=now-created<=timedelta(days=180):
+                        continue
+                elif not timedelta(0)<=now-created<=timedelta(days=14):
                     continue
                 if repo.get("fork") or repo.get("archived"):
                     continue
