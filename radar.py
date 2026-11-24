@@ -155,11 +155,24 @@ def main():
 
     # Multiple bounded GitHub searches. Creation ≠ launch; do not star/watch repositories.
     try:
-        github_results, github_ok = discover_github(fetch, NOW)
+        github_results, github_ok = discover_github(fetch, NOW, prelaunch=True)
     except Exception as exc:
         print("GitHub discovery failed:", type(exc).__name__)
         github_results, github_ok = {}, 0
     source_health["github"] = {"successful_queries": github_ok, "items": len(github_results)}
+    # Track explicitly pending mainnets separately: never call these mineable.
+    prelaunch = state.setdefault("prelaunch_watch", {})
+    for key, item in github_results.items():
+        category, reason = classify(key, item)
+        evidence = assess(item.get("body", ""), NOW)
+        if reason == "mainnet_not_launched" and evidence["gpu"] and evidence["pow"]:
+            prelaunch[key] = {"title": item["title"], "url": item["url"], "last_seen": NOW.isoformat(), "status": "prelaunch_unverified"}
+        elif category == "coin_candidate":
+            prelaunch.pop(key, None)
+    for key, item in list(prelaunch.items()):
+        last = ts(item.get("last_seen"))
+        if not last or NOW-last > timedelta(days=30):
+            prelaunch.pop(key, None)
     results.update(github_results)
     ok += github_ok
     print("GitHub discovery: sources:", github_ok, "repos:", len(github_results))
