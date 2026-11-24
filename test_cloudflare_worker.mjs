@@ -239,3 +239,31 @@ test("coin detail exposes honest rig-power sensitivity without fake income",()=>
  assert.match(page.text,/Чистая прибыль: нельзя определить/);
  assert.doesNotMatch(page.text,/ожидаемая прибыль.*100/i);
 });
+
+
+test("watchdog does not dispatch when fresh or unconfigured", async()=>{
+ const {watchdog}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-24T12:00:00Z");
+ assert.equal(await watchdog({},now,()=>{throw Error("unexpected request")}),"not_configured");
+ assert.equal(await watchdog({GITHUB_RADAR_TOKEN:"test"},now,async()=>({ok:true,json:async()=>({last_scan:"2026-11-24T11:55:00Z"})})),"fresh");
+});
+test("watchdog dispatches stale idle scanner exactly once per invocation",async()=>{
+ const {watchdog}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-24T12:00:00Z");
+ let posts=0;
+ const request=async(url,opts)=>{
+  if(url.includes("raw.githubusercontent"))return {ok:true,json:async()=>({last_scan:"2026-11-24T10:00:00Z"})};
+  if(url.includes("status="))return {ok:true,json:async()=>({total_count:0})};
+  if(url.endsWith("/dispatches")){posts++;assert.equal(opts.method,"POST");assert.deepEqual(JSON.parse(opts.body),{ref:"main"});return {ok:true};}
+  return {ok:true,json:async()=>({workflow_runs:[{created_at:"2026-11-24T10:00:00Z"}]})};
+ };
+ assert.equal(await watchdog({GITHUB_RADAR_TOKEN:"test"},now,request),"dispatched");
+ assert.equal(posts,1);
+});
+test("watchdog skips active run and refuses dispatch on API failure",async()=>{
+ const {watchdog}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-24T12:00:00Z");
+ const state={ok:true,json:async()=>({last_scan:"2026-11-24T10:00:00Z"})};
+ assert.equal(await watchdog({GITHUB_RADAR_TOKEN:"test"},now,async url=>url.includes("raw.githubusercontent")?state:{ok:true,json:async()=>({total_count:1})}),"already_running");
+ await assert.rejects(watchdog({GITHUB_RADAR_TOKEN:"test"},now,async url=>url.includes("raw.githubusercontent")?state:{ok:false,status:403}),/403/);
+});
