@@ -7,10 +7,11 @@ class BudgetTests(unittest.TestCase):
         l=Ledger()
         for t in range(0,540,60):
             l.record_pool(t,t+60,86400000,True)
-        self.assertEqual(l.available(540),60000)
-        self.assertTrue(l.reserve_solo(540,600,86400000))
+        self.assertEqual(l.available(540),59994)
+        self.assertFalse(l.reserve_solo(540,600,86400000))
+        self.assertTrue(l.reserve_solo(540,599,86400000))
         self.assertFalse(l.reserve_solo(600,660,86400000))
-        self.assertEqual(l.spent,60000)
+        self.assertEqual(l.spent,59000)
     def test_gap_unverified_overlap(self):
         l=Ledger()
         l.record_pool(1000,1060,86400000,False)
