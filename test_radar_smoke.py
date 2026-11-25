@@ -1,6 +1,8 @@
 """Regression test for scheduled alert formatting after processing RSS news."""
 import json
 import unittest
+from urllib.error import HTTPError
+from email.message import Message
 from datetime import datetime, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,6 +16,20 @@ class _AlertCaptured(Exception):
 
 
 class RadarSmokeTests(unittest.TestCase):
+    def test_bitcointalk_http_error_records_status_and_retry(self):
+        headers = Message()
+        headers["Retry-After"] = "3600"
+        error = HTTPError("https://bitcointalk.org/", 429, "rate limited", headers, None)
+        self.assertEqual(radar.btt_error(error), {
+            "status": "error", "error": "HTTPError",
+            "http_code": 429, "retry_after": "3600",
+        })
+
+    def test_bitcointalk_timeout_has_no_fake_http_status(self):
+        self.assertEqual(radar.btt_error(TimeoutError()), {
+            "status": "error", "error": "TimeoutError",
+        })
+
     def test_rss_description_does_not_break_candidate_alert(self):
         now = datetime(2026, 11, 23, 12, 0, tzinfo=timezone.utc)
         body = ("Nova GPU proof of work KawPow mainnet launch "
