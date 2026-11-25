@@ -21,7 +21,7 @@ class Point:
 
 def peryn_point(data, now):
     if (type(data.get("v")) is not int or data["v"] != 1 or
-        data.get("coin") != "PRL" or data.get("network") != "mainnet" or
+        data.get("coin") not in ("PRL", "PEARL") or data.get("network") != "mainnet" or
         data.get("algorithm") != "pearlhash" or data.get("unit") != "MAC/s"):
         raise ValueError("unexpected provider schema")
     dt = datetime.fromisoformat(data["updatedAt"].replace("Z", "+00:00"))

@@ -38,11 +38,13 @@ def parse(name,data,now):
                       network_rate=p.network_macs,status="validated_point")
         return report,p
     if name=="HeroMiners":
+        if data.get("config",{}).get("coin") != "pearl":
+            raise ValueError("unexpected coin")
         n=data["network"]
         report.update(height=height(n["height"]),network_rate=positive(n["networkHashps"]),
                       status="units_and_freshness_unverified")
     elif name=="Kryptex pool":
-        if data.get("ticker")!="PRL":
+        if data.get("ticker") not in ("PRL","prl"):
             raise ValueError("unexpected coin")
         report.update(height=height(data["height"]),network_rate=positive(data["net_hashrate"]),
                       status="units_and_freshness_unverified")
