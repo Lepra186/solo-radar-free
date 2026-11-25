@@ -22,3 +22,19 @@ class WebsiteResearchTest(unittest.TestCase):
         self.assertEqual(stats["records_enriched"],1)
         self.assertEqual(topics["tg:1"]["website_research"]["block_reward"],"4 NOVA")
         self.assertEqual(enrich(topics,now,fetch=lambda _: self.fail("unexpected"))["sites_checked"],0)
+
+    def test_long_document_and_abbreviated_month(self):
+        raw="<p>"+("Introduction to the project. "*150)+"</p><p>Algorithm: KawPow</p><p>Mainnet launch: 28 Nov 2026</p>"
+        data,_=extract(raw,"https://coin.example/")
+        self.assertEqual(data["algorithm"],"KawPow")
+        self.assertEqual(data["launch_date"],"2026-11-28")
+        self.assertIsNone(data["launch_utc"])
+
+    def test_cache_reuse_preserves_timestamp_at_zero_budget(self):
+        now=datetime(2026,11,24,12,tzinfo=timezone.utc)
+        base={"title":"Coin Name: Nova GPU PoW Ethash blockchain","body":"GPU mining Ethash PoW blockchain","links":{"website":"https://coin.example/"}}
+        old={"source_url":"https://coin.example/","status":"developer_claims","checked_at":"2026-11-24T10:00:00+00:00","algorithm":"Ethash"}
+        topics={"tg:1":{**base,"website_research":old},"tg:2":dict(base)}
+        stats=enrich(topics,now,fetch=lambda _:self.fail("unexpected request"),limit=0)
+        self.assertEqual(stats["sites_checked"],0)
+        self.assertEqual(topics["tg:2"]["website_research"],old)
