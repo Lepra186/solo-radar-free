@@ -1,0 +1,18 @@
+name: Pearl Hunter monitor smoke
+on:
+  push:
+    branches: [pearl-hunter-v1]
+    paths:
+      - pearl_hunter_monitor.py
+      - .github/workflows/pearl-hunter-monitor.yml
+permissions:
+  contents: read
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 pearl_hunter_monitor.py --once --db "${RUNNER_TEMP}/pearl-history.sqlite3"
