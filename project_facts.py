@@ -36,8 +36,8 @@ def valid_iso(raw):
     except ValueError:
         return None
 
-def get_facts(body, *, publication=None, repo_created=None, repo_updated=None, kind=""):
-    body = re.sub(r"<[^>]{0,300}>", " ", body or "")[:2400]
+def get_facts(body, *, publication=None, repo_created=None, repo_updated=None, kind="", max_chars=2400):
+    body = re.sub(r"<[^>]{0,300}>", " ", body or "")[:max(0,min(max_chars,40000))]
     algorithms = [name for name, regex in ALGORITHMS if re.search(regex, body, re.I)]
     tick = TICKER.search(body)
     coin = COIN.search(body)
