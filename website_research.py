@@ -44,11 +44,11 @@ def public_page(url):
 def extract(raw,url):
     p=Page();p.feed(raw[:180000])
     text=" ".join(" ".join(p.parts).split())[:40000]
-    facts=get_facts(text)
+    facts=get_facts(text,max_chars=40000)
     date=re.search(r"\b(?:mainnet\s+(?:launch|start)|launch date|launched on|genesis date)\s*[:–—-]?\s*(\d{1,2}\s+[A-Za-z]+\s+20\d{2}|[A-Za-z]+\s+\d{1,2},?\s+20\d{2}|20\d{2}-\d{2}-\d{2})",text,re.I)
     launch=None
     if date:
-        for fmt in ("%d %B %Y","%B %d %Y","%Y-%m-%d"):
+        for fmt in ("%d %B %Y","%B %d %Y","%d %b %Y","%b %d %Y","%Y-%m-%d"):
             try: launch=datetime.strptime(date.group(1).replace(",",""),fmt).date().isoformat();break
             except ValueError: pass
     reward=re.search(r"\b(?:block reward|reward per block)\s*[:–—-]?\s*(\d+(?:\.\d+)?)\s+([A-Z][A-Z0-9]{1,11})\b",text,re.I)
