@@ -5,6 +5,7 @@ import re
 import json
 import html
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from html.parser import HTMLParser
 from pathlib import Path
@@ -51,6 +52,16 @@ BTT = ("https://bitcointalk.org/index.php?board=159.0",
        "https://bitcointalk.org/index.php?board=159.40")
 RSS = ("https://2miners.com/blog/feed/",)
 POOL_NEWS = ("https://pool-pay.com/",)
+
+def btt_error(exc):
+    result = {"status": "error", "error": type(exc).__name__}
+    if isinstance(exc, urllib.error.HTTPError):
+        result["http_code"] = exc.code
+        if exc.headers:
+            retry = exc.headers.get("Retry-After")
+            if retry and len(retry) <= 80:
+                result["retry_after"] = retry
+    return result
 
 def fetch(url):
     req = urllib.request.Request(url, headers=HEADERS)
@@ -195,8 +206,8 @@ def main():
             source_health[url] = {"status": "ok" if parser.topics else "empty_parse", "items": len(parser.topics)}
             print("Bitcointalk source OK:", len(parser.topics))
         except Exception as exc:
-            source_health[url] = {"status": "error", "error": type(exc).__name__}
-            print("Bitcointalk unavailable:", type(exc).__name__)
+            source_health[url] = btt_error(exc)
+            print("Bitcointalk unavailable:", source_health[url])
 
     # Industry RSS: publications are news evidence, not proof of actual block production.
     for url in RSS:
