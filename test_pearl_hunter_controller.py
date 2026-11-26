@@ -90,3 +90,13 @@ class ControllerTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             record_commissioning(self.root)
         self.assertFalse(commissioning_blocked(self.root,4140))
+
+    def test_hive_environment_preflight(self):
+        from pearl_hunter_controller import hive_environment_ok
+        commands={'miner-run':'/hive/bin/miner-run','miner':'/hive/bin/miner','screen':'/usr/bin/screen'}
+        self.assertTrue(hive_environment_ok(commands.get))
+        for command in commands:
+            bad=dict(commands)
+            del bad[command]
+            self.assertFalse(hive_environment_ok(bad.get))
+        self.assertFalse(hive_environment_ok(lambda x:'/tmp/'+x))
