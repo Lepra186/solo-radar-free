@@ -27,7 +27,18 @@ def observe(root, profiles, network, earnings, supervisor):
             except Exception as exc:
                 stages[name] = dict(live=False, signal='POOL', error=type(exc).__name__)
         decision = stages['supervisor']
-        return dict(result, status='observed', timestamp=int(time.time()),
+        try:
+            from pearl_hunter_cost_cap import evaluate
+            account = hashlib.sha256((root/'peryn.wallet').read_text().strip().encode()).hexdigest()
+            cap = evaluate(root/'account-evidence.sqlite3',account,int(time.time()),decision['estimated_daily_atoms'])
+            if decision.get('local_pool_ok') is not True or 'income_stale_or_missing' in decision.get('blockers',[]):
+                cap['proposed_window_seconds']=0
+                cap['productive_seconds']=0
+                cap['cost_atoms']=0
+                cap['reason']='operational_inputs_unconfirmed'
+        except Exception as exc:
+            cap = dict(live=False,budget_eligible=False,reason='candidate_cap_unavailable',error=type(exc).__name__)
+        return dict(result, status='observed', timestamp=int(time.time()), candidate_cost_cap=cap,
                     network_status=stages['network'].get('reason', stages['network'].get('error')),
                     earnings_status=stages['earnings'].get('status', stages['earnings'].get('error')),
                     account_evidence=stages['earnings'].get('account_evidence'),
