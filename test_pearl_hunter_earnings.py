@@ -26,3 +26,25 @@ class EarningsTests(unittest.TestCase):
             p=Path(d)/'db'
             record(p,'a',100,100)
             self.assertEqual(record(p,'b',200,200)['since_baseline_prl'],'0.00000000')
+
+    def test_curl_transport(self):
+        from pearl_hunter_earnings import fetch
+        from types import SimpleNamespace
+        address='prl1'+'a'*40
+        def runner(args,**kwargs):
+            self.assertEqual(args[0],'/usr/bin/curl')
+            self.assertEqual(args[-1],'https://app.peryn.ai/api/v1/miner/'+address)
+            self.assertIn('--max-filesize',args)
+            self.assertNotIn('--location',args)
+            self.assertTrue(kwargs['check'])
+            self.assertEqual(kwargs['timeout'],25)
+            self.assertNotIn('shell',kwargs)
+            return SimpleNamespace(stdout=b'{"v":1}')
+        self.assertEqual(fetch(address,runner),{'v':1})
+        with self.assertRaises(ValueError): fetch('../other',runner)
+
+    def test_transport_oversize(self):
+        from pearl_hunter_earnings import fetch
+        from types import SimpleNamespace
+        with self.assertRaises(ValueError):
+            fetch('prl1'+'a'*40,lambda *a,**k:SimpleNamespace(stdout=b'x'*2097153))
