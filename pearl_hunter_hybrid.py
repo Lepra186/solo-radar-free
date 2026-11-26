@@ -1,0 +1,71 @@
+"""Persistent hybrid SHADOW scheduler. No miner commands or live permits."""
+import math
+import secrets
+import sqlite3
+from contextlib import closing
+
+DAY = 86400
+HALF = DAY // 2
+MAX = 4320
+MIN = 1800
+OVERHEAD = 180
+
+
+def step(path, decision, now, draw=secrets.randbelow):
+    out = dict(live=False, signal='POOL', switching_allowed=False, mode='SHADOW',
+               strategy='HYBRID', reason='inputs_unconfirmed', virtual_start=False)
+    if type(now) is not int or now < 0 or not isinstance(decision, dict):
+        return out
+    stamp, daily = decision.get('timestamp'), decision.get('estimated_daily_atoms')
+    if (decision.get('live') is not False or decision.get('switching_allowed') is not False
+            or decision.get('signal') != 'POOL' or decision.get('local_pool_ok') is not True
+            or type(stamp) is not int or not 0 <= now-stamp <= 120
+            or type(daily) is not int or not 0 < daily < 10**15
+            or not isinstance(decision.get('blockers'), list)
+            or 'income_stale_or_missing' in decision['blockers']):
+        return out
+    day, slot = now//DAY*DAY, now//HALF*HALF
+    with closing(sqlite3.connect(path, timeout=5)) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        db.execute('CREATE TABLE IF NOT EXISTS hybrid_days(day INTEGER PRIMARY KEY, daily INTEGER)')
+        db.execute('CREATE TABLE IF NOT EXISTS hybrid_slots(slot INTEGER PRIMARY KEY, due INTEGER, start INTEGER, end INTEGER, cost INTEGER, reason TEXT)')
+        db.execute('CREATE TABLE IF NOT EXISTS hybrid_clock(id INTEGER PRIMARY KEY, seen INTEGER)')
+        last = db.execute('SELECT seen FROM hybrid_clock WHERE id=1').fetchone()
+        if last and now < last[0]: return dict(out, reason='clock_reversed')
+        db.execute('INSERT OR REPLACE INTO hybrid_clock VALUES (1,?)',(now,))
+        db.execute('INSERT OR IGNORE INTO hybrid_days VALUES (?,?)',(day,daily))
+        reference = db.execute('SELECT daily FROM hybrid_days WHERE day=?',(day,)).fetchone()[0]
+        limit = min(reference,daily)//10
+        spent = db.execute('SELECT COALESCE(SUM(cost),0) FROM hybrid_slots WHERE start>=? AND start<?',(day,day+DAY)).fetchone()[0]
+        recent = db.execute('SELECT COALESCE(SUM(end-start),0),COALESCE(MAX(end),0) FROM hybrid_slots WHERE end>?',(now-DAY,)).fetchone()
+        duration = min(MAX, max(0,8640-recent[0]), max(0,min(limit//2,limit-spent))*DAY//daily)
+        out.update(daily_limit_atoms=limit, modeled_used_atoms=spent, window_seconds=duration,
+                   rolling_charged_seconds=recent[0])
+        existing = db.execute('SELECT due,start,end,reason FROM hybrid_slots WHERE slot=?',(slot,)).fetchone()
+        if existing is None:
+            latest = slot+HALF-MAX
+            if now > latest: return dict(out,reason='slot_too_late')
+            due = now + draw(latest-now+1)
+            if type(due) is not int or not now<=due<=latest: raise ValueError('invalid random draw')
+            db.execute('INSERT INTO hybrid_slots VALUES (?,?,NULL,NULL,NULL,NULL)',(slot,due))
+            existing = (due,None,None,None)
+        due,start,end,reason = existing
+        out.update(random_due=due)
+        if start is not None: return dict(out,reason='virtual_active' if now<end else 'slot_used',virtual_end=end)
+        if recent[1]>now: return dict(out,reason='virtual_active',virtual_end=recent[1])
+        s,m = decision.get('strategy'),decision.get('matched_replay')
+        ratio = m.get('efficiency_ratio') if isinstance(m,dict) else None
+        analytical = (isinstance(s,dict) and s.get('indicative_opportunity') is True
+                      and s.get('operationally_fresh') is True and isinstance(m,dict)
+                      and m.get('status')=='exploratory_comparison' and type(ratio) in (int,float)
+                      and math.isfinite(ratio) and ratio>1.15)
+        if not analytical and now<due: return dict(out,reason='waiting_random')
+        if duration<MIN: return dict(out,reason='daily_or_rolling_limit')
+        if now+duration>slot+HALF: return dict(out,reason='slot_too_late')
+        cost = (daily*duration+DAY-1)//DAY
+        if cost>min(limit//2,limit-spent): raise ValueError('cost overflow')
+        reason = 'analytical' if analytical else 'random'
+        db.execute('UPDATE hybrid_slots SET start=?,end=?,cost=?,reason=? WHERE slot=?',(now,now+duration,cost,reason,slot))
+        return dict(out,reason=reason,virtual_start=True,virtual_end=now+duration,
+                    modeled_used_atoms=spent+cost,rolling_charged_seconds=recent[0]+duration,
+                    productive_seconds=duration-OVERHEAD)
