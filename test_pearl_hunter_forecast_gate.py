@@ -7,7 +7,7 @@ from pearl_hunter_hybrid_bridge import claim
 
 NOW=10*DAY
 BOOT='12345678-1234-1234-1234-123456789abc'
-PLAN='a'*64'
+PLAN='a'*64
 
 class ForecastTests(unittest.TestCase):
     def setUp(self):
