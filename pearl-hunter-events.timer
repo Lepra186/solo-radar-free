@@ -1,0 +1,11 @@
+[Unit]
+Description=Pearl Hunter session notification poll
+
+[Timer]
+OnBootSec=30s
+OnUnitInactiveSec=30s
+AccuracySec=5s
+Unit=pearl-hunter-events.service
+
+[Install]
+WantedBy=timers.target
