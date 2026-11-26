@@ -17,8 +17,12 @@ def transaction(directory):
         path = directory / "ledger.json"
         if path.exists():
             data = json.loads(path.read_text())
-            if data.pop("version") != 1:
-                raise ValueError("unsupported ledger version")
+            if (type(data) is not dict or
+                set(data) != {"version", "last_end", "credits", "spent"} or
+                type(data["version"]) is not int or data["version"] != 1 or
+                type(data["credits"]) is not list):
+                raise ValueError("invalid ledger schema")
+            data.pop("version")
             ledger = Ledger(**data)
         else:
             ledger = Ledger()
