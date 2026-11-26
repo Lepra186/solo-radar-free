@@ -1,0 +1,143 @@
+"""Opt-in hybrid controller. Default disabled; never invoked by SHADOW."""
+import argparse
+import json
+import os
+import select
+import stat
+import subprocess
+import time
+from pathlib import Path
+
+ROOT = Path('/opt/pearl-hunter')
+ENABLE = 'hybrid.enabled'
+HOLD = 'hybrid.hold'
+
+
+def enabled(root=ROOT):
+    try:
+        with os.fdopen(os.open(root/ENABLE, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK), 'rb') as f:
+            s = os.fstat(f.fileno())
+            return (stat.S_ISREG(s.st_mode) and s.st_uid == 0 and not s.st_mode & 0o077
+                    and f.read(64) == b'HYBRID-10-PERCENT\n')
+    except OSError:
+        return False
+
+
+def lease_open(run):
+    from pearl_hunter_owned_slot import open_owner
+    data = json.loads((run/'controller.json').read_text())
+    return open_owner(data['pid'], data['start'], data['boot'])
+
+
+def lease_alive(fd, root=ROOT):
+    if not enabled(root): return False
+    p = select.poll()
+    p.register(fd, select.POLLIN | select.POLLHUP | select.POLLERR)
+    return not p.poll(0)
+
+
+def sync_dir(root):
+    fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+    try: os.fsync(fd)
+    finally: os.close(fd)
+
+
+def latch(root):
+    with os.fdopen(os.open(root/HOLD, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600), 'w') as f:
+        f.write('session not yet verified\n'); f.flush(); os.fsync(f.fileno())
+    sync_dir(root)
+
+
+def unlatch(root):
+    (root/HOLD).unlink()
+    sync_dir(root)
+
+
+def cycle(root, *, allowed, arm, restart, recover, restore):
+    """Conservatively retain the latch after ambiguous execution or recovery."""
+    if not allowed(): return 'disabled'
+    if os.path.lexists(root/HOLD): return 'hold_requires_inspection'
+    try: latch(root)
+    except FileExistsError: return 'hold_requires_inspection'
+    try:
+        if not allowed():
+            unlatch(root); return 'disabled'
+        outcome = arm()
+        if outcome != 'armed':
+            if not restore(): return 'restore_unconfirmed'
+            unlatch(root); return outcome
+        if not allowed():
+            if not restore(): return 'restore_unconfirmed'
+            unlatch(root); return 'disabled'
+        if not restart(): return 'restart_unconfirmed'
+        recovered, solo_ok = recover()
+        if not recovered: return 'recovery_unconfirmed'
+        if not restore(): return 'restore_unconfirmed'
+        if not solo_ok: return 'solo_unconfirmed'
+        unlatch(root)
+        return 'pool_recovered'
+    except Exception:
+        return 'controller_error'
+
+
+def production():
+    from pearl_hunter_one_shot import RUN, PROFILES, locked, put, boot, arm, restore
+    from pearl_hunter_owned_slot import proc_start
+    from pearl_hunter_restart_check import capture, evaluate
+    from pearl_hunter_hive_slot import unit_state
+    from pearl_hunter_status import latest_report
+    before = {}
+    def arm_session():
+        r = subprocess.run(['/usr/bin/journalctl','-u','pearl-hunter-shadow.service','-n','200','-o','cat','--no-pager'],capture_output=True,text=True,timeout=10,check=True)
+        report = latest_report(r.stdout)
+        with locked(RUN):
+            row,rig,ok = capture(PROFILES)
+            if not ok or any(x < 150 for x in rig['gpu_ths']): return 'pool_not_healthy'
+            before.update(at=time.time(),identity=[row['pid'],row['start']],gpu_ths=rig['gpu_ths'])
+            put(RUN,'controller.json',dict(pid=os.getpid(),start=proc_start(os.getpid()),boot=boot()))
+            return arm(RUN,hybrid_report=report)
+    def restart():
+        return subprocess.run(['/hive/bin/miner','restart'],timeout=60,check=False).returncode == 0
+    def recover():
+        deadline = time.monotonic()+4500
+        previous = None
+        while time.monotonic() < deadline:
+            try:
+                if unit_state() in ('absent','clear'):
+                    row,rig,ok = capture(PROFILES)
+                    if evaluate(before,row,rig,ok,time.time()):
+                        current = ((row['pid'],row['start']),rig['observed_at'])
+                        if previous and current[0]==previous[0] and current[1]>previous[1]:
+                            result = json.loads((RUN/'result.json').read_text())
+                            solo_ok = (result.get('status')=='trial_finished' and result.get('solo_process_observed') is True
+                                       and result.get('slot_clear') is True and result.get('target')=='POOL')
+                            return True, solo_ok
+                        if previous is None or current[0]!=previous[0]: previous = current
+                    else: previous = None
+                else: previous = None
+            except (OSError,ValueError,KeyError,TypeError,RuntimeError,subprocess.SubprocessError):
+                previous = None
+            time.sleep(5)
+        return False, False
+    def restore_session():
+        with locked(RUN):
+            restore(RUN)
+            (RUN/'controller.json').unlink(missing_ok=True)
+        return True
+    return cycle(ROOT,allowed=enabled,arm=arm_session,restart=restart,recover=recover,restore=restore_session)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--check',action='store_true')
+    a=p.parse_args()
+    if a.check:
+        print(json.dumps(dict(enabled=enabled(),hold=os.path.lexists(ROOT/HOLD),live=False,switching_allowed=False)))
+        return 0
+    outcome=production() if enabled() else 'disabled'
+    print(json.dumps(dict(controller=outcome)),flush=True)
+    return 0 if outcome in ('disabled','pool_recovered','waiting_random','daily_or_rolling_limit','slot_used','slot_too_late','virtual_active','inputs_unconfirmed','pool_not_healthy') else 2
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())
