@@ -2,7 +2,7 @@
 import re
 import secrets
 from pathlib import Path
-from pearl_hunter_hybrid import step, MIN, MAX
+from pearl_hunter_hybrid import step, MIN, MAX, for_hybrid
 
 ENTRY = 60
 RETURN = 120
@@ -35,6 +35,7 @@ def claim(path, report, now, mono, boot, plan, draw=secrets.randbelow, *, manual
             or d.get('history_regime') != 'legacy'
             or d.get('history_regime_status') not in ('fork_height_not_configured', 'before_configured_fork')):
         return out
+    d = for_hybrid(d,now)
     blockers = d.get('blockers')
     if not isinstance(blockers, list) or any(not isinstance(b, str) for b in blockers):
         return out
