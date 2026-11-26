@@ -11,6 +11,30 @@ MIN = 1800
 OVERHEAD = 180
 
 
+def for_hybrid(decision, now):
+    """Independent forecast gate: delayed accounting can only enable random timing."""
+    if not isinstance(decision,dict) or 'hybrid_forecast' not in decision:
+        return decision
+    blockers=decision.get('blockers')
+    if not isinstance(blockers,list) or any(not isinstance(b,str) for b in blockers):
+        return decision
+    f=decision['hybrid_forecast']
+    def fresh(k,limit):
+        v=f.get(k)
+        return type(v) in (int,float) and math.isfinite(v) and 0<=now-v<=limit
+    ok=(type(now) is int and isinstance(f,dict)
+        and type(f.get('daily_atoms')) is int and 0<f['daily_atoms']<10**15
+        and f['daily_atoms']==decision.get('estimated_daily_atoms')
+        and fresh('quote_timestamp',120) and fresh('guard_timestamp',120)
+        and fresh('wallet_timestamp',600) and fresh('journal_timestamp',600)
+        and f['journal_timestamp']<=f['wallet_timestamp'])
+    if not ok:
+        return dict(decision,blockers=list(dict.fromkeys(blockers+['income_stale_or_missing'])),strategy={})
+    if 'income_stale_or_missing' in blockers:
+        return dict(decision,blockers=[b for b in blockers if b!='income_stale_or_missing'],strategy={})
+    return decision
+
+
 def step(path, decision, now, draw=secrets.randbelow, *, manual_window=None):
     out = dict(live=False, signal='POOL', switching_allowed=False, mode='SHADOW',
                strategy='HYBRID', reason='inputs_unconfirmed', virtual_start=False)
@@ -18,6 +42,7 @@ def step(path, decision, now, draw=secrets.randbelow, *, manual_window=None):
         return out
     if manual_window is not None and (type(manual_window) is not int or manual_window not in (1980, 3780)):
         return dict(out,reason='invalid_manual_window')
+    decision = for_hybrid(decision,now)
     stamp, daily = decision.get('timestamp'), decision.get('estimated_daily_atoms')
     if (decision.get('live') is not False or decision.get('switching_allowed') is not False
             or decision.get('signal') != 'POOL' or decision.get('local_pool_ok') is not True
