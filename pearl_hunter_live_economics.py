@@ -55,8 +55,12 @@ def economics(wallet, address, pool, income, now):
 def report(root):
     root=Path(root)
     result=dict(mode='SHADOW',live=False,signal='POOL',switching_allowed=False)
+    chain=None
+    chain_received=None
     try:
-        result['chain']=chain_probe(public_json(CHAIN_URL))
+        chain=public_json(CHAIN_URL)
+        chain_received=int(time.time())
+        result['chain']=chain_probe(chain)
     except Exception as exc:
         result['chain']=dict(status='unavailable',error=type(exc).__name__)
     try:
@@ -64,6 +68,8 @@ def report(root):
         wallet=fetch(address)
         pool=public_json(POOL_URL)
         now=int(time.time())
+        from pearl_hunter_crosscheck import compare
+        result['network_crosscheck']=compare(pool,chain,now,chain_received)
         account=hashlib.sha256(address.encode()).hexdigest()
         income=latest(root/'earnings.sqlite3','SELECT e.ts,e.total,COALESCE((SELECT SUM(delta) FROM earnings_events WHERE account=e.account AND start_ts>=? AND end_ts<=e.ts),0) FROM earnings e WHERE e.account=?',((now-604800)*1000,account))
         result['economics']=economics(wallet,address,pool,income,now)
