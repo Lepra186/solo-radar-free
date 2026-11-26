@@ -52,6 +52,9 @@ def observe(path, network, economics, now):
         db.execute('DELETE FROM strategy_history WHERE stamp<?',(stamp-TTL,))
         history=db.execute('SELECT stamp,score FROM strategy_history WHERE bucket<? ORDER BY stamp',(bucket,)).fetchall()
         db.execute('INSERT OR IGNORE INTO strategy_history VALUES (?,?,?)',(bucket,stamp,score))
+        db.execute('CREATE TABLE IF NOT EXISTS matched_history (bucket INTEGER PRIMARY KEY, stamp INTEGER, daily INTEGER, expected REAL)')
+        db.execute('DELETE FROM matched_history WHERE stamp<?',(stamp-TTL,))
+        db.execute('INSERT OR IGNORE INTO matched_history VALUES (?,?,?,?)',(bucket,stamp,daily,expected))
     baseline=statistics.median(s for _,s in history) if history else None
     ready=len(history)>=48 and stamp-history[0][0]>=86400
     ratio=score/baseline if baseline and baseline>0 else None
