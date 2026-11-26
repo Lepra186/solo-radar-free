@@ -67,3 +67,17 @@ class ControllerTests(unittest.TestCase):
                 with patch('pearl_hunter_controller.enabled',return_value=False):
                     self.assertFalse(lease_alive(fd))
             finally: os.close(fd)
+
+    def test_commissioning_default_and_symlink(self):
+        from pearl_hunter_controller import session_limit
+        self.assertEqual(session_limit(self.root),300)
+        p=self.root/'hybrid.full'
+        p.write_text('HYBRID-FULL\n')
+        p.chmod(0o644)
+        self.assertEqual(session_limit(self.root),300)
+        p.unlink()
+        target=self.root/'other'
+        target.write_text('HYBRID-FULL\n')
+        target.chmod(0o600)
+        p.symlink_to(target)
+        self.assertEqual(session_limit(self.root),300)
