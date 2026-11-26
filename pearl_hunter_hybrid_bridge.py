@@ -19,7 +19,7 @@ def identity(boot, plan, mono):
             and type(mono) is int and 0 <= mono < 2**53)
 
 
-def claim(path, report, now, mono, boot, plan, draw=secrets.randbelow):
+def claim(path, report, now, mono, boot, plan, draw=secrets.randbelow, *, manual_window=None):
     """Reserve a candidate window before arming; never use the shadow DB."""
     out = dict(live=False, signal='POOL', switching_allowed=False, permit=None,
                reason='inputs_unconfirmed')
@@ -46,7 +46,7 @@ def claim(path, report, now, mono, boot, plan, draw=secrets.randbelow):
     # priority remains disabled while either network/rig units are unverified.
     if {'network_unverified', 'rig_units_unverified'} & set(blockers):
         d = dict(d, strategy={})
-    schedule = step(path, d, now, draw)
+    schedule = step(path, d, now, draw, manual_window=manual_window)
     if schedule.get('virtual_start') is not True:
         return dict(out, reason=schedule['reason'])
     window = schedule['window_seconds']
