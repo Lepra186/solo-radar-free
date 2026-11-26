@@ -27,3 +27,32 @@ class OneShotTests(unittest.TestCase):
     def test_wrapper_syntax(self):
         import subprocess
         subprocess.run(['bash','-n'],input=WRAPPER,check=True)
+
+    def test_hybrid_format_single_use(self):
+        from pearl_hunter_one_shot import take_session
+        boot='12345678-1234-1234-1234-123456789abc'
+        plan='a'*64
+        p=dict(kind='HYBRID',boot=boot,plan=plan,issued=100,
+               expires=160,hard_stop=4300,window=4320)
+        put(self.root,'permit.json',p)
+        self.assertEqual(take_session(self.root,boot,130,plan,allow_hybrid=True),(4140,p))
+        self.assertIsNone(take_session(self.root,boot,130,plan,allow_hybrid=True))
+
+    def test_hybrid_format_requires_explicit_consumer(self):
+        from pearl_hunter_one_shot import take_session
+        boot='12345678-1234-1234-1234-123456789abc'
+        plan='a'*64
+        p=dict(kind='HYBRID',boot=boot,plan=plan,issued=100,
+               expires=160,hard_stop=4300,window=4320)
+        put(self.root,'permit.json',p)
+        self.assertFalse(take(self.root,boot,130,plan))
+        self.assertIsNone(take_session(self.root,boot,130,plan,allow_hybrid=True))
+
+    def test_hybrid_expired_consumed(self):
+        from pearl_hunter_one_shot import take_session
+        boot='12345678-1234-1234-1234-123456789abc'
+        plan='a'*64
+        put(self.root,'permit.json',dict(kind='HYBRID',boot=boot,plan=plan,
+            issued=100,expires=160,hard_stop=4300,window=4320))
+        self.assertIsNone(take_session(self.root,boot,161,plan,allow_hybrid=True))
+        self.assertFalse((self.root/'permit.json').exists())
