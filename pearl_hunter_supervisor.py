@@ -75,12 +75,20 @@ def step(root, profiles):
     now=int(time.time())
     decision=combine(network,economics,ledger,guard,now)
     decision['network_crosscheck']=crosscheck
+    from pearl_hunter_regime import history_gate, history_path
+    regime, regime_status=history_gate(root,network,now)
+    decision['history_regime']=regime
+    decision['history_regime_status']=regime_status
+    if regime is None:
+        decision['strategy']={'status':regime_status,'candidate':False}
+        decision['strategy_validation']={'status':'fork_history_suspended','live':False,'switching_allowed':False}
+        return decision
     try:
         from pearl_hunter_strategy_history import observe
         if account is None or not decision['local_pool_ok']:
             decision['strategy']={'status':'local_pool_or_account_unconfirmed','candidate':False}
         else:
-            decision['strategy']=observe(root/('strategy-'+account+'.sqlite3'),network,economics,now)
+            decision['strategy']=observe(history_path(root,account,regime),network,economics,now)
     except Exception as exc:
         decision['strategy']={'status':'unavailable','error':type(exc).__name__,'candidate':False}
     # Validate historical decisions against the subsequent observed bucket.
@@ -88,7 +96,7 @@ def step(root, profiles):
     try:
         from pearl_hunter_strategy_validation import from_db
         if account is not None:
-            decision['strategy_validation']=from_db(root/('strategy-'+account+'.sqlite3'))
+            decision['strategy_validation']=from_db(history_path(root,account,regime))
     except Exception as exc:
         decision['strategy_validation']={'status':'unavailable','error':type(exc).__name__,
                                          'live':False,'switching_allowed':False}
