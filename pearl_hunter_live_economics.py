@@ -41,7 +41,10 @@ def economics(wallet, address, pool, income, now):
         raise ValueError('income journal not current')
     reserve=income[2]//10
     result=estimate(reserve,daily)
-    result.update(wallet_age_seconds=round(now-stamp/1000,3),
+    result.update(wallet_timestamp=stamp//1000,
+                  journal_timestamp=income[0]//1000,
+                  quote_timestamp=quote['provider_timestamp'],
+                  wallet_age_seconds=round(now-stamp/1000,3),
                   journal_age_seconds=round(now-income[0]/1000,3),
                   operationally_fresh=0<=now-stamp/1000<=120 and 0<=now-income[0]/1000<=120,
                   account_rate_macs=str(rate),estimated_daily_prl=quote['estimated_net_prl_per_day'],
