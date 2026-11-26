@@ -11,11 +11,13 @@ MIN = 1800
 OVERHEAD = 180
 
 
-def step(path, decision, now, draw=secrets.randbelow):
+def step(path, decision, now, draw=secrets.randbelow, *, manual_window=None):
     out = dict(live=False, signal='POOL', switching_allowed=False, mode='SHADOW',
                strategy='HYBRID', reason='inputs_unconfirmed', virtual_start=False)
     if type(now) is not int or now < 0 or not isinstance(decision, dict):
         return out
+    if manual_window is not None and (type(manual_window) is not int or manual_window not in (1980, 3780)):
+        return dict(out,reason='invalid_manual_window')
     stamp, daily = decision.get('timestamp'), decision.get('estimated_daily_atoms')
     if (decision.get('live') is not False or decision.get('switching_allowed') is not False
             or decision.get('signal') != 'POOL' or decision.get('local_pool_ok') is not True
@@ -39,13 +41,17 @@ def step(path, decision, now, draw=secrets.randbelow):
         spent = db.execute('SELECT COALESCE(SUM(cost),0) FROM hybrid_slots WHERE start>=? AND start<?',(day,day+DAY)).fetchone()[0]
         recent = db.execute('SELECT COALESCE(SUM(end-start),0),COALESCE(MAX(end),0) FROM hybrid_slots WHERE end>?',(now-DAY,)).fetchone()
         duration = min(MAX, max(0,8640-recent[0]), max(0,min(limit//2,limit-spent))*DAY//daily)
+        if manual_window is not None:
+            if duration < manual_window:
+                return dict(out,reason='manual_budget_unavailable')
+            duration = manual_window
         out.update(daily_limit_atoms=limit, modeled_used_atoms=spent, window_seconds=duration,
                    rolling_charged_seconds=recent[0])
         existing = db.execute('SELECT due,start,end,reason FROM hybrid_slots WHERE slot=?',(slot,)).fetchone()
         if existing is None:
-            latest = slot+HALF-MAX
+            latest = slot+HALF-(manual_window if manual_window is not None else MAX)
             if now > latest: return dict(out,reason='slot_too_late')
-            due = now + draw(latest-now+1)
+            due = now if manual_window is not None else now + draw(latest-now+1)
             if type(due) is not int or not now<=due<=latest: raise ValueError('invalid random draw')
             db.execute('INSERT INTO hybrid_slots VALUES (?,?,NULL,NULL,NULL,NULL)',(slot,due))
             existing = (due,None,None,None)
@@ -59,12 +65,12 @@ def step(path, decision, now, draw=secrets.randbelow):
                       and s.get('operationally_fresh') is True and isinstance(m,dict)
                       and m.get('status')=='exploratory_comparison' and type(ratio) in (int,float)
                       and math.isfinite(ratio) and ratio>1.15)
-        if not analytical and now<due: return dict(out,reason='waiting_random')
+        if manual_window is None and not analytical and now<due: return dict(out,reason='waiting_random')
         if duration<MIN: return dict(out,reason='daily_or_rolling_limit')
         if now+duration>slot+HALF: return dict(out,reason='slot_too_late')
         cost = (daily*duration+DAY-1)//DAY
         if cost>min(limit//2,limit-spent): raise ValueError('cost overflow')
-        reason = 'analytical' if analytical else 'random'
+        reason = 'manual' if manual_window is not None else 'analytical' if analytical else 'random'
         db.execute('UPDATE hybrid_slots SET start=?,end=?,cost=?,reason=? WHERE slot=?',(now,now+duration,cost,reason,slot))
         return dict(out,reason=reason,virtual_start=True,virtual_end=now+duration,
                     modeled_used_atoms=spent+cost,rolling_charged_seconds=recent[0]+duration,
