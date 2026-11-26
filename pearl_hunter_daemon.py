@@ -38,7 +38,9 @@ def observe(root, profiles, network, earnings, supervisor):
                 cap['reason']='operational_inputs_unconfirmed'
         except Exception as exc:
             cap = dict(live=False,budget_eligible=False,reason='candidate_cap_unavailable',error=type(exc).__name__)
-        return dict(result, status='observed', timestamp=int(time.time()), candidate_cost_cap=cap,
+        from pearl_hunter_admission import assess
+        admission = assess(decision,cap,int(time.time()))
+        return dict(result, status='observed', timestamp=int(time.time()), candidate_cost_cap=cap, admission=admission,
                     network_status=stages['network'].get('reason', stages['network'].get('error')),
                     earnings_status=stages['earnings'].get('status', stages['earnings'].get('error')),
                     account_evidence=stages['earnings'].get('account_evidence'),
