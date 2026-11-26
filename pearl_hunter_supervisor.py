@@ -52,8 +52,11 @@ def step(root, profiles):
     from pearl_hunter_telemetry import read
     root=Path(root)
     # Fetch indicative economics, then take the local observations close to decision time.
+    crosscheck={}
     try:
-        economics=report(root).get('economics',{})
+        full_report=report(root)
+        economics=full_report.get('economics',{})
+        crosscheck=full_report.get('network_crosscheck',{})
     except Exception:
         economics={}
     try:
@@ -71,6 +74,7 @@ def step(root, profiles):
     guard=check(profiles,inspect,read)
     now=int(time.time())
     decision=combine(network,economics,ledger,guard,now)
+    decision['network_crosscheck']=crosscheck
     try:
         from pearl_hunter_strategy_history import observe
         if account is None or not decision['local_pool_ok']:
