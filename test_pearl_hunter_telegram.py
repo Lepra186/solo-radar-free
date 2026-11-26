@@ -45,3 +45,26 @@ class TelegramTests(unittest.TestCase):
     def test_api_allowlist(self):
         with self.assertRaises(ValueError): api(FAKE,'deleteWebhook',{})
         with self.assertRaises(ValueError): api('bad','sendMessage',{})
+
+    def test_bot_identity_and_webhook(self):
+        from pearl_hunter_telegram import bot_identity, PairError
+        calls=[]
+        def request(token,method,payload):
+            calls.append(method)
+            return {'username':'PearlTestBot'} if method=='getMe' else {'url':''}
+        self.assertEqual(bot_identity(FAKE,request),'PearlTestBot')
+        self.assertEqual(calls,['getMe','getWebhookInfo'])
+        def webhook(token,method,payload):
+            return {'username':'PearlTestBot'} if method=='getMe' else {'url':'https://example.org/private'}
+        with self.assertRaisesRegex(PairError,'webhook') as e:
+            bot_identity(FAKE,webhook)
+        self.assertNotIn('example.org',str(e.exception))
+
+    def test_http_code_without_token(self):
+        from urllib.error import HTTPError
+        from pearl_hunter_telegram import TelegramError
+        def denied(req,timeout):
+            raise HTTPError(req.full_url,401,'Unauthorized',{},None)
+        with self.assertRaisesRegex(TelegramError,'HTTP 401') as e:
+            api(FAKE,'getMe',{},denied)
+        self.assertNotIn(FAKE,str(e.exception))
