@@ -1,0 +1,12 @@
+[Unit]
+Description=Pearl Hunter opt-in hybrid controller
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pearl-hunter/executor-lab
+Environment=PYTHONPATH=/opt/pearl-hunter/shadow-code
+ExecStart=/usr/bin/python3 -B /opt/pearl-hunter/executor-lab/pearl_hunter_controller.py
+TimeoutStartSec=4800
+UMask=0077
