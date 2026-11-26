@@ -9,7 +9,7 @@ from pearl_hunter_plan import State, plan
 class VirtualRigTests(unittest.TestCase):
     def test_day_budget_and_restart(self):
         with tempfile.TemporaryDirectory() as d:
-            history=[(i,1e-13) for i in range(60)]
+            history=[(i,1e-12) for i in range(60)]
             solo=0
             for i in range(1440):
                 start=3600+i*60
@@ -34,3 +34,19 @@ class VirtualRigTests(unittest.TestCase):
             self.assertEqual(r["signal"],"POOL")
             self.assertFalse(r["live"])
             self.assertEqual(plan(720,State(2,600,False,False),1,2)["action"],"PROPOSE_POOL")
+
+    def test_virtual_switch_and_expiry(self):
+        from pearl_hunter_plan import Lease
+        lease=Lease(600,660,60000,True)
+        self.assertEqual(plan(600,State(1,600,True,True),1,2,lease,True,60000)["action"],"PROPOSE_SOLO")
+        self.assertEqual(plan(660,State(2,660,True,True),1,2,lease,True,60000)["action"],"PROPOSE_POOL")
+        self.assertEqual(plan(610,State(2,610,True,True),1,2,lease,True,60000,True)["action"],"PROPOSE_POOL")
+        self.assertEqual(plan(610,State(2,610,False,True),1,2,lease,True,60000)["action"],"PROPOSE_POOL")
+
+    def test_seven_day_credit_expiry(self):
+        from pearl_hunter_budget import Ledger, TTL
+        ledger=Ledger()
+        ledger.record_pool(0,60,86400000,True)
+        self.assertGreater(ledger.available(60+TTL-1),0)
+        self.assertEqual(ledger.available(60+TTL),0)
+        self.assertFalse(ledger.reserve_solo(60+TTL,120+TTL,86400000))
