@@ -79,6 +79,15 @@ def step(root, profiles):
             decision['strategy']=observe(root/('strategy-'+account+'.sqlite3'),network,economics,now)
     except Exception as exc:
         decision['strategy']={'status':'unavailable','error':type(exc).__name__,'candidate':False}
+    # Validate historical decisions against the subsequent observed bucket.
+    # Keep validation available even when this cycle has no fresh score.
+    try:
+        from pearl_hunter_strategy_validation import from_db
+        if account is not None:
+            decision['strategy_validation']=from_db(root/('strategy-'+account+'.sqlite3'))
+    except Exception as exc:
+        decision['strategy_validation']={'status':'unavailable','error':type(exc).__name__,
+                                         'live':False,'switching_allowed':False}
     return decision
 
 def main():
