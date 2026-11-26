@@ -60,6 +60,21 @@ def render(report, now, samples=(None, None, None)):
     for key, label in [('remaining_shadow_atoms','Виртуальный резерв'),('estimated_daily_atoms','Расчётный доход в сутки')]:
         v = d.get(key)
         lines.append(f'{label}: {v//100000000}.{v%100000000:08d} PRL' if type(v) is int and v >= 0 else f'{label}: нет данных')
+    hybrid = report.get('hybrid')
+    if isinstance(hybrid,dict) and hybrid.get('live') is False and hybrid.get('switching_allowed') is False and hybrid.get('signal')=='POOL':
+        lines.append('Гибрид: 10% расчётного дохода; только симуляция')
+        for key,label in (('daily_limit_atoms','Гибрид — лимит упущенного дохода'),('modeled_used_atoms','Гибрид — смоделированная упущенная выгода')):
+            v=hybrid.get(key)
+            lines.append(f'{label}: {v//100000000}.{v%100000000:08d} PRL' if type(v) is int and v>=0 else f'{label}: нет данных')
+        seconds=hybrid.get('rolling_charged_seconds')
+        if type(seconds) is int and seconds>=0:
+            lines.append(f'Гибрид — учтено за 24 ч: {seconds//60} из 144 мин.')
+        reasons={'waiting_random':'ожидание случайного времени','random':'виртуальная случайная сессия','analytical':'виртуальная аналитическая сессия','virtual_active':'виртуальная сессия идёт','slot_used':'сессия этой половины суток уже учтена','daily_or_rolling_limit':'достигнут лимит','inputs_unconfirmed':'нет свежих данных','slot_too_late':'окно пропущено','clock_reversed':'изменилось системное время','hybrid_unavailable':'планировщик недоступен'}
+        lines.append('Гибрид — состояние: '+reasons.get(hybrid.get('reason'),'неизвестно'))
+        due=hybrid.get('random_due')
+        if hybrid.get('reason')=='waiting_random' and type(due) is int and due>=now:
+            lines.append('Гибрид — случайный вход не ранее: '+time.strftime('%H:%M UTC',time.gmtime(due)))
+        lines.append('Старый накопительный бюджет ниже — справочное сравнение.')
     admission = report.get('admission')
     if isinstance(admission,dict) and admission.get('live') is False and admission.get('switching_allowed') is False:
         for key,label in (('remaining_atoms','Резерв по новому журналу (оценка)'),('minimum_atoms','Минимум для сессии (оценка)'),('missing_atoms','Не хватает до минимума')):
