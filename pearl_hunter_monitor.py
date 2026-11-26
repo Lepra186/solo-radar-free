@@ -10,6 +10,7 @@ from pearl_hunter_probe import ENDPOINTS, LIMIT
 from pearl_hunter_sources import peryn_point, positive
 from pearl_hunter_collect import record
 from pearl_hunter_engine import consensus
+from pearl_hunter_quote import peryn_pps_quote
 
 SOURCES = ("HeroMiners","2Miners SOLO","Kryptex pool","Peryn")
 
@@ -61,7 +62,7 @@ def parse(name,data,now):
         raise ValueError("unknown source")
     return report,None
 
-def cycle(db,fetch=request,clock=time.time):
+def cycle(db,fetch=request,clock=time.time,rig_macs=None):
     def fetch_safe(name):
         try:
             return name,fetch(name),None
@@ -78,6 +79,11 @@ def cycle(db,fetch=request,clock=time.time):
                 reports.append(dict(source=name,status="unavailable",error=error,eligible=False))
                 continue
             report,p=parse(name,data,now)
+            if name=='Peryn' and rig_macs is not None:
+                try:
+                    report['indicative_quote']=peryn_pps_quote(data,now,rig_macs)
+                except (ValueError,TypeError,KeyError,AttributeError,ArithmeticError):
+                    report['quote_status']='unavailable'
             if p is not None:
                 o=record(db,p,now)
                 if o is not None:
