@@ -9,6 +9,7 @@ from pearl_hunter_engine import consensus
 from pearl_hunter_plan import Lease
 from pearl_hunter_store import transaction
 from pearl_hunter_virtual_executor import VirtualExecutor, VirtualRig
+from pearl_hunter_watchdog import Guard
 
 class VirtualCycle:
     def __init__(self, directory, rig):
@@ -18,6 +19,14 @@ class VirtualCycle:
         self.reserved_end = None
         self.pool_confirmed = False
         self.overrun = False
+        self.guard = Guard(directory)
+        self.blocked = False
+        try:
+            if self.guard.read()['state'] != 'idle':
+                self.blocked = True
+                self.guard.block()
+        except (OSError, ValueError, TypeError):
+            self.blocked = True
 
     def credit_pool(self, start, end, daily_micro, verified):
         # Caller supplies verified synthetic interval, not a live estimate.
@@ -49,6 +58,12 @@ class VirtualCycle:
         except (ValueError, TypeError, AttributeError, OverflowError):
             pass
         rig = self.executor.rig
+        try:
+            self.blocked = self.blocked or self.guard.read()['state']=='blocked'
+        except (OSError, ValueError, TypeError):
+            self.blocked = True
+        if self.blocked:
+            candidate = False
         if self.lease is not None and candidate:
             candidate = (daily_micro*120+86399)//86400 <= self.lease.reserved_micro
         if self.reserved_end is not None and now > self.reserved_end and not self.pool_confirmed:
@@ -61,17 +76,32 @@ class VirtualCycle:
                     cost = (daily_micro*120+86399)//86400
                     reserved = ledger.reserve_solo(now, now+120, daily_micro)
                 if reserved:
+                    self.guard.arm(now, now+90)
                     self.lease = Lease(now, now+90, cost, True)
                     self.reserved_end = now+120
             except (OSError, ValueError, TypeError):
                 candidate = False
+        if self.blocked or self.overrun:
+            candidate = False
         result = self.executor.tick(now, self.lease, candidate,
                                     self.lease.reserved_micro if self.lease else 0, block)
         self.pool_confirmed = result['status'] == 'pool_confirmed'
         self.overrun = self.overrun or (self.reserved_end is not None and now >= self.reserved_end
                                        and not self.pool_confirmed)
+        try:
+            if self.overrun:
+                self.blocked = True
+                self.guard.block()
+            elif self.pool_confirmed and self.lease is not None:
+                self.guard.complete()
+            elif self.lease is not None and candidate:
+                self.guard.heartbeat(now)
+        except (OSError, ValueError, TypeError):
+            self.blocked = True
+            try: self.guard.block()
+            except OSError: pass
         if self.pool_confirmed and self.lease is not None:
             self.lease = None
             self.reserved_end = None
         return {**result, 'budget_overrun': self.overrun,
-                'reservation_active': self.lease is not None}
+                'reservation_active': self.lease is not None, 'safety_blocked': self.blocked}
