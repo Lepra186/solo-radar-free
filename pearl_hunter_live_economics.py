@@ -49,22 +49,20 @@ def economics(wallet, address, pool, income, now):
                   budget_eligible=False,rig_units_verified=False,scheme='PPS+ quote, not verified account scheme')
     return result
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--root',type=Path,default=Path('/opt/pearl-hunter'))
-    a=p.parse_args()
+def report(root):
+    root=Path(root)
     result=dict(mode='SHADOW',live=False,signal='POOL',switching_allowed=False)
     try:
         result['chain']=chain_probe(public_json(CHAIN_URL))
     except Exception as exc:
         result['chain']=dict(status='unavailable',error=type(exc).__name__)
     try:
-        address=(a.root/'peryn.wallet').read_text().strip()
+        address=(root/'peryn.wallet').read_text().strip()
         wallet=fetch(address)
         pool=public_json(POOL_URL)
         now=int(time.time())
         account=hashlib.sha256(address.encode()).hexdigest()
-        income=latest(a.root/'earnings.sqlite3','SELECT e.ts,e.total,COALESCE((SELECT SUM(delta) FROM earnings_events WHERE account=e.account AND start_ts>=? AND end_ts<=e.ts),0) FROM earnings e WHERE e.account=?',((now-604800)*1000,account))
+        income=latest(root/'earnings.sqlite3','SELECT e.ts,e.total,COALESCE((SELECT SUM(delta) FROM earnings_events WHERE account=e.account AND start_ts>=? AND end_ts<=e.ts),0) FROM earnings e WHERE e.account=?',((now-604800)*1000,account))
         result['economics']=economics(wallet,address,pool,income,now)
     except Exception as exc:
         allowed={'stale or future snapshot','stale or future quote','income journal not current','wallet not single active worker','PPS+ unavailable'}
@@ -73,7 +71,13 @@ def main():
         from pearl_hunter_earnings import SnapshotTimeError
         if isinstance(exc,SnapshotTimeError):
             result['economics']['wallet_age_seconds']=exc.age
-    print(json.dumps(result,allow_nan=False))
+    return result
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--root',type=Path,default=Path('/opt/pearl-hunter'))
+    a=p.parse_args()
+    print(json.dumps(report(a.root),allow_nan=False))
 
 if __name__=='__main__':
     main()
