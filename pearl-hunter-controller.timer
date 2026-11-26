@@ -1,0 +1,11 @@
+[Unit]
+Description=Pearl Hunter hybrid controller poll
+
+[Timer]
+OnBootSec=2min
+OnUnitInactiveSec=60s
+AccuracySec=5s
+Unit=pearl-hunter-controller.service
+
+[Install]
+WantedBy=timers.target
