@@ -165,7 +165,7 @@ def hook(root, port, logfile):
     duration,hybrid=session
     lease_fd=None
     if hybrid is not None:
-        from pearl_hunter_controller import lease_open, lease_alive
+        from pearl_hunter_controller import lease_open, lease_alive, session_limit
         try:
             lease_fd=lease_open(root)
             if not lease_alive(lease_fd):
@@ -200,7 +200,7 @@ def hook(root, port, logfile):
             from pearl_hunter_hybrid_bridge import remaining
             from pearl_hunter_share_guard import ShareGuard
             share_guard=ShareGuard(started)
-            duration=min(duration,remaining(hybrid,b,plan,int(time.monotonic())))
+            duration=min(duration,remaining(hybrid,b,plan,int(time.monotonic())),session_limit())
             if duration<=0:
                 put(root,'result.json',{'status':'permit_expired'})
                 return 0
