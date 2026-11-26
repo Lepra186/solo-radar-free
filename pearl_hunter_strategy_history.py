@@ -17,8 +17,16 @@ def observe(path, network, economics, now):
         if network.get('live') is not False or economics.get('live') is not False:
             return result
         points=[s for s in network['sources'] if s.get('source')=='Peryn' and s.get('eligible') is True and s.get('unit')=='MAC/s']
-        if len(points)!=1 or economics.get('operationally_fresh') is not True:
-            return result
+        if len(points)!=1:
+            return dict(result,reason='peryn_history_or_network_missing')
+        if economics.get('operationally_fresh') is not True:
+            # Only advisory history may use delayed account estimates.
+            # Require explicit absolute timestamps, never infer age from arrival.
+            stamps=[economics.get(k) for k in ('wallet_timestamp','journal_timestamp','quote_timestamp')]
+            if any(type(t) is not int for t in stamps) or not all(0<=now-t<=limit for t,limit in zip(stamps,(600,600,120))):
+                return dict(result,reason='account_or_quote_not_fresh_enough')
+        elif 'quote_timestamp' in economics and (type(economics['quote_timestamp']) is not int or not 0<=now-economics['quote_timestamp']<=120):
+            return dict(result,reason='quote_not_fresh')
         p=points[0]; stamp=p['provider_timestamp']
         if type(stamp) is not int or not 0<=now-stamp<=120:
             return result
@@ -49,6 +57,8 @@ def observe(path, network, economics, now):
     ratio=score/baseline if baseline and baseline>0 else None
     return dict(result,status='indicative_comparison' if ready else 'history_warmup',
                 history_samples=len(history),baseline_blocks_per_prl=baseline,
+                operationally_fresh=economics.get('operationally_fresh') is True,
+                history_only=economics.get('operationally_fresh') is not True,
                 expected_blocks_per_prl=score,relative_efficiency=ratio,
                 probability_30m=-math.expm1(-expected*1620/86400),
                 probability_2h=-math.expm1(-expected*7020/86400),
