@@ -1,5 +1,6 @@
 """Prospective account evidence journal; never creates a live permit."""
 import hashlib
+import os
 import sqlite3
 import time
 from contextlib import closing
@@ -54,7 +55,9 @@ def collect(root,address,data,stamp,total):
         args=(Path('/proc')/str(row['pid'])/'cmdline').read_bytes().rstrip(bytes([0])).decode('ascii').split(chr(0))[1:]
         report=assess(args,address,data,now)
         age=now-stamp/1000
-        qualified=all(report[k] is True for k in ('local_peryn','pps_default_config','api_account_match','single_worker_visible','worker_match','recent_pool_share')) and 0<=age<=MAX_AGE
+        # Do not attribute provider snapshots preceding this miner process.
+        process_age=time.monotonic()-row['start']/os.sysconf('SC_CLK_TCK')
+        qualified=all(report[k] is True for k in ('local_peryn','pps_default_config','api_account_match','single_worker_visible','worker_match','recent_pool_share')) and 0<=age<=MAX_AGE and age+2<=process_age
         if choose(get_rows('/proc'))!=row: qualified=False
         boot=Path('/proc/sys/kernel/random/boot_id').read_text().strip()
         identity=hashlib.sha256((boot+':'+str(row['pid'])+':'+str(row['start'])+':'+str(args)).encode()).hexdigest()
