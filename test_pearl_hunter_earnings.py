@@ -48,3 +48,31 @@ class EarningsTests(unittest.TestCase):
         from types import SimpleNamespace
         with self.assertRaises(ValueError):
             fetch('prl1'+'a'*40,lambda *a,**k:SimpleNamespace(stdout=b'x'*2097153))
+
+    def test_rolling_observation_and_expiry(self):
+        from pearl_hunter_earnings import WINDOW_MS
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'db'
+            self.assertEqual(record(p,'a',100,1000)['indicative_10pct_prl'],'0.00000000')
+            r=record(p,'a',200,1119)
+            self.assertEqual(r['observed_7d_prl'],'0.00000119')
+            self.assertEqual(r['indicative_10pct_prl'],'0.00000011')
+            self.assertEqual(record(p,'a',200,1119)['observed_7d_prl'],'0.00000119')
+            self.assertEqual(record(p,'a',100+WINDOW_MS,1119)['observed_7d_prl'],'0.00000119')
+            self.assertEqual(record(p,'a',101+WINDOW_MS,1119)['observed_7d_prl'],'0.00000000')
+
+    def test_existing_database_no_retroactive_credit(self):
+        import sqlite3
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)/'db'
+            with sqlite3.connect(p) as db:
+                db.execute('CREATE TABLE earnings (account TEXT PRIMARY KEY, ts INTEGER, total INTEGER, baseline INTEGER)')
+                db.execute('INSERT INTO earnings VALUES (?,?,?,?)',('a',100,2000,1000))
+            r=record(p,'a',200,2100)
+            self.assertEqual(r['since_baseline_prl'],'0.00001100')
+            self.assertEqual(r['observed_7d_prl'],'0.00000100')
+
+    def test_safe_reason(self):
+        from pearl_hunter_earnings import safe_reason
+        self.assertEqual(safe_reason(ValueError('stale or future snapshot')),'stale or future snapshot')
+        self.assertEqual(safe_reason(ValueError('private data')),'ValueError')
