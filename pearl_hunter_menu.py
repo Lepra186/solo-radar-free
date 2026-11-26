@@ -1,4 +1,4 @@
-"""Owner-only Telegram menu. No mining control. One poller, persistent offset."""
+"""Owner-only Telegram menu. Fixed control actions, one poller, persistent offset."""
 import fcntl
 import os
 import re
@@ -6,7 +6,10 @@ import time
 from pathlib import Path
 from pearl_hunter_telegram import ROOT, TOKEN, CHAT, private_read, api, status_text
 
-BUTTONS = {'📊 Статистика': '/status', '💰 Бюджет': '/budget',
+from pearl_hunter_phone_control import ACTIONS, act, status as control_status
+
+BUTTONS = {'🟢 Включить авто': '/auto_on', '🔴 Выключить авто': '/auto_off',
+           '⛏ Peryn POOL': '/pool', '📊 Статистика': '/status', '💰 Бюджет': '/budget',
            '🎯 Шанс блока': '/chance', '📈 История': '/history',
            '🛡 Защита': '/guard', '🖥 Риг': '/rig'}
 KEYBOARD = {'keyboard': [[{'text': k} for k in list(BUTTONS)[i:i+2]]
@@ -18,6 +21,8 @@ def select_update(updates, owner, offset, now):
     if not isinstance(updates, list):
         raise ValueError('invalid updates')
     selected = None
+    stop = None
+    control = None
     for u in sorted((u for u in updates if isinstance(u, dict) and
                      type(u.get('update_id')) is int and 0 <= u['update_id'] < 2**53),
                     key=lambda u: u['update_id']):
@@ -32,14 +37,21 @@ def select_update(updates, owner, offset, now):
         stamp, text = m.get('date'), m.get('text')
         if type(stamp) is not int or not 0 <= now-stamp <= 600 or not isinstance(text, str): continue
         command = BUTTONS.get(text, text)
-        if command in ('/start', '/help', *BUTTONS.values()):
+        if command in ('/auto_off','/pool'):
+            stop = command
+        elif command == '/auto_on':
+            if now-stamp <= 60: control = command
+        elif command in ('/start', '/help', *BUTTONS.values()):
             selected = command
-    return offset, selected
+    # A stop request wins over start and statistics in the same batch.
+    return offset, stop or control or selected
 
 
 def reply(root, command, report=status_text, telemetry=None):
+    if command in ACTIONS:
+        return act(root,command)
     if command in ('/start', '/help'):
-        return '💎 Pearl SOLO Hunter\nВыбери раздел. Все команды только читают данные. SOLO пока заблокирован.'
+        return '💎 Pearl SOLO Hunter\n'+control_status(root)+'\nВыбери раздел. Ручной SOLO пока недоступен.'
     if command == '/rig':
         try:
             if telemetry is None:
@@ -51,7 +63,7 @@ def reply(root, command, report=status_text, telemetry=None):
         except Exception:
             return 'Свежая телеметрия рига недоступна.'
     full = report(root)
-    if command == '/status': return full
+    if command == '/status': return control_status(root)+'\n'+full
     prefixes = {'/budget': ('Виртуальный резерв:', 'Расчётный доход', 'Расчётное окно:', 'Резерв по новому журналу', 'Минимум для сессии', 'Не хватает до минимума', 'Финансовый допуск:', 'Гибрид'),
                 '/chance': ('Шанс блока', 'Преимущество стратегии'),
                 '/history': ('История:', 'Охват истории:', 'Проверенные следующие', 'Преимущество стратегии'),
