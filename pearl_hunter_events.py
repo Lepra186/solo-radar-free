@@ -9,6 +9,7 @@ from pathlib import Path
 
 CANDIDATE='pearl-hunter-solo-candidate.service'
 CONTROLLER='pearl-hunter-controller.service'
+RECOVERY='pearl-hunter-recovery.service'
 SGR=re.compile(r'\x1b\[[0-9;:]*m')
 SHARE=re.compile(r'\[pearlhash\]\s+GPU\s+[01]\s+Share accepted\s*\(',re.I)
 FAILURES={'restart_unconfirmed','recovery_unconfirmed','restore_unconfirmed','solo_unconfirmed','controller_error'}
@@ -44,6 +45,16 @@ def events(rows, since, now):
             elif isinstance(outcome,str) and outcome in FAILURES:
                 kind='warning'; text='⚠️ Hunter: проверка сессии не пройдена ('+outcome+'). Следующий запуск заблокирован; проверь риг.'
             else: continue
+        elif unit==RECOVERY:
+            try: result=json.loads(msg)
+            except ValueError: continue
+            if not isinstance(result,dict): continue
+            outcome=result.get('emergency_recovery')
+            if outcome=='pool_verified':
+                kind='emergency_return'; text='✅ Аварийное восстановление: майнинг Peryn подтверждён. Автоматика выключена.'
+            elif isinstance(outcome,str) and (outcome in ('restore_unconfirmed','pool_unconfirmed') or outcome.startswith('recovery_error_')):
+                kind='emergency_warning'; text='⚠️ Аварийный возврат не подтверждён. Проверь риг. Автоматика заблокирована.'
+            else: continue
         else: continue
         key=inv+':'+kind
         if key not in found or stamp<found[key][0]: found[key]=(stamp,text)
@@ -51,7 +62,7 @@ def events(rows, since, now):
 
 
 def read_journal(since):
-    r=subprocess.run(['/usr/bin/journalctl','-b','--since=@'+str(int(since)), '-u',CANDIDATE,'-u',CONTROLLER,'-o','json','--no-pager','-n','3000'],capture_output=True,text=True,timeout=10,check=True)
+    r=subprocess.run(['/usr/bin/journalctl','-b','--since=@'+str(int(since)), '-u',CANDIDATE,'-u',CONTROLLER,'-u',RECOVERY,'-o','json','--no-pager','-n','3000'],capture_output=True,text=True,timeout=10,check=True)
     if len(r.stdout)>8_000_000: raise ValueError('journal oversized')
     return [json.loads(line) for line in r.stdout.splitlines()]
 
