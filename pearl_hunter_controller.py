@@ -80,6 +80,12 @@ def cycle(root, *, allowed, arm, restart, recover, restore):
         return 'controller_error'
 
 
+def restart_command(nonce):
+    if type(nonce) is not int or nonce <= 0: raise ValueError('invalid scope identity')
+    return ['/usr/bin/systemd-run','--scope','--unit=pearl-hunter-hive-launch-'+str(nonce),
+            '--','/hive/bin/miner','restart']
+
+
 def production():
     from pearl_hunter_one_shot import RUN, PROFILES, locked, put, boot, arm, restore
     from pearl_hunter_owned_slot import proc_start
@@ -97,7 +103,7 @@ def production():
             put(RUN,'controller.json',dict(pid=os.getpid(),start=proc_start(os.getpid()),boot=boot()))
             return arm(RUN,hybrid_report=report)
     def restart():
-        return subprocess.run(['/hive/bin/miner','restart'],timeout=60,check=False).returncode == 0
+        return subprocess.run(restart_command(time.time_ns()),timeout=60,check=False).returncode == 0
     def recover():
         deadline = time.monotonic()+4500
         previous = None
