@@ -50,3 +50,24 @@ class VirtualRigTests(unittest.TestCase):
         self.assertGreater(ledger.available(60+TTL-1),0)
         self.assertEqual(ledger.available(60+TTL),0)
         self.assertFalse(ledger.reserve_solo(60+TTL,120+TTL,86400000))
+
+    def test_invalid_ledger_schema_fails_closed(self):
+        for raw in ('{}','[]','null','{"version":1}',
+                    '{"version":true,"last_end":0,"credits":[],"spent":0}',
+                    '{"version":1,"last_end":0,"credits":{},"spent":0}'):
+            with self.subTest(raw=raw), tempfile.TemporaryDirectory() as d:
+                path=Path(d,"ledger.json")
+                path.write_text(raw)
+                r=run_interval(d,Interval(0,60,388e12,86400000,True,60),[],[])
+                self.assertEqual(r["reason"],"invalid_interval_or_ledger_unavailable")
+                self.assertEqual(r["signal"],"POOL")
+                self.assertFalse(r["live"])
+                self.assertEqual(path.read_text(),raw)
+
+    def test_downtime_earns_no_credit(self):
+        with tempfile.TemporaryDirectory() as d:
+            first=run_interval(d,Interval(0,60,388e12,86400000,True,60),[],[])
+            outage=run_interval(d,Interval(3600,3660,388e12,86400000,False,3660),[],[])
+            self.assertEqual(outage["available_micro"],first["available_micro"])
+            resumed=run_interval(d,Interval(3660,3720,388e12,86400000,True,3720),[],[])
+            self.assertEqual(resumed["available_micro"],2*first["available_micro"])
