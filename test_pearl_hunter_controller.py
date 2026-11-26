@@ -48,3 +48,22 @@ class ControllerTests(unittest.TestCase):
     def test_restore_failure(self):
         self.assertEqual(self.run_case(restore=lambda:False),'restore_unconfirmed')
         self.assertTrue((self.root/HOLD).exists())
+    def test_scope_separates_hive_launch(self):
+        from pearl_hunter_controller import restart_command
+        self.assertEqual(restart_command(123),['/usr/bin/systemd-run','--scope','--unit=pearl-hunter-hive-launch-123','--','/hive/bin/miner','restart'])
+        with self.assertRaises(ValueError): restart_command(0)
+    def test_lease_death_and_revocation(self):
+        import os
+        import subprocess
+        from unittest.mock import patch
+        from pearl_hunter_controller import lease_alive
+        with subprocess.Popen(['/bin/sleep','30']) as child:
+            fd=os.pidfd_open(child.pid)
+            try:
+                with patch('pearl_hunter_controller.enabled',return_value=True):
+                    self.assertTrue(lease_alive(fd))
+                    child.terminate(); child.wait(timeout=5)
+                    self.assertFalse(lease_alive(fd))
+                with patch('pearl_hunter_controller.enabled',return_value=False):
+                    self.assertFalse(lease_alive(fd))
+            finally: os.close(fd)
