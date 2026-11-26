@@ -30,6 +30,7 @@ def observe(root, profiles, network, earnings, supervisor):
         return dict(result, status='observed', timestamp=int(time.time()),
                     network_status=stages['network'].get('reason', stages['network'].get('error')),
                     earnings_status=stages['earnings'].get('status', stages['earnings'].get('error')),
+                    account_evidence=stages['earnings'].get('account_evidence'),
                     supervisor=decision)
 
 
@@ -41,8 +42,14 @@ def collect_network(root):
 def collect_earnings(root):
     from pearl_hunter_earnings import fetch, parse, record
     address = (root/'peryn.wallet').read_text().strip()
-    stamp, total = parse(fetch(address), address, time.time(), max_age=600)
+    data = fetch(address)
+    stamp, total = parse(data, address, time.time(), max_age=600)
     result = record(root/'earnings.sqlite3', hashlib.sha256(address.encode()).hexdigest(), stamp, total)
+    try:
+        from pearl_hunter_account_evidence import collect
+        result['account_evidence']=collect(root,address,data,stamp,total)
+    except Exception as exc:
+        result['account_evidence']=dict(live=False,budget_eligible=False,error=type(exc).__name__)
     return result
 
 
