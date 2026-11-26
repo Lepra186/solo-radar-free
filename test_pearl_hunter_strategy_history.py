@@ -37,3 +37,15 @@ class HistoryTests(unittest.TestCase):
     def test_expiry(self):
         self.run_at(self.now)
         self.assertEqual(self.run_at(self.now+604801)['history_samples'],0)
+
+    def test_delayed_advisory_only(self):
+        n=dict(live=False,sources=[dict(source='Peryn',eligible=True,unit='MAC/s',provider_timestamp=self.now,network_rate=1e20,blocks_per_day=440)])
+        e=dict(live=False,operationally_fresh=False,daily_atoms=400000000,account_rate_macs=400e12,wallet_timestamp=self.now-300,journal_timestamp=self.now-300,quote_timestamp=self.now-10)
+        r=observe(self.path,n,e,self.now)
+        self.assertEqual(r['status'],'history_warmup')
+        self.assertTrue(r['history_only'])
+        self.assertFalse(r['switching_allowed'])
+        self.assertFalse(r['candidate'])
+        for key,stamp in (('wallet_timestamp',self.now-601),('journal_timestamp',self.now+1),('quote_timestamp',self.now-121)):
+            r=observe(self.path,n,dict(e,**{key:stamp}),self.now)
+            self.assertEqual(r['status'],'missing_comparable_data')
