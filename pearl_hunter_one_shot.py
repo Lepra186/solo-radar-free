@@ -194,9 +194,12 @@ def hook(root, port, logfile):
             return True
         except (OSError,ValueError): return False
     started=time.monotonic()
+    share_guard=None
     try:
         if hybrid is not None:
             from pearl_hunter_hybrid_bridge import remaining
+            from pearl_hunter_share_guard import ShareGuard
+            share_guard=ShareGuard(started)
             duration=min(duration,remaining(hybrid,b,plan,int(time.monotonic())))
             if duration<=0:
                 put(root,'result.json',{'status':'permit_expired'})
@@ -204,12 +207,15 @@ def hook(root, port, logfile):
         def authorized():
             if not owner() or time.monotonic()-started>=duration: return False
             if hybrid is None: return True
-            return lease_alive(lease_fd) and remaining(hybrid,b,plan,int(time.monotonic()),entry=False)>0
+            return (lease_alive(lease_fd) and remaining(hybrid,b,plan,int(time.monotonic()),entry=False)>0
+                    and share_guard.check(time.monotonic()))
         result=run_window(os.getpid(),proc_start(os.getpid()),b,solo,duration,
                           permit=authorized,
                           owns_slot=owner,pool_stopped=no_other_miner,stopped=lambda:not owner())
         safe = clear() and not get_rows('/proc')
         put(root,'result.json',dict(status='trial_finished',solo_process_observed=observed,
+                                   solo_share_observed=share_guard.last is not None if share_guard else None,
+                                   share_watchdog_failed=share_guard.failed if share_guard else None,
                                    slot_clear=safe,elapsed_seconds=round(time.monotonic()-started,1),**result))
         return 0 if result['target']=='POOL' and safe and owner() else 75
     finally:
