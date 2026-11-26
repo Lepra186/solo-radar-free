@@ -2,6 +2,7 @@
 Description=Pearl Hunter opt-in hybrid controller
 After=network-online.target
 Wants=network-online.target
+OnFailure=pearl-hunter-recovery.service
 
 [Service]
 Type=oneshot
