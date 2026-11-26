@@ -7,11 +7,12 @@ from pathlib import Path
 from pearl_hunter_telegram import ROOT, TOKEN, CHAT, private_read, api, status_text
 
 from pearl_hunter_phone_control import ACTIONS, act, status as control_status
+from pearl_hunter_execution_status import plan_text
 
 BUTTONS = {'🟢 Включить авто': '/auto_on', '🔴 Выключить авто': '/auto_off',
            '⛏ Peryn POOL': '/pool', '📊 Статистика': '/status', '💰 Бюджет': '/budget',
            '🎯 Шанс блока': '/chance', '📈 История': '/history',
-           '🛡 Защита': '/guard', '🖥 Риг': '/rig'}
+           '🛡 Защита': '/guard', '🖥 Риг': '/rig', '🕒 План SOLO': '/plan'}
 KEYBOARD = {'keyboard': [[{'text': k} for k in list(BUTTONS)[i:i+2]]
                          for i in range(0, len(BUTTONS), 2)],
             'resize_keyboard': True, 'is_persistent': True}
@@ -52,6 +53,8 @@ def reply(root, command, report=status_text, telemetry=None):
         return act(root,command)
     if command in ('/start', '/help'):
         return '💎 Pearl SOLO Hunter\n'+control_status(root)+'\nВыбери раздел. Ручной SOLO пока недоступен.'
+    if command == '/plan':
+        return control_status(root)+'\n'+plan_text(root)
     if command == '/rig':
         try:
             if telemetry is None:
@@ -63,7 +66,7 @@ def reply(root, command, report=status_text, telemetry=None):
         except Exception:
             return 'Свежая телеметрия рига недоступна.'
     full = report(root)
-    if command == '/status': return control_status(root)+'\n'+full
+    if command == '/status': return control_status(root)+'\n'+plan_text(root)+'\n\nСправочный отчёт SHADOW:\n'+full
     prefixes = {'/budget': ('Виртуальный резерв:', 'Расчётный доход', 'Расчётное окно:', 'Резерв по новому журналу', 'Минимум для сессии', 'Не хватает до минимума', 'Финансовый допуск:', 'Гибрид'),
                 '/chance': ('Шанс блока', 'Преимущество стратегии'),
                 '/history': ('История:', 'Охват истории:', 'Проверенные следующие', 'Преимущество стратегии'),
