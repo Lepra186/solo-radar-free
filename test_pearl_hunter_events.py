@@ -33,3 +33,13 @@ class EventTests(unittest.TestCase):
         def fail(text): raise OSError('offline')
         with self.assertRaises(OSError): poll(self.path,fail,lambda _:rows,lambda:102)
         self.assertEqual(poll(self.path,self.out.append,lambda _:rows,lambda:103),1)
+
+    def test_emergency_recovery_reports_actual_outcome(self):
+        from pearl_hunter_events import RECOVERY
+        rows=[row(RECOVERY,'{"emergency_recovery":"pool_verified"}'),
+              row(RECOVERY,'{"emergency_recovery":"pool_unconfirmed"}',102,'b'*32),
+              row(RECOVERY,'{"emergency_recovery":"no_hold"}',103,'c'*32)]
+        result=events(rows,100,105)
+        self.assertEqual(len(result),2)
+        self.assertIn('Peryn',result[0][2])
+        self.assertIn('не подтверждён',result[1][2])
