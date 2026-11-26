@@ -32,7 +32,9 @@ def cycle(path, account, now, daily_atoms=None, candidate=False):
         fresh=age is not None and 0<=age<=120
         # Full intervals must still be within seven days at the end of the longest session.
         # Keep charges for seven days after their end: conservative, no premature reuse.
-        credit=db.execute('SELECT COALESCE(SUM(delta),0) FROM earnings_events WHERE account=? AND start_ts>=? AND end_ts<=?',(account,(now+MAX_WINDOW-TTL)*1000,now*1000)).fetchone()[0]//10
+        # Actual POOL income overlapping a simulated SOLO window is not
+        # credited to the counterfactual budget (discard the entire overlap).
+        credit=db.execute('SELECT COALESCE(SUM(e.delta),0) FROM earnings_events e WHERE e.account=? AND e.start_ts>=? AND e.end_ts<=? AND NOT EXISTS (SELECT 1 FROM shadow_prl_reservations s WHERE s.account=e.account AND s.start*1000<e.end_ts AND s.end*1000>e.start_ts)',(account,(now+MAX_WINDOW-TTL)*1000,now*1000)).fetchone()[0]//10
         spent,active=db.execute('SELECT COALESCE(SUM(cost),0), COALESCE(MAX(end),0) FROM shadow_prl_reservations WHERE account=? AND end>?',(account,now-TTL)).fetchone()
         available=max(0,credit-spent)
         window=0; cost=0; reason='observe_only'
