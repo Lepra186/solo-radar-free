@@ -1,0 +1,20 @@
+[Unit]
+Description=Pearl Hunter shadow observation (no mining control)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pearl-hunter/shadow-code
+ExecStart=/usr/bin/python3 -B /opt/pearl-hunter/shadow-code/pearl_hunter_daemon.py --root /opt/pearl-hunter --profiles /opt/pearl-hunter/shadow-profiles
+TimeoutStartSec=180
+UMask=0077
+ProtectSystem=strict
+ReadWritePaths=/opt/pearl-hunter
+ReadOnlyPaths=/opt/pearl-hunter/shadow-code /opt/pearl-hunter/shadow-profiles
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+StandardOutput=journal
+StandardError=journal
