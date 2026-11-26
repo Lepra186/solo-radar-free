@@ -31,17 +31,20 @@ def chain_probe(data):
                 provider_freshness_verified=False,units_verified=False,eligible=False)
 
 def economics(wallet, address, pool, income, now):
-    stamp,total=parse(wallet,address,now)
+    stamp,total=parse(wallet,address,now,max_age=600)
     if type(wallet.get('workersOnline')) is not int or wallet['workersOnline']!=1 or wallet.get('workersOffline')!=0:
         raise ValueError('wallet not single active worker')
     rate=max(decimal_positive(wallet['hashrate1h']),decimal_positive(wallet['hashrate24h']))
     quote=peryn_pps_quote(pool,now,rate)
     daily=int((Decimal(quote['estimated_net_prl_per_day'])*100000000).to_integral_value(rounding=ROUND_CEILING))
-    if not income or not 0<=now-income[0]/1000<=120 or income[1]!=total or income[0]>stamp:
+    if not income or not 0<=now-income[0]/1000<=600 or income[1]!=total or income[0]>stamp:
         raise ValueError('income journal not current')
     reserve=income[2]//10
     result=estimate(reserve,daily)
-    result.update(account_rate_macs=str(rate),estimated_daily_prl=quote['estimated_net_prl_per_day'],
+    result.update(wallet_age_seconds=round(now-stamp/1000,3),
+                  journal_age_seconds=round(now-income[0]/1000,3),
+                  operationally_fresh=0<=now-stamp/1000<=120 and 0<=now-income[0]/1000<=120,
+                  account_rate_macs=str(rate),estimated_daily_prl=quote['estimated_net_prl_per_day'],
                   indicative_reserve_prl=format(Decimal(reserve)/100000000,'.8f'),
                   budget_eligible=False,rig_units_verified=False,scheme='PPS+ quote, not verified account scheme')
     return result
@@ -67,6 +70,9 @@ def main():
         allowed={'stale or future snapshot','stale or future quote','income journal not current','wallet not single active worker','PPS+ unavailable'}
         result['economics']=dict(status='unavailable',error=type(exc).__name__,
                                  reason=str(exc) if str(exc) in allowed else 'validation_or_transport_failed')
+        from pearl_hunter_earnings import SnapshotTimeError
+        if isinstance(exc,SnapshotTimeError):
+            result['economics']['wallet_age_seconds']=exc.age
     print(json.dumps(result,allow_nan=False))
 
 if __name__=='__main__':
