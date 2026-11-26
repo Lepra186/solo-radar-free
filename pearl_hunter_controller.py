@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 import select
+import shutil
 import stat
 import subprocess
 import time
@@ -94,6 +95,12 @@ def cycle(root, *, allowed, arm, restart, recover, restore):
         return 'controller_error'
 
 
+def hive_environment_ok(which=shutil.which):
+    return (which('miner-run') == '/hive/bin/miner-run'
+            and which('miner') == '/hive/bin/miner'
+            and which('screen') == '/usr/bin/screen')
+
+
 def restart_command(nonce):
     if type(nonce) is not int or nonce <= 0: raise ValueError('invalid scope identity')
     return ['/usr/bin/systemd-run','--scope','--unit=pearl-hunter-hive-launch-'+str(nonce),
@@ -118,6 +125,8 @@ def production():
     from pearl_hunter_restart_check import capture, evaluate
     from pearl_hunter_hive_slot import unit_state
     from pearl_hunter_status import latest_report
+    if not hive_environment_ok():
+        return 'hive_environment_unconfirmed'
     before = {}
     limit = session_limit()
     if commissioning_blocked(ROOT,limit): return 'commissioning_attempted'
@@ -134,7 +143,9 @@ def production():
                 record_commissioning(ROOT)
             return outcome
     def restart():
-        return subprocess.run(restart_command(time.time_ns()),timeout=60,check=False).returncode == 0
+        result = subprocess.run(restart_command(time.time_ns()),timeout=60,check=False)
+        print(json.dumps(dict(hive_restart_returncode=result.returncode)),flush=True)
+        return result.returncode == 0
     def recover():
         deadline = time.monotonic()+4500
         previous = None
