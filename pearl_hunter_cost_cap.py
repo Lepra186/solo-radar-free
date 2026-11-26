@@ -10,10 +10,11 @@ MIN_WINDOW = 1800
 OVERHEAD = 180
 
 
-def evaluate(path, account, now, daily_atoms, *, reserve=False):
+def evaluate(path, account, now, daily_atoms, *, reserve=False, on_reserve=None):
     if (type(now) is not int or not 0 <= now < 2**53 or
             type(daily_atoms) is not int or not 0 < daily_atoms < 2**62 or
-            type(reserve) is not bool or not isinstance(account, str) or not account):
+            type(reserve) is not bool or not isinstance(account, str) or not account
+            or (on_reserve is not None and (not reserve or not callable(on_reserve)))):
         raise ValueError('invalid input')
     # A 25% margin is an estimate, not a guarantee of actual lost revenue.
     rate = (daily_atoms * 5 + 3) // 4
@@ -41,6 +42,8 @@ def evaluate(path, account, now, daily_atoms, *, reserve=False):
         reserved = bool(reserve and window)
         if reserved:
             db.execute('INSERT INTO candidate_costs VALUES (?,?,?,?)',(account,now,now+window,cost))
+            if on_reserve is not None:
+                on_reserve(db,now,now+window,cost)
             spent += cost
             available -= cost
         reason = 'account_evidence_stale' if not fresh else 'reservation_active' if active>now else 'candidate_reserved' if reserved else 'estimate_only' if window else 'insufficient_candidate_cap'
