@@ -81,3 +81,12 @@ class ControllerTests(unittest.TestCase):
         target.chmod(0o600)
         p.symlink_to(target)
         self.assertEqual(session_limit(self.root),300)
+
+    def test_commissioning_attempt_is_durable_and_single_use(self):
+        from pearl_hunter_controller import commissioning_blocked, record_commissioning
+        self.assertFalse(commissioning_blocked(self.root,300))
+        record_commissioning(self.root)
+        self.assertTrue(commissioning_blocked(self.root,300))
+        with self.assertRaises(FileExistsError):
+            record_commissioning(self.root)
+        self.assertFalse(commissioning_blocked(self.root,4140))
