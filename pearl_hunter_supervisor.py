@@ -100,6 +100,12 @@ def step(root, profiles):
     except Exception as exc:
         decision['strategy_validation']={'status':'unavailable','error':type(exc).__name__,
                                          'live':False,'switching_allowed':False}
+    try:
+        from pearl_hunter_matched import from_db as matched
+        if account is not None:
+            decision['matched_replay']=matched(history_path(root,account,regime))
+    except Exception as exc:
+        decision['matched_replay']=dict(live=False,switching_allowed=False,model_only=True,status='history_unavailable',error=type(exc).__name__)
     # Prospective simulation only: no process control and no live permit.
     try:
         from pearl_hunter_shadow_trial import trial
