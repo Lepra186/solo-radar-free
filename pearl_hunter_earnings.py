@@ -31,10 +31,21 @@ def parse(data,address,now):
     if total>2**63-1: raise ValueError('amount out of range')
     return int(stamp.timestamp()*1000),total
 
+WINDOW_MS=7*86400*1000
+
+def safe_reason(exc):
+    allowed={'invalid PRL amount','amount out of range','invalid identity',
+             'stale or future snapshot','nonmonotonic earnings snapshot',
+             'invalid address','oversized response'}
+    return str(exc) if isinstance(exc,ValueError) and str(exc) in allowed else type(exc).__name__
+
 def record(path,account,stamp,total):
+    if type(stamp) is not int or not 0<=stamp<2**63 or type(total) is not int or not 0<=total<2**63:
+        raise ValueError('amount out of range')
     with closing(sqlite3.connect(path,timeout=5)) as db,db:
         db.execute('BEGIN IMMEDIATE')
         db.execute('CREATE TABLE IF NOT EXISTS earnings (account TEXT PRIMARY KEY, ts INTEGER, total INTEGER, baseline INTEGER)')
+        db.execute('CREATE TABLE IF NOT EXISTS earnings_events (account TEXT, start_ts INTEGER, end_ts INTEGER, delta INTEGER, PRIMARY KEY(account,end_ts))')
         old=db.execute('SELECT ts,total,baseline FROM earnings WHERE account=?',(account,)).fetchone()
         if old is None:
             db.execute('INSERT INTO earnings VALUES (?,?,?,?)',(account,stamp,total,total))
@@ -45,10 +56,18 @@ def record(path,account,stamp,total):
                 raise ValueError('nonmonotonic earnings snapshot')
             delta=total-previous
             status='duplicate' if stamp==ts else 'observed'
+            if delta:
+                db.execute('INSERT INTO earnings_events VALUES (?,?,?,?)',(account,ts,stamp,delta))
             db.execute('UPDATE earnings SET ts=?,total=? WHERE account=?',(stamp,total,account))
+        # Keep only complete observation intervals inside the trailing window.
+        # This is observed matured account revenue, not verified rig earnings.
+        cutoff=stamp-WINDOW_MS
+        db.execute('DELETE FROM earnings_events WHERE account=? AND start_ts<?',(account,cutoff))
+        observed=db.execute('SELECT COALESCE(SUM(delta),0) FROM earnings_events WHERE account=? AND start_ts>=? AND end_ts<=?',(account,cutoff,stamp)).fetchone()[0]
     fmt=lambda n: format(Decimal(n)/100000000,'.8f')
     return dict(status=status,matured_total_prl=fmt(total),delta_prl=fmt(delta),
-                since_baseline_prl=fmt(total-baseline),budget_eligible=False,live=False,signal='POOL')
+                since_baseline_prl=fmt(total-baseline),observed_7d_prl=fmt(observed),
+                indicative_10pct_prl=fmt(observed//10),budget_eligible=False,live=False,signal='POOL')
 
 def fetch(address, runner=subprocess.run):
     if not re.fullmatch(r'prl1[a-z0-9]{20,100}',address):
@@ -73,7 +92,7 @@ def main():
         stamp,total=parse(fetch(address),address,time.time())
         print(json.dumps(record(a.db,hashlib.sha256(address.encode()).hexdigest(),stamp,total)))
     except Exception as exc:
-        print(json.dumps(dict(status='unavailable',error=type(exc).__name__,budget_eligible=False,live=False,signal='POOL')))
+        print(json.dumps(dict(status='unavailable',error=type(exc).__name__,reason=safe_reason(exc),budget_eligible=False,live=False,signal='POOL')))
         return 1
     return 0
 
