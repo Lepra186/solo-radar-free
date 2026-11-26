@@ -60,18 +60,27 @@ def put(root, name, data):
         if os.path.exists(tmp): os.unlink(tmp)
 
 
-def take(root, boot_id, now, plan_hash):
+def take_session(root, boot_id, now, plan_hash, *, allow_hybrid=False):
     p = root/'permit.json'
     try: raw = p.read_bytes()
-    except FileNotFoundError: return False
+    except FileNotFoundError: return None
     p.unlink()  # Single use, including rejected permits.
     try:
         d = json.loads(raw)
-        return (set(d) == {'boot','issued','expires','plan'} and d['boot']==boot_id
+        if allow_hybrid and isinstance(d,dict) and d.get('kind')=='HYBRID':
+            from pearl_hunter_hybrid_bridge import remaining
+            duration=remaining(d,boot_id,plan_hash,now)
+            return (duration,d) if duration else None
+        valid=(set(d) == {'boot','issued','expires','plan'} and d['boot']==boot_id
                 and type(d['issued']) is int and type(d['expires']) is int
                 and 0 <= d['issued'] <= now <= d['expires']
                 and d['expires']-d['issued']==180 and d['plan']==plan_hash)
-    except (ValueError,TypeError,KeyError): return False
+        return (DURATION,None) if valid else None
+    except (ValueError,TypeError,KeyError): return None
+
+
+def take(root, boot_id, now, plan_hash):
+    return take_session(root,boot_id,now,plan_hash) is not None
 
 
 def clear():
@@ -86,7 +95,7 @@ def profiles():
     return (snapshot(MINER/'onezerominer.conf'), snapshot(PROFILES/'pool.conf'), snapshot(PROFILES/'solo.conf'))
 
 
-def arm(root):
+def prepare_arm(root):
     from pearl_hunter_local_launcher import from_running
     from pearl_hunter_process_target import get_rows, choose
     from pearl_hunter_owned_slot import command
@@ -99,11 +108,30 @@ def arm(root):
     args = (Path('/proc')/str(row['pid'])/'cmdline').read_bytes().rstrip(b'\x00').decode('ascii').split('\x00')[1:]
     pool, solo = from_running(*profiles(),args)
     if choose(get_rows('/proc')) != row: raise ValueError('process changed')
-    now = int(time.monotonic())
-    put(root,'result.json',{'status':'armed','duration_seconds':DURATION})
-    put(root,'permit.json',dict(boot=boot(),issued=now,expires=now+180,plan=digest(pool)))
+    return raw,meta,pool,solo
+
+
+def arm(root, *, hybrid_report=None):
+    raw,meta,pool,solo=prepare_arm(root)
+    now=int(time.monotonic())
+    plan=digest(pool)
+    if hybrid_report is None:
+        permit=dict(boot=boot(),issued=now,expires=now+180,plan=plan)
+        duration=DURATION
+    else:
+        # Candidate integration only; no timer or CLI invokes this branch.
+        from pearl_hunter_hybrid_bridge import claim, remaining
+        report=claim(Path('/opt/pearl-hunter/hybrid-execution.sqlite3'),hybrid_report,
+                     int(time.time()),now,boot(),plan)
+        permit=report['permit']
+        if permit is None: return report['reason']
+        duration=remaining(permit,boot(),plan,int(time.monotonic()))
+        if not duration: return 'permit_expired_before_arm'
     if read_file(MINER/'h-run.sh')[0] != raw: raise ValueError('hook drift')
+    put(root,'result.json',{'status':'armed','duration_seconds':duration})
+    put(root,'permit.json',permit)
     atomic(MINER/'h-run.sh', WRAPPER, meta)
+    return 'armed'
 
 
 def restore(root):
@@ -129,9 +157,12 @@ def hook(root, port, logfile):
         put(root,'result.json',{'status':'plan_rejected'})
         return 0 if clear() and not get_rows('/proc') else 75
     b = boot()
-    if not take(root,b,int(time.monotonic()),digest(pool)):
+    plan=digest(pool)
+    session=take_session(root,b,int(time.monotonic()),plan,allow_hybrid=True)
+    if session is None:
         put(root,'result.json',{'status':'permit_rejected'})
         return 0
+    duration,hybrid=session
     parent = os.getppid()
     fd = open_owner(parent,proc_start(parent),b)
     p = select.poll(); p.register(fd,select.POLLIN|select.POLLHUP|select.POLLERR)
@@ -151,8 +182,18 @@ def hook(root, port, logfile):
         except (OSError,ValueError): return False
     started=time.monotonic()
     try:
-        result=run_window(os.getpid(),proc_start(os.getpid()),b,solo,DURATION,
-                          permit=lambda: owner() and time.monotonic()-started<DURATION,
+        if hybrid is not None:
+            from pearl_hunter_hybrid_bridge import remaining
+            duration=min(duration,remaining(hybrid,b,plan,int(time.monotonic())))
+            if duration<=0:
+                put(root,'result.json',{'status':'permit_expired'})
+                return 0
+        def authorized():
+            if not owner() or time.monotonic()-started>=duration: return False
+            if hybrid is None: return True
+            return remaining(hybrid,b,plan,int(time.monotonic()),entry=False)>0
+        result=run_window(os.getpid(),proc_start(os.getpid()),b,solo,duration,
+                          permit=authorized,
                           owns_slot=owner,pool_stopped=no_other_miner,stopped=lambda:not owner())
         safe = clear() and not get_rows('/proc')
         put(root,'result.json',dict(status='trial_finished',solo_process_observed=observed,
@@ -163,11 +204,17 @@ def hook(root, port, logfile):
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('action',choices=['arm','hook','restore','status'])
+    p.add_argument('action',choices=['arm','hook','restore','status','preview'])
     p.add_argument('port',nargs='?'); p.add_argument('logfile',nargs='?')
     a=p.parse_args()
     try:
         with locked(RUN):
+            if a.action=='preview':
+                raw,meta,pool,solo=prepare_arm(RUN)
+                from pearl_hunter_hybrid_bridge import ENTRY, RETURN
+                from pearl_hunter_hybrid import MAX
+                print(json.dumps(dict(status='hybrid_hook_ready',live=False,switching_allowed=False,changed_arguments=sum(a!=b for a,b in zip(pool,solo)),max_window_seconds=MAX,max_solo_seconds=MAX-ENTRY-RETURN)))
+                return 0
             if a.action=='arm': arm(RUN); print('ONE_SHOT_ARMED'); return 0
             if a.action=='restore': restore(RUN); print('RESTORED'); return 0
             if a.action=='status': print((RUN/'result.json').read_text()); return 0
