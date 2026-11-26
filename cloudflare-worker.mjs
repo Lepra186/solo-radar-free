@@ -3,6 +3,7 @@
  * Commands and inline buttons use Telegram webhook (not GitHub cron).
  * Public snapshot: data/state.json. Never display project claims as verified.
  */
+import {pearlOwner, pearlIngest, pearlReply} from "./pearl-radar-bridge.mjs";
 const STATE_URL = "https://raw.githubusercontent.com/Lepra186/solo-radar-free/main/data/state.json";
 const PAGE_SIZE = 4;
 
@@ -18,7 +19,7 @@ export function parseAllowed(env) {
 export function commandOf(message) {
   const first = String(message?.text || "").trim().split(/\s+/)[0].toLowerCase();
   const cmd = first.split("@")[0];
-  return ["/start", "/latest", "/status", "/help", "/analysis"].includes(cmd) ? cmd : null;
+  return ["/start", "/latest", "/status", "/help", "/analysis", "/pearl"].includes(cmd) ? cmd : null;
 }
 
 const GPU = /\b(gpu|nvidia|amd|radeon|cuda|opencl|ethash|etchash|kawpow|progpow|fishhash|autolykos|equihash|verthash)\b/i;
@@ -716,6 +717,7 @@ export default {
   async fetch(request,env) {
     const path=new URL(request.url).pathname;
     if (path==="/health" && request.method==="GET") return new Response("SOLO Radar webhook online | interface=unique-coins-v2",{headers:{"Cache-Control":"no-store"}});
+    if (path==="/pearl/status") return pearlIngest(request,env);
     if (path!=="/webhook") return new Response("Not found",{status:404});
     if (request.method!=="POST") return new Response("Method not allowed",{status:405});
     if (!env.TELEGRAM_WEBHOOK_SECRET || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
@@ -745,16 +747,21 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|pearl|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         return new Response("OK");
       }
     } else if (command) {
-      view=command==="/status"?"status":command==="/help"?"help":command==="/analysis"?"analysis":"home";
+      view=command==="/pearl"?"pearl":command==="/status"?"status":command==="/help"?"help":command==="/analysis"?"analysis":"home";
     } else {
       return new Response("OK");
     }
+    const owner=pearlOwner(env,chatId,query?.from?.id ?? message?.from?.id,query?.message?.chat?.type ?? message?.chat?.type);
+    if(view==="pearl" && !owner) {
+      if(query?.id) await api(env,"answerCallbackQuery",{callback_query_id:query.id,text:"Нет доступа"}).catch(()=>{});
+      return new Response("OK");
+    }
     let state={};
-    if (view!=="help") {
+    if (view!=="help" && view!=="pearl") {
       try {state=await getState();}
       catch {console.error("Snapshot unavailable");}
     }
@@ -762,7 +769,8 @@ export default {
       try {state.daily_analysis=await getDaily();}
       catch {console.error("Daily report unavailable");}
     }
-    const reply=renderMenu(view,state);
+    const reply=view==="pearl"?await pearlReply(env):renderMenu(view,state);
+    if(owner && view==="home") reply.reply_markup.inline_keyboard.unshift([btn("💎 Pearl Hunter","pearl")]);
     try {
       if (query) {
         try {await api(env,"answerCallbackQuery",{callback_query_id:query.id});}
