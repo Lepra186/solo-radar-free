@@ -61,7 +61,7 @@ class TicketTests(unittest.TestCase):
             tokens=[r['ticket'] for r in results if r['ticket']]
             self.assertEqual(len(tokens),1)
             used=list(pool.map(lambda _:self.use(tokens[0]),range(2)))
-            self.assertEqual(sum(r['accepted'] for r in used),1)
+        self.assertEqual(sum(r['accepted'] for r in used),1)
     def test_stale_or_insufficient(self):
         self.assertIsNone(issue(self.path,ACCOUNT,BOOT,PLAN,NOW+121,86400)['ticket'])
         with sqlite3.connect(self.path) as db: db.execute('UPDATE evidence_credit SET delta=1')
