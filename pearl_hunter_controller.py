@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path('/opt/pearl-hunter')
 ENABLE = 'hybrid.enabled'
 HOLD = 'hybrid.hold'
+ATTEMPT = 'hybrid.commissioning-attempted'
 
 
 def enabled(root=ROOT):
@@ -99,6 +100,18 @@ def restart_command(nonce):
             '--','/hive/bin/miner','restart']
 
 
+def commissioning_blocked(root, limit):
+    return limit <= 300 and os.path.lexists(root/ATTEMPT)
+
+
+def record_commissioning(root):
+    with os.fdopen(os.open(root/ATTEMPT, os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW, 0o600), 'w') as f:
+        f.write('commissioning attempt reserved\n')
+        f.flush()
+        os.fsync(f.fileno())
+    sync_dir(root)
+
+
 def production():
     from pearl_hunter_one_shot import RUN, PROFILES, locked, put, boot, arm, restore
     from pearl_hunter_owned_slot import proc_start
@@ -106,6 +119,8 @@ def production():
     from pearl_hunter_hive_slot import unit_state
     from pearl_hunter_status import latest_report
     before = {}
+    limit = session_limit()
+    if commissioning_blocked(ROOT,limit): return 'commissioning_attempted'
     def arm_session():
         r = subprocess.run(['/usr/bin/journalctl','-u','pearl-hunter-shadow.service','-n','200','-o','cat','--no-pager'],capture_output=True,text=True,timeout=10,check=True)
         report = latest_report(r.stdout)
@@ -114,7 +129,10 @@ def production():
             if not ok or any(x < 150 for x in rig['gpu_ths']): return 'pool_not_healthy'
             before.update(at=time.time(),identity=[row['pid'],row['start']],gpu_ths=rig['gpu_ths'])
             put(RUN,'controller.json',dict(pid=os.getpid(),start=proc_start(os.getpid()),boot=boot()))
-            return arm(RUN,hybrid_report=report)
+            outcome = arm(RUN,hybrid_report=report)
+            if outcome == 'armed' and limit <= 300:
+                record_commissioning(ROOT)
+            return outcome
     def restart():
         return subprocess.run(restart_command(time.time_ns()),timeout=60,check=False).returncode == 0
     def recover():
@@ -153,11 +171,11 @@ def main():
     p.add_argument('--check',action='store_true')
     a=p.parse_args()
     if a.check:
-        print(json.dumps(dict(enabled=enabled(),hold=os.path.lexists(ROOT/HOLD),max_solo_seconds=session_limit(),live=False,switching_allowed=False)))
+        print(json.dumps(dict(enabled=enabled(),hold=os.path.lexists(ROOT/HOLD),max_solo_seconds=session_limit(),commissioning_attempted=os.path.lexists(ROOT/ATTEMPT),live=False,switching_allowed=False)))
         return 0
     outcome=production() if enabled() else 'disabled'
     print(json.dumps(dict(controller=outcome)),flush=True)
-    return 0 if outcome in ('disabled','pool_recovered','waiting_random','daily_or_rolling_limit','slot_used','slot_too_late','virtual_active','inputs_unconfirmed','pool_not_healthy') else 2
+    return 0 if outcome in ('disabled','pool_recovered','waiting_random','daily_or_rolling_limit','slot_used','slot_too_late','virtual_active','inputs_unconfirmed','pool_not_healthy','commissioning_attempted') else 2
 
 
 if __name__ == '__main__':
