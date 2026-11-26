@@ -28,3 +28,19 @@ class LiveEconomicsTests(unittest.TestCase):
         self.assertFalse(r['eligible'])
         self.assertFalse(r['units_verified'])
         with self.assertRaises(ValueError): chain_probe(dict(blockHeight=True,networkHashPs=1e20))
+
+    def test_delayed_accounting_stays_advisory(self):
+        self.pool['updatedAt']='1970-01-01T00:21:00Z'
+        r=economics(self.wallet,'test',self.pool,self.income,1261)
+        self.assertEqual(r['wallet_age_seconds'],261)
+        self.assertFalse(r['operationally_fresh'])
+        self.assertFalse(r['switching_allowed'])
+        self.assertFalse(r['budget_eligible'])
+        self.assertFalse(r['live'])
+
+    def test_accounting_expiry_and_future(self):
+        self.pool['updatedAt']='1970-01-01T00:26:41Z'
+        with self.assertRaises(ValueError):
+            economics(self.wallet,'test',self.pool,self.income,1601)
+        with self.assertRaises(ValueError):
+            economics(self.wallet,'test',self.pool,self.income,999)
