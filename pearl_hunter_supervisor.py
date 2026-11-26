@@ -41,7 +41,10 @@ def combine(network, economy, ledger, guard, now):
                 timestamp=now,local_pool_ok='pool_not_confirmed' not in blockers,
                 remaining_shadow_atoms=reserve,estimated_daily_atoms=daily,
                 indicative_window_seconds=session['window_seconds'] if session else None,
-                blockers=blockers,virtual_reservation_made=False)
+                blockers=blockers,virtual_reservation_made=False,
+                hybrid_forecast=dict(daily_atoms=daily, quote_timestamp=e.get('quote_timestamp'),
+                    wallet_timestamp=e.get('wallet_timestamp'), journal_timestamp=e.get('journal_timestamp'),
+                    guard_timestamp=g.get('checked_at')))
 
 def step(root, profiles):
     from pearl_hunter_readiness import latest
