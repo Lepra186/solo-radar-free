@@ -19,13 +19,21 @@ def atoms(value):
         raise ValueError('amount out of range')
     return n
 
+class SnapshotTimeError(ValueError):
+    def __init__(self, age):
+        super().__init__('stale or future snapshot')
+        self.age = age
+
 def parse(data,address,now):
     if (type(data.get('v')) is not int or data['v']!=1 or data.get('network')!='mainnet'
             or data.get('unit')!='MAC/s' or data.get('address')!=address):
         raise ValueError('invalid identity')
     stamp=datetime.fromisoformat(data['updatedAt'].replace('Z','+00:00'))
-    if stamp.tzinfo is None or not 0<=now-stamp.timestamp()<=120:
-        raise ValueError('stale or future snapshot')
+    if stamp.tzinfo is None:
+        raise SnapshotTimeError(None)
+    age=now-stamp.timestamp()
+    if not 0<=age<=120:
+        raise SnapshotTimeError(round(age,3))
     b=data['balance']
     total=atoms(b['paidPrl'])+atoms(b['owedPrl'])
     if total>2**63-1: raise ValueError('amount out of range')
@@ -74,6 +82,7 @@ def fetch(address, runner=subprocess.run):
         raise ValueError('invalid address')
     result=runner(['/usr/bin/curl','-q','--fail','--silent','--show-error',
                    '--proto','=https','--max-time','20','--max-filesize','2097152',
+                   '--header','Cache-Control: no-cache',
                    'https://app.peryn.ai/api/v1/miner/'+address],
                   capture_output=True,timeout=25,check=True)
     if len(result.stdout)>2097152:
@@ -90,7 +99,13 @@ def main():
         if not re.fullmatch(r'prl1[a-z0-9]{20,100}',address):
             raise ValueError('invalid address')
         stamp,total=parse(fetch(address),address,time.time())
-        print(json.dumps(record(a.db,hashlib.sha256(address.encode()).hexdigest(),stamp,total)))
+        result=record(a.db,hashlib.sha256(address.encode()).hexdigest(),stamp,total)
+        result['snapshot_age_seconds']=round(time.time()-stamp/1000,3)
+        print(json.dumps(result))
+    except SnapshotTimeError as exc:
+        print(json.dumps(dict(status='skipped',reason=safe_reason(exc),
+                              snapshot_age_seconds=exc.age,budget_eligible=False,live=False,signal='POOL')))
+        return 1
     except Exception as exc:
         print(json.dumps(dict(status='unavailable',error=type(exc).__name__,reason=safe_reason(exc),budget_eligible=False,live=False,signal='POOL')))
         return 1
