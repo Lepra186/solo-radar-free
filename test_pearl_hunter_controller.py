@@ -1,0 +1,50 @@
+import tempfile
+import unittest
+from pathlib import Path
+from pearl_hunter_controller import cycle, HOLD
+
+class ControllerTests(unittest.TestCase):
+    def setUp(self):
+        d=tempfile.TemporaryDirectory(); self.addCleanup(d.cleanup)
+        self.root=Path(d.name); self.calls=[]
+    def run_case(self,**kw):
+        def mark(k,v):
+            def f(): self.calls.append(k); return v
+            return f
+        params=dict(allowed=lambda:True,arm=mark('arm','armed'),restart=mark('restart',True),recover=mark('recover',(True,True)),restore=mark('restore',True))
+        params.update(kw)
+        return cycle(self.root,**params)
+    def test_disabled(self):
+        self.assertEqual(self.run_case(allowed=lambda:False),'disabled')
+        self.assertEqual(self.calls,[])
+    def test_success(self):
+        self.assertEqual(self.run_case(),'pool_recovered')
+        self.assertEqual(self.calls,['arm','restart','recover','restore'])
+        self.assertFalse((self.root/HOLD).exists())
+    def test_waiting(self):
+        self.assertEqual(self.run_case(arm=lambda:'waiting_random'),'waiting_random')
+        self.assertEqual(self.calls,['restore'])
+        self.assertFalse((self.root/HOLD).exists())
+    def test_restart_failure_latches(self):
+        self.assertEqual(self.run_case(restart=lambda:False),'restart_unconfirmed')
+        self.assertEqual(self.run_case(),'hold_requires_inspection')
+        self.assertEqual(self.calls,['arm'])
+    def test_recovery_failure_no_restore(self):
+        self.assertEqual(self.run_case(recover=lambda:(False,False)),'recovery_unconfirmed')
+        self.assertEqual(self.calls,['arm','restart'])
+        self.assertTrue((self.root/HOLD).exists())
+    def test_no_solo_latches_even_after_restore(self):
+        self.assertEqual(self.run_case(recover=lambda:(True,False)),'solo_unconfirmed')
+        self.assertIn('restore',self.calls)
+        self.assertTrue((self.root/HOLD).exists())
+    def test_revoked_before_restart(self):
+        states=iter([True,True,False])
+        self.assertEqual(self.run_case(allowed=lambda:next(states)),'disabled')
+        self.assertEqual(self.calls,['arm','restore'])
+    def test_error_latches(self):
+        def bad(): raise RuntimeError()
+        self.assertEqual(self.run_case(arm=bad),'controller_error')
+        self.assertTrue((self.root/HOLD).exists())
+    def test_restore_failure(self):
+        self.assertEqual(self.run_case(restore=lambda:False),'restore_unconfirmed')
+        self.assertTrue((self.root/HOLD).exists())
