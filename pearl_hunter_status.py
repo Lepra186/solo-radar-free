@@ -60,6 +60,15 @@ def render(report, now, samples=(None, None, None)):
     for key, label in [('remaining_shadow_atoms','Виртуальный резерв'),('estimated_daily_atoms','Расчётный доход в сутки')]:
         v = d.get(key)
         lines.append(f'{label}: {v//100000000}.{v%100000000:08d} PRL' if type(v) is int and v >= 0 else f'{label}: нет данных')
+    admission = report.get('admission')
+    if isinstance(admission,dict) and admission.get('live') is False and admission.get('switching_allowed') is False:
+        for key,label in (('remaining_atoms','Резерв по новому журналу (оценка)'),('minimum_atoms','Минимум для сессии (оценка)'),('missing_atoms','Не хватает до минимума')):
+            v=admission.get(key)
+            lines.append(f'{label}: {v//100000000}.{v%100000000:08d} PRL' if type(v) is int and v>=0 else f'{label}: нет данных')
+        lines.append('Финансовый допуск: не разрешён')
+        conditions=admission.get('conditions',[])
+        if 'history_warmup' in conditions: lines.append('Стратегия: накопление истории')
+        if 'matched_cost_validation_missing' in conditions: lines.append('Стратегия: сравнение с равным бюджетом ещё не выполнено')
     window = d.get('indicative_window_seconds')
     lines.append(f'Расчётное окно: {window//60} мин. (не разрешение)' if type(window) is int and window >= 0 else 'Расчётное окно: нет данных')
     count, oldest, newest = samples
