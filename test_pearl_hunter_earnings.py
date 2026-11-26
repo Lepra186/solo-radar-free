@@ -35,6 +35,7 @@ class EarningsTests(unittest.TestCase):
             self.assertEqual(args[0],'/usr/bin/curl')
             self.assertEqual(args[-1],'https://app.peryn.ai/api/v1/miner/'+address)
             self.assertIn('--max-filesize',args)
+            self.assertIn('Cache-Control: no-cache',args)
             self.assertNotIn('--location',args)
             self.assertTrue(kwargs['check'])
             self.assertEqual(kwargs['timeout'],25)
@@ -76,3 +77,18 @@ class EarningsTests(unittest.TestCase):
         from pearl_hunter_earnings import safe_reason
         self.assertEqual(safe_reason(ValueError('stale or future snapshot')),'stale or future snapshot')
         self.assertEqual(safe_reason(ValueError('private data')),'ValueError')
+
+    def test_snapshot_age_diagnostic(self):
+        from pearl_hunter_earnings import SnapshotTimeError
+        d=dict(v=1,network='mainnet',unit='MAC/s',address='test',
+               updatedAt='1970-01-01T00:16:40Z',
+               balance=dict(paidPrl='20.00000000',owedPrl='0.50000000'))
+        for now,age in ((999,-1),(1121,121)):
+            with self.assertRaises(SnapshotTimeError) as cm:
+                parse(d,'test',now)
+            self.assertEqual(cm.exception.age,age)
+        self.assertEqual(parse(d,'test',1120),(1000000,2050000000))
+        d['updatedAt']='1970-01-01T00:16:40'
+        with self.assertRaises(SnapshotTimeError) as cm:
+            parse(d,'test',1000)
+        self.assertIsNone(cm.exception.age)
