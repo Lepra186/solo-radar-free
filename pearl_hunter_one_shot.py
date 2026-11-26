@@ -163,6 +163,19 @@ def hook(root, port, logfile):
         put(root,'result.json',{'status':'permit_rejected'})
         return 0
     duration,hybrid=session
+    lease_fd=None
+    if hybrid is not None:
+        from pearl_hunter_controller import lease_open, lease_alive
+        try:
+            lease_fd=lease_open(root)
+            if not lease_alive(lease_fd):
+                os.close(lease_fd)
+                lease_fd=None
+                raise ValueError('controller disabled')
+        except (OSError,ValueError,KeyError,TypeError):
+            if lease_fd is not None: os.close(lease_fd)
+            put(root,'result.json',{'status':'controller_lease_rejected'})
+            return 0 if clear() and not get_rows('/proc') else 75
     parent = os.getppid()
     fd = open_owner(parent,proc_start(parent),b)
     p = select.poll(); p.register(fd,select.POLLIN|select.POLLHUP|select.POLLERR)
@@ -191,7 +204,7 @@ def hook(root, port, logfile):
         def authorized():
             if not owner() or time.monotonic()-started>=duration: return False
             if hybrid is None: return True
-            return remaining(hybrid,b,plan,int(time.monotonic()),entry=False)>0
+            return lease_alive(lease_fd) and remaining(hybrid,b,plan,int(time.monotonic()),entry=False)>0
         result=run_window(os.getpid(),proc_start(os.getpid()),b,solo,duration,
                           permit=authorized,
                           owns_slot=owner,pool_stopped=no_other_miner,stopped=lambda:not owner())
@@ -199,7 +212,9 @@ def hook(root, port, logfile):
         put(root,'result.json',dict(status='trial_finished',solo_process_observed=observed,
                                    slot_clear=safe,elapsed_seconds=round(time.monotonic()-started,1),**result))
         return 0 if result['target']=='POOL' and safe and owner() else 75
-    finally: os.close(fd)
+    finally:
+        os.close(fd)
+        if lease_fd is not None: os.close(lease_fd)
 
 
 def main():
