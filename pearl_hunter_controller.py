@@ -116,7 +116,9 @@ def production():
                         if previous and current[0]==previous[0] and current[1]>previous[1]:
                             result = json.loads((RUN/'result.json').read_text())
                             solo_ok = (result.get('status')=='trial_finished' and result.get('solo_process_observed') is True
-                                       and result.get('slot_clear') is True and result.get('target')=='POOL')
+                                       and result.get('slot_clear') is True and result.get('target')=='POOL'
+                                       and result.get('solo_share_observed') is True
+                                       and result.get('share_watchdog_failed') is False)
                             return True, solo_ok
                         if previous is None or current[0]!=previous[0]: previous = current
                     else: previous = None
