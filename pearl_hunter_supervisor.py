@@ -100,6 +100,19 @@ def step(root, profiles):
     except Exception as exc:
         decision['strategy_validation']={'status':'unavailable','error':type(exc).__name__,
                                          'live':False,'switching_allowed':False}
+    # Prospective simulation only: no process control and no live permit.
+    try:
+        from pearl_hunter_shadow_trial import trial
+        if account is not None:
+            simulated=trial(root/'earnings.sqlite3',account,decision,economics,network,now)
+            decision['shadow_trial']=simulated
+            decision['virtual_reservation_made']=simulated['virtual_reservation_made']
+            if 'remaining_shadow_atoms' in simulated:
+                decision['remaining_shadow_atoms']=simulated['remaining_shadow_atoms']
+                from pearl_hunter_session import estimate
+                decision['indicative_window_seconds']=estimate(simulated['remaining_shadow_atoms'],economics['daily_atoms'])['window_seconds']
+    except Exception as exc:
+        decision['shadow_trial']={'live':False,'switching_allowed':False,'reason':'trial_unavailable','error':type(exc).__name__}
     return decision
 
 def main():
