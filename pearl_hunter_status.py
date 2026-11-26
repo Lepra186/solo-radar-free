@@ -92,6 +92,16 @@ def render(report, now, samples=(None, None, None)):
             lines.append('Преимущество стратегии: пока не подтверждено')
         else:
             lines.append('Есть сравнительная оценка; прибыльность не доказана')
+    m = d.get('matched_replay')
+    if isinstance(m,dict) and m.get('live') is False and m.get('switching_allowed') is False:
+        n,a,b=m.get('samples'),m.get('selected_complete'),m.get('ordinary_complete')
+        if all(type(x) is int and x>=0 for x in (n,a,b)):
+            lines.append(f'Сравнение при равных затратах: {n} замеров; сессии {a}/{b}')
+            ratio=m.get('efficiency_ratio')
+            if m.get('status')=='exploratory_comparison' and type(ratio) in (int,float) and math.isfinite(ratio) and ratio>=0:
+                lines.append(f'Модельная эффективность: {ratio:.3f}x; прибыльность не доказана')
+            else:
+                lines.append('Модельная эффективность: недостаточно полных данных')
     blockers = d.get('blockers')
     if isinstance(blockers, list):
         lines.extend('• '+BLOCKERS.get(b,'Неизвестное ограничение') for b in blockers if isinstance(b,str))
