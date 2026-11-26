@@ -13,7 +13,7 @@ def latest(path, sql, params=()):
 
 
 def summarize(network, income, guard, now):
-    blockers=['real_miner_restart_untested','real_watchdog_untested','spendable_budget_unverified']
+    blockers=['automated_local_switch_untested','real_watchdog_untested','spendable_budget_unverified']
     age=now-network['timestamp'] if network else None
     fresh=age is not None and 0<=age<=120
     if not fresh or network.get('reason')!='consensus_ready_but_rig_and_income_unverified':
@@ -29,6 +29,7 @@ def summarize(network, income, guard, now):
     return dict(mode='SHADOW',live=False,switching_allowed=False,signal='POOL',
                 network_age_seconds=age,income_age_seconds=round(income_age,1) if income_age is not None else None,
                 indicative_reserve_prl=format(Decimal(cap)/100000000,'.8f') if cap is not None else None,
+                historical_indicative_reserve_prl=format(Decimal(income[1]//10)/100000000,'.8f') if income and income_age is not None and income_age>=0 else None,
                 local_pool_ok=guard.get('status')=='monitoring' and guard.get('active_config')=='POOL',
                 blockers=blockers)
 
