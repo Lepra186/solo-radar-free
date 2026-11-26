@@ -62,13 +62,24 @@ def step(root, profiles):
         network=json.loads(row[0]) if row else {}
     except (OSError,ValueError,sqlite3.Error):
         network={}
+    account=None
     try:
         account=hashlib.sha256((root/'peryn.wallet').read_text().strip().encode()).hexdigest()
         ledger=cycle(root/'earnings.sqlite3',account,int(time.time()),candidate=False)
     except (OSError,ValueError,sqlite3.Error):
         ledger={}
     guard=check(profiles,inspect,read)
-    return combine(network,economics,ledger,guard,int(time.time()))
+    now=int(time.time())
+    decision=combine(network,economics,ledger,guard,now)
+    try:
+        from pearl_hunter_strategy_history import observe
+        if account is None or not decision['local_pool_ok']:
+            decision['strategy']={'status':'local_pool_or_account_unconfirmed','candidate':False}
+        else:
+            decision['strategy']=observe(root/('strategy-'+account+'.sqlite3'),network,economics,now)
+    except Exception as exc:
+        decision['strategy']={'status':'unavailable','error':type(exc).__name__,'candidate':False}
+    return decision
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
