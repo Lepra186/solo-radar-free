@@ -23,6 +23,19 @@ def enabled(root=ROOT):
         return False
 
 
+def session_limit(root=ROOT):
+    # Default to a short commissioning run. Full sessions require explicit
+    # operator promotion, not a successful shadow or laboratory result.
+    try:
+        with os.fdopen(os.open(root/'hybrid.full',os.O_RDONLY|os.O_NOFOLLOW|os.O_NONBLOCK),'rb') as f:
+            st=os.fstat(f.fileno())
+            if stat.S_ISREG(st.st_mode) and st.st_uid==0 and not st.st_mode & 0o077 and f.read(64)==b'HYBRID-FULL\n':
+                return 4140
+    except OSError:
+        pass
+    return 300
+
+
 def lease_open(run):
     from pearl_hunter_owned_slot import open_owner
     data = json.loads((run/'controller.json').read_text())
@@ -140,7 +153,7 @@ def main():
     p.add_argument('--check',action='store_true')
     a=p.parse_args()
     if a.check:
-        print(json.dumps(dict(enabled=enabled(),hold=os.path.lexists(ROOT/HOLD),live=False,switching_allowed=False)))
+        print(json.dumps(dict(enabled=enabled(),hold=os.path.lexists(ROOT/HOLD),max_solo_seconds=session_limit(),live=False,switching_allowed=False)))
         return 0
     outcome=production() if enabled() else 'disabled'
     print(json.dumps(dict(controller=outcome)),flush=True)
