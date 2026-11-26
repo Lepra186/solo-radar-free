@@ -49,3 +49,13 @@ class HistoryTests(unittest.TestCase):
         for key,stamp in (('wallet_timestamp',self.now-601),('journal_timestamp',self.now+1),('quote_timestamp',self.now-121)):
             r=observe(self.path,n,dict(e,**{key:stamp}),self.now)
             self.assertEqual(r['status'],'missing_comparable_data')
+
+    def test_matched_history_records_first_raw_point_only(self):
+        import sqlite3
+        self.run_at(self.now)
+        self.run_at(self.now+1,daily=300000000)
+        with sqlite3.connect(self.path) as db:
+            rows=db.execute('SELECT stamp,daily,expected FROM matched_history').fetchall()
+        self.assertEqual(len(rows),1)
+        self.assertEqual(rows[0][:2],(self.now,400000000))
+        self.assertAlmostEqual(rows[0][2],0.00176)
