@@ -92,7 +92,11 @@ def step(path, decision, now, draw=secrets.randbelow, *, manual_window=None):
                       and math.isfinite(ratio) and ratio>1.15)
         if manual_window is None and not analytical and now<due: return dict(out,reason='waiting_random')
         if duration<MIN: return dict(out,reason='daily_or_rolling_limit')
-        if now+duration>slot+HALF: return dict(out,reason='slot_too_late')
+        if now+duration>slot+HALF:
+            if manual_window is not None: return dict(out,reason='slot_too_late')
+            duration=slot+HALF-now
+            if duration<MIN: return dict(out,reason='slot_too_late')
+            out['window_seconds']=duration
         cost = (daily*duration+DAY-1)//DAY
         if cost>min(limit//2,limit-spent): raise ValueError('cost overflow')
         reason = 'manual' if manual_window is not None else 'analytical' if analytical else 'random'
