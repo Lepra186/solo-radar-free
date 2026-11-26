@@ -1,0 +1,11 @@
+[Unit]
+Description=Run Pearl Hunter shadow observation periodically
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=60s
+AccuracySec=1s
+Unit=pearl-hunter-shadow.service
+
+[Install]
+WantedBy=timers.target
