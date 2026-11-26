@@ -36,3 +36,10 @@ class HookTests(unittest.TestCase):
     def test_gate_error(self):
         def fail(): raise OSError()
         self.assertFalse(gate(fail,lambda:[]))
+
+    def test_stock_variable_spellings(self):
+        from pearl_hunter_hive_hook import original_ok
+        alternate = STOCK.replace(b'${CUSTOM_LOG_BASENAME}', b'$CUSTOM_LOG_BASENAME').replace(b'${CUSTOM_API_PORT}', b'$CUSTOM_API_PORT').replace(b'$CUSTOM_NAME.conf',b'${CUSTOM_NAME}.conf')
+        self.assertTrue(original_ok(alternate))
+        self.assertFalse(original_ok(alternate+b'echo unexpected\n'))
+        self.assertFalse(original_ok(alternate.replace(b'$CUSTOM_API_PORT',b'$CUSTOM_API_PORT_OTHER')))
