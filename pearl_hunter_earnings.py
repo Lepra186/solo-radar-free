@@ -24,7 +24,9 @@ class SnapshotTimeError(ValueError):
         super().__init__('stale or future snapshot')
         self.age = age
 
-def parse(data,address,now):
+def parse(data,address,now,*,max_age=120):
+    if type(max_age) is not int or not 1<=max_age<=600:
+        raise ValueError('invalid age limit')
     if (type(data.get('v')) is not int or data['v']!=1 or data.get('network')!='mainnet'
             or data.get('unit')!='MAC/s' or data.get('address')!=address):
         raise ValueError('invalid identity')
@@ -32,7 +34,7 @@ def parse(data,address,now):
     if stamp.tzinfo is None:
         raise SnapshotTimeError(None)
     age=now-stamp.timestamp()
-    if not 0<=age<=120:
+    if not 0<=age<=max_age:
         raise SnapshotTimeError(round(age,3))
     b=data['balance']
     total=atoms(b['paidPrl'])+atoms(b['owedPrl'])
@@ -98,9 +100,10 @@ def main():
         address=a.wallet_file.read_text().strip()
         if not re.fullmatch(r'prl1[a-z0-9]{20,100}',address):
             raise ValueError('invalid address')
-        stamp,total=parse(fetch(address),address,time.time())
+        stamp,total=parse(fetch(address),address,time.time(),max_age=600)
         result=record(a.db,hashlib.sha256(address.encode()).hexdigest(),stamp,total)
         result['snapshot_age_seconds']=round(time.time()-stamp/1000,3)
+        result['operationally_fresh']=0<=result['snapshot_age_seconds']<=120
         print(json.dumps(result))
     except SnapshotTimeError as exc:
         print(json.dumps(dict(status='skipped',reason=safe_reason(exc),
