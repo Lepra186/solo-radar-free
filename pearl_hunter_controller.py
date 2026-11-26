@@ -147,7 +147,7 @@ def production():
         print(json.dumps(dict(hive_restart_returncode=result.returncode)),flush=True)
         return result.returncode == 0
     def recover():
-        deadline = time.monotonic()+4500
+        deadline = time.monotonic()+min(4500,limit+240)
         previous = None
         while time.monotonic() < deadline:
             try:
