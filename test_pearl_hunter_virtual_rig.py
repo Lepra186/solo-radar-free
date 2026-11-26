@@ -9,7 +9,7 @@ from pearl_hunter_plan import State, plan
 class VirtualRigTests(unittest.TestCase):
     def test_day_budget_and_restart(self):
         with tempfile.TemporaryDirectory() as d:
-            history=[(i,1e-15) for i in range(60)]
+            history=[(i,1e-13) for i in range(60)]
             solo=0
             for i in range(1440):
                 start=3600+i*60
