@@ -23,11 +23,19 @@ def run_interval(directory, interval, samples, prior_scores):
             raise ValueError("invalid interval")
         verified=(interval.pool_verified is True and
                   type(interval.observed_at) is int and
-                  start<=interval.observed_at<=end)
+                  interval.observed_at == end)
         # A shadow decision cannot use observations from after interval start.
         causal=[s for s in samples if s.timestamp<=start]
+        # Only distinct, timestamped historical scores within the retention window.
+        history={}
+        for t,v in prior_scores:
+            if type(t) is int and start-7*86400<=t<start:
+                if t in history and history[t]!=v:
+                    raise ValueError('conflicting historical score')
+                history[t]=v
+        scores=list(history.values())
         result=tick(directory,start,end,causal,interval.rig_macs,
-                    interval.daily_micro,verified,prior_scores)
+                    interval.daily_micro,verified,scores)
         return {**result,"signal":"POOL","live":False}
     except (OSError,ValueError,TypeError,AttributeError,OverflowError):
         return {"mode":"POOL","signal":"POOL","live":False,
