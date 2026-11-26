@@ -5,12 +5,11 @@ import json
 import re
 import sqlite3
 import time
-import urllib.request
+import subprocess
 from contextlib import closing
 from datetime import datetime
 from decimal import Decimal
 from pathlib import Path
-from pearl_hunter_hive_read import NoRedirect
 
 def atoms(value):
     if not isinstance(value,str) or not re.fullmatch(r'[0-9]{1,20}(\.[0-9]{1,8})?',value):
@@ -51,6 +50,17 @@ def record(path,account,stamp,total):
     return dict(status=status,matured_total_prl=fmt(total),delta_prl=fmt(delta),
                 since_baseline_prl=fmt(total-baseline),budget_eligible=False,live=False,signal='POOL')
 
+def fetch(address, runner=subprocess.run):
+    if not re.fullmatch(r'prl1[a-z0-9]{20,100}',address):
+        raise ValueError('invalid address')
+    result=runner(['/usr/bin/curl','-q','--fail','--silent','--show-error',
+                   '--proto','=https','--max-time','20','--max-filesize','2097152',
+                   'https://app.peryn.ai/api/v1/miner/'+address],
+                  capture_output=True,timeout=25,check=True)
+    if len(result.stdout)>2097152:
+        raise ValueError('oversized response')
+    return json.loads(result.stdout)
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--wallet-file',type=Path,required=True)
@@ -60,11 +70,7 @@ def main():
         address=a.wallet_file.read_text().strip()
         if not re.fullmatch(r'prl1[a-z0-9]{20,100}',address):
             raise ValueError('invalid address')
-        req=urllib.request.Request('https://app.peryn.ai/api/v1/miner/'+address,headers={'Accept':'application/json'})
-        with urllib.request.build_opener(NoRedirect()).open(req,timeout=20) as response:
-            raw=response.read(2097153)
-        if len(raw)>2097152: raise ValueError('oversized response')
-        stamp,total=parse(json.loads(raw),address,time.time())
+        stamp,total=parse(fetch(address),address,time.time())
         print(json.dumps(record(a.db,hashlib.sha256(address.encode()).hexdigest(),stamp,total)))
     except Exception as exc:
         print(json.dumps(dict(status='unavailable',error=type(exc).__name__,budget_eligible=False,live=False,signal='POOL')))
