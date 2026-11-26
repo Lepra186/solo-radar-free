@@ -1,0 +1,15 @@
+[Unit]
+Description=Pearl Hunter session notifications (read only)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -B /opt/pearl-hunter/shadow-code/pearl_hunter_events.py
+TimeoutStartSec=90
+UMask=0077
+StateDirectory=pearl-hunter-events
+StateDirectoryMode=0700
+ProtectSystem=strict
+NoNewPrivileges=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
