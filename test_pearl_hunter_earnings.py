@@ -92,3 +92,14 @@ class EarningsTests(unittest.TestCase):
         with self.assertRaises(SnapshotTimeError) as cm:
             parse(d,'test',1000)
         self.assertIsNone(cm.exception.age)
+
+    def test_accounting_age_limit_does_not_change_default(self):
+        d=dict(v=1,network='mainnet',unit='MAC/s',address='test',
+               updatedAt='1970-01-01T00:16:40Z',
+               balance=dict(paidPrl='20.00000000',owedPrl='0.50000000'))
+        with self.assertRaises(ValueError): parse(d,'test',1300)
+        self.assertEqual(parse(d,'test',1300,max_age=600),(1000000,2050000000))
+        self.assertEqual(parse(d,'test',1600,max_age=600),(1000000,2050000000))
+        for now in (999,1601):
+            with self.assertRaises(ValueError): parse(d,'test',now,max_age=600)
+        with self.assertRaises(ValueError): parse(d,'test',1000,max_age=601)
