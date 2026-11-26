@@ -1,0 +1,14 @@
+[Unit]
+Description=Pearl Hunter independent emergency POOL recovery
+After=pearl-hunter-controller.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/pearl-hunter/executor-lab
+Environment=PYTHONPATH=/opt/pearl-hunter/shadow-code
+Environment=PATH=/hive/bin:/hive/sbin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+Environment=TERM=xterm
+Environment=HOME=/root
+ExecStart=/usr/bin/python3 -B /opt/pearl-hunter/executor-lab/pearl_hunter_recovery.py
+TimeoutStartSec=420
+UMask=0077
