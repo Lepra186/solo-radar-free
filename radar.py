@@ -127,6 +127,36 @@ def ts(value):
         except (ValueError, TypeError, IndexError):
             return None
 
+def launch_age(item, now):
+    """Distinguish a launch claim from the time Radar found a publication."""
+    facts = item.get("facts") or get_facts(item.get("body") or item.get("title") or "", publication=item.get("date"), kind=item.get("kind") or "")
+    launch = ts(facts.get("launch_claim_utc"))
+    publication = ts(facts.get("publication_utc") or item.get("date")) if item.get("kind") != "repository" else None
+    if launch:
+        delta = launch - now
+        if delta < -timedelta(days=7):
+            return "historical_launch", launch
+        if delta <= timedelta(days=14):
+            return "early_claim", launch
+        return "future_claim", launch
+    if publication and now-publication > timedelta(days=7):
+        return "old_publication", publication
+    return "unknown_launch", None
+
+
+def candidate_heading(item, tier, now):
+    age, date = launch_age(item, now)
+    if age == "historical_launch":
+        return "📚 ИСТОРИЧЕСКИЙ ПРОЕКТ — НАБЛЮДЕНИЕ"
+    if age == "old_publication":
+        return "📚 СТАРАЯ ПУБЛИКАЦИЯ — ДАТА ЗАПУСКА НЕИЗВЕСТНА"
+    if age == "early_claim" and tier == "EARLY":
+        return "🚀 РАННИЙ GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН"
+    if age == "future_claim":
+        return "⏳ БУДУЩИЙ ЗАПУСК — ПО ЗАЯВЛЕНИЮ"
+    return "🔎 НОВАЯ НАХОДКА — ВОЗРАСТ СЕТИ НЕ ПОДТВЕРЖДЁН"
+
+
 def save_state(state):
     """Atomic checkpoint; never publish a partially written JSON file."""
     STATE.parent.mkdir(parents=True, exist_ok=True)
@@ -330,12 +360,11 @@ def main():
                 continue
             try:
                 notify(
-                ("🚀 РАННИЙ GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН" if tier == "EARLY" else
-                 "🪙 ПУЛ / НАКОПЛЕНИЕ — КАНДИДАТ, НЕ ПРОВЕРЕН" if tier == "HOLD" else
-                 "🔎 GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН") + "\n\n"
+                candidate_heading(item, tier, NOW) + "\n\n"
                 + item["title"][:160] + "\n"
                 + "Источник: " + item["source"] + "\n"
-                + "Дата публикации/создания: " + (item["date"] or "не определена") + "\n\n"
+                + "Дата публикации/создания: " + (item["date"] or "не определена") + "\n"
+                + "Обнаружено радаром: " + NOW.isoformat(timespec="minutes") + "\n\n"
                 + gpu_description(item["body"], NOW) + "\n\n"
                 + summary(item["body"]) + "\n\n"
                 + ("🔗 ССЫЛКИ ИЗ АНОНСА (НЕ ПРОВЕРЕНЫ):\n"
