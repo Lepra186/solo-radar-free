@@ -2,6 +2,8 @@ name: Telegram Worker CI
 on:
   pull_request:
     paths:
+      - 'radar.py'
+      - 'test_radar_smoke.py'
       - 'cloudflare-worker.mjs'
       - 'test_cloudflare_worker.mjs'
       - '.github/workflows/worker-ci.yml'
@@ -21,3 +23,7 @@ jobs:
           node-version: '22'
       - run: node --check cloudflare-worker.mjs
       - run: node --test test_cloudflare_worker.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest -v test_radar_smoke.py
