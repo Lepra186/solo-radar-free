@@ -593,14 +593,10 @@ function btn(text, callback_data) { return {text, callback_data}; }
 function linkButton(text, url) { return {text, url}; }
 function navRows() {
   return [
-    [btn("📋 Что майнить сегодня?", "analysis")],
+    [btn("⛏️ Что майнить сегодня?", "analysis")],
+    [btn("🚀 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
     [btn("📊 Аналитика KAS / Pearl", "assetmenu")],
-    [btn("🆕 Новые находки", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
-    [btn("🛠 Новости майнеров", "miners")],
-    [btn("🎯 Перспективные проекты", "tracked:0")],
-    [btn("🪙 Все найденные монеты", "watch:0")],
-    [btn("💵 Где продать", "markets"),btn("📡 Работа бота", "status")],
-    [btn("ℹ️ Как пользоваться", "help")],
+    [btn("📚 Каталог монет", "catalog"), btn("⚙️ Настройки", "settings")],
   ];
 }
 function simpleFacts(item) {
@@ -628,6 +624,8 @@ function textFor(name) { return String(name || "").replace(/[\u0000-\u001f]/g, "
 export function renderMenu(view, state = {}, now = new Date()) {
   const list = candidatesFromState(state);
   const info = timeInfo(state, now);
+  if(view==="catalog")return {text:"📚 КАТАЛОГ МОНЕТ\n\nВыбери раздел.",reply_markup:{inline_keyboard:[[btn("Все монеты","watch:0"),btn("На наблюдении","tracked:0")],[btn("Новости майнеров","miners"),btn("Где продать","markets")],[btn("🏠 Меню","home")]]}};
+  if(view==="settings")return {text:"⚙️ НАСТРОЙКИ И СПРАВКА",reply_markup:{inline_keyboard:[[btn("Работа бота","status"),btn("Диагностика","diagnostics")],[btn("Как пользоваться","help")],[btn("🏠 Меню","home")]]}};
   if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
   if(/^asset:(kas|prl)(:full)?$/.test(view)){const [,key,mode]=view.split(":");return (mode==="full"?renderAsset:renderAssetSummary)(key,state.asset_market,now,state.asset_math);}
   if (view === "status") {
@@ -764,7 +762,6 @@ export function renderMenu(view, state = {}, now = new Date()) {
     const recent=list.filter(x=>{const t=Date.parse(x.item.seen||"");return Number.isFinite(t)&&now.getTime()-t>=0&&now.getTime()-t<=7*86400000;});
     const rows=navRows();
     const preview=recent.slice(0,2);
-    if(preview.length)rows.unshift(preview.map(x=>btn("🔎 "+textFor(x.item.facts?.ticker||x.item.title).slice(0,22),"coin:"+list.findIndex(y=>y.key===x.key)+":0:w")));
     return {text:["📡 SOLO RADAR","","🎯 ГЛАВНОЕ СЕЙЧАС",
       info.stale?"🔴 Данные устарели. Не меняй настройки по этому отчёту.":"🟡 Не переключай риг без проверки дохода и продажи.",
       "Последняя проверка: "+info.text,"",
@@ -1025,7 +1022,8 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)(?::full)?|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|catalog|settings|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)(?::full)?|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+        try {await api(env,"answerCallbackQuery",{callback_query_id:query.id,text:"Кнопка устарела. Отправь /start."});} catch {}
         return new Response("OK");
       }
     } else if (command) {
