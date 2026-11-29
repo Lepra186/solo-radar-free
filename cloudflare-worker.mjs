@@ -25,7 +25,99 @@ export async function fetchAsset(key, request=fetch, now=new Date()) {
   for(const result of results)if(result.status==="fulfilled")return result.value;
   throw Error("All market sources unavailable");
 }
-export function renderAsset(key,row,now=new Date()) {
+export function parseMarketCandles(rows,step,now) {
+  if(!Array.isArray(rows))return [];
+  const map=new Map(), end=now.getTime()/1000;
+  for(const r of rows){
+    if(!Array.isArray(r)||r.length<6)continue;
+    const [t,v,c,h,l,o]=r.slice(0,6).map(x=>x===null||x===""?NaN:Number(x));
+    if(![t,v,c,h,l,o].every(Number.isFinite)||t<=0||t+step>end||v<0||l<=0||h<Math.max(c,o)||l>Math.min(c,o)||String(r[r.length-1])==="false")continue;
+    map.set(t,{t,v,c,h,l,o});
+  }
+  const sorted=[...map.values()].sort((a,b)=>a.t-b.t);
+  if(!sorted.length||end-(sorted.at(-1).t+step)>step+300)return [];
+  let i=sorted.length-1;
+  while(i>0&&sorted[i].t-sorted[i-1].t===step)i--;
+  return sorted.slice(i);
+}
+
+export function marketMath(four,day){
+  const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  const sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
+  const ema=(a,n)=>a.slice(n).reduce((s,x)=>s+(x-s)*2/(n+1),mean(a.slice(0,n)));
+  const q=(a,p)=>{const s=[...a].sort((a,b)=>a-b),i=(s.length-1)*p,j=Math.floor(i);return s[j]+(s[Math.min(j+1,s.length-1)]-s[j])*(i-j);};
+  const r={four:null,day:null,scenarios:[]};
+  const calc=a=>{
+    if(a.length<55||a.slice(-20).filter(x=>x.v>0).length<16)return null;
+    const c=a.map(x=>x.c),p=c.at(-1),e20=ema(c,20),e50=ema(c,50);
+    const tr=a.slice(1).map((x,i)=>Math.max(x.h-x.l,Math.abs(x.h-a[i].c),Math.abs(x.l-a[i].c)));
+    const atr=mean(tr.slice(-14));
+    const changes=c.slice(1).map((x,i)=>x-c[i]);
+    let g=mean(changes.slice(0,14).map(x=>Math.max(0,x))), loss=mean(changes.slice(0,14).map(x=>Math.max(0,-x)));
+    for(const x of changes.slice(14)){g=(13*g+Math.max(0,x))/14;loss=(13*loss+Math.max(0,-x))/14;}
+    const rsi=loss===0?(g===0?50:100):100-100/(1+g/loss);
+    const widths=[];for(let i=20;i<=c.length;i++){const w=c.slice(i-20,i);widths.push(4*sd(w)/mean(w));}
+    const width=widths.at(-1), squeeze=width<=q(widths.slice(-60,-1),.2);
+    const prev=a.slice(-21,-1), sup=Math.min(...prev.map(x=>x.l)),res=Math.max(...prev.map(x=>x.h));
+    const recent=prev.slice(-10), older=prev.slice(0,10);
+    const lo=x=>Math.min(...x.map(y=>y.l)),hi=x=>Math.max(...x.map(y=>y.h));
+    const rising=lo(recent)>lo(older)+atr*.1, falling=hi(recent)<hi(older)-atr*.1;
+    const press=rising&&falling?"сужающийся диапазон":rising&&Math.abs(hi(recent)-hi(older))<=atr*.75?"поджатие к сопротивлению":falling&&Math.abs(lo(recent)-lo(older))<=atr*.75?"поджатие к поддержке":"явного поджатия нет";
+    const volbase=mean(prev.map(x=>x.v)),vol=volbase>0?a.at(-1).v/volbase:null;
+    const trend=p>e20&&e20>e50?"восходящий":p<e20&&e20<e50?"нисходящий":"боковой / смешанный";
+    return {p,t:a.at(-1).t,n:a.length,e20,e50,rsi,atr,width,squeeze,sup,res,press,vol,trend,breakout:p>res?"выше сопротивления":p<sup?"ниже поддержки":"внутри диапазона"};
+  };
+  r.four=calc(four);r.day=calc(day);
+  if(r.day){
+    const c=day.map(x=>x.c),p=c.at(-1);
+    for(const h of [1,7,30]){
+      const samples=[];for(let i=h;i<c.length;i++)samples.push(Math.log(c[i]/c[i-h]));
+      const independent=Math.floor((c.length-1)/h);
+      if(samples.length<40||independent<5)continue;
+      r.scenarios.push({h,n:samples.length,independent,low:p*Math.exp(q(samples,.1)),mid:p*Math.exp(q(samples,.5)),high:p*Math.exp(q(samples,.9))});
+    }
+  }
+  return r;
+}
+
+export async function fetchMarketMath(key,request=fetch,now=new Date()){
+  const a=ASSETS[key];if(!a)throw Error("Unknown asset");
+  const candles=async(interval,step,limit)=>{
+    const url="https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+a.pair+"&interval="+interval+"&limit="+limit;
+    const res=await request(url,{headers:{Accept:"application/json"},cf:{cacheEverything:true,cacheTtl:120},signal:AbortSignal.timeout(6000)});
+    if(!res.ok)throw Error("Gate candles "+res.status);
+    return parseMarketCandles(await res.json(),step,now);
+  };
+  const out=await Promise.allSettled([candles("4h",14400,240),candles("1d",86400,365)]);
+  return marketMath(...out.map(x=>x.status==="fulfilled"?x.value:[]));
+}
+
+export function marketMathLines(model){
+  const price=v=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumSignificantDigits:6,useGrouping:false})+" USDT":"н/д";
+  if(!model?.four&&!model?.day)return ["","📐 Технический анализ: недостаточно свежих закрытых свечей Gate."];
+  const lines=["","📐 Технический анализ Gate (закрытые свечи)"];
+  for(const [label,x,step] of [["4ч",model.four,14400],["1д",model.day,86400]]){
+    if(!x){lines.push(label+": недостаточно данных");continue;}
+    lines.push(label+": "+x.trend+" | RSI "+x.rsi.toFixed(1)+" | ATR "+(100*x.atr/x.p).toFixed(1)+"%",
+      "Поддержка "+price(x.sup)+" / сопротивление "+price(x.res),
+      "EMA20 "+price(x.e20)+" / EMA50 "+price(x.e50),
+      x.press+"; "+(x.squeeze?"волатильность сжата":"сжатия волатильности нет"),
+      "Закрытие "+x.breakout+"; объём "+(x.vol===null?"н/д":x.vol.toFixed(2)+"× среднего")+
+      (x.breakout!=="внутри диапазона"&&x.vol!==null&&x.vol>=1.5?" (повышенный)":""),
+      "Свечей: "+x.n+"; закрытие "+new Date((x.t+step)*1000).toISOString().slice(0,16).replace("T"," ")+" UTC");
+  }
+  const x=model.four||model.day;
+  lines.push("🧭 Ориентир: "+(x.breakout==="выше сопротивления"?"следить за закреплением выше "+price(x.res):x.breakout==="ниже поддержки"?"следить за возвратом выше "+price(x.sup):"выход выше "+price(x.res)+" / ниже "+price(x.sup))+". Подтверждение: закрытая свеча и повышенный объём.");
+  if(model.scenarios?.length){
+    lines.push("","🔮 Историческая модель цены (10 / 50 / 90-й процентили)","Слабый / базовый / сильный сценарии:");
+    for(const s of model.scenarios)lines.push(s.h+"д: "+[s.low,s.mid,s.high].map(price).join(" / ")+" (окон "+s.n+"; неперекрывающихся ≈"+s.independent+")");
+    lines.push("От цены последней дневной свечи "+price(model.day.p)+". Исторические диапазоны, не вероятности будущего; без учёта новостей.");
+    if(!model.scenarios.some(s=>s.h===30))lines.push("30д: мало истории для модели.");
+  }else lines.push("","🔮 Прогноз: недостаточно дневной истории.");
+  return lines;
+}
+
+export function renderAsset(key,row,now=new Date(),model=null) {
   const a=ASSETS[key]; if(!a)return renderMenu("assetmenu",{},now);
   const age=now.getTime()-Date.parse(row?.last_updated||"");
   const fresh=Number.isFinite(age)&&age>=-120000&&age<=3600000&&row?.id===a.id;
@@ -41,7 +133,7 @@ export function renderAsset(key,row,now=new Date()) {
     "Рыночная динамика: "+trend,
     "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
     "🔴 Негативный сценарий: "+a.down,
-    ...(fresh&&!row.exchange_only?["","Иллюстрация, не прогноз: при +20% "+usd(row.current_price*1.2)+"; при −20% "+usd(row.current_price*.8)]:[]),
+    ...marketMathLines(model),
     "","Ликвидность стакана и свежие новости не проверены. Сценарии условные, без гарантии.",
     "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
   return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
@@ -392,8 +484,8 @@ function textFor(name) { return String(name || "").replace(/[\u0000-\u001f]/g, "
 export function renderMenu(view, state = {}, now = new Date()) {
   const list = candidatesFromState(state);
   const info = timeInfo(state, now);
-  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные запрашиваются при открытии; сценарии не являются прогнозом.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
-  if(view==="asset:kas"||view==="asset:prl")return renderAsset(view.slice(6),state.asset_market,now);
+  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
+  if(view==="asset:kas"||view==="asset:prl")return renderAsset(view.slice(6),state.asset_market,now,state.asset_math);
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
@@ -807,8 +899,11 @@ export default {
       catch {console.error("Daily report unavailable");}
     }
     if(view==="asset:kas"||view==="asset:prl"){
-      try {state.asset_market=await fetchAsset(view.slice(6));}
-      catch {console.error("Asset market unavailable");}
+      const [quote,math]=await Promise.allSettled([fetchAsset(view.slice(6)),fetchMarketMath(view.slice(6))]);
+      if(quote.status==="fulfilled")state.asset_market=quote.value;
+      else console.error("Asset market unavailable");
+      if(math.status==="fulfilled")state.asset_math=math.value;
+      else console.error("Asset history unavailable");
     }
     const reply=renderMenu(view,state);
     try {
