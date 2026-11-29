@@ -1,0 +1,26 @@
+name: KAS paper experiment
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['kas_paper_experiment.py', '.github/workflows/kas-paper.yml']
+  schedule:
+    - cron: '12 * 29,30 11 *'
+permissions:
+  contents: read
+concurrency:
+  group: kas-paper-experiment
+  cancel-in-progress: false
+jobs:
+  paper:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run read-only replay
+        run: python kas_paper_experiment.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kas-paper-report
+          path: kas-paper-report.json
+          retention-days: 7
