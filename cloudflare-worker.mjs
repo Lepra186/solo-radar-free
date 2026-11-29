@@ -6,18 +6,24 @@
 const STATE_URL = "https://raw.githubusercontent.com/Lepra186/solo-radar-free/main/data/state.json";
 const PAGE_SIZE = 4;
 const ASSETS = {
-  kas: {id:"kaspa",name:"Kaspa (KAS)",slug:"kaspa",project:"https://kaspa.org/",structure:"PoW, blockDAG, ограниченная эмиссия. Рост зависит от использования сети и спроса.",up:"Рост использования сети, приложений и ликвидности.",down:"Слабый спрос, конкуренция, общий спад рынка."},
-  prl: {id:"pearl-2",name:"Pearl (PRL)",slug:"pearl-research",project:"https://pearlresearch.ai/",structure:"GPU PoW / ИИ-вычисления. Риски эмиссии и перехода INT7→FP8.",up:"Успешное обновление FP8 и подтверждённый спрос на вычисления.",down:"Задержка форка, давление эмиссии, слабый спрос на ИИ."}
+  kas: {id:"kaspa",pair:"KAS_USDT",name:"Kaspa (KAS)",slug:"kaspa",project:"https://kaspa.org/",structure:"PoW, blockDAG, ограниченная эмиссия. Рост зависит от использования сети и спроса.",up:"Рост использования сети, приложений и ликвидности.",down:"Слабый спрос, конкуренция, общий спад рынка."},
+  prl: {id:"pearl-2",pair:"PEARL_USDT",name:"Pearl (PRL)",slug:"pearl-research",project:"https://pearlresearch.ai/",structure:"GPU PoW / ИИ-вычисления. Риски эмиссии и перехода INT7→FP8.",up:"Успешное обновление FP8 и подтверждённый спрос на вычисления.",down:"Задержка форка, давление эмиссии, слабый спрос на ИИ."}
 };
-export async function fetchAsset(key, request=fetch) {
+export async function fetchAsset(key, request=fetch, now=new Date()) {
   const a=ASSETS[key]; if(!a)throw Error("Unknown asset");
-  const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+a.id+"&price_change_percentage=24h%2C7d%2C30d";
-  const res=await request(url,{headers:{"Accept":"application/json","User-Agent":"SOLO-Radar/3.0"},cf:{cacheEverything:true,cacheTtl:300},signal:AbortSignal.timeout(8000)});
-  if(!res.ok)throw Error("Market HTTP "+res.status);
-  const rows=await res.json();
-  const row=Array.isArray(rows)?rows.find(x=>x.id===a.id):null;
-  if(!row||!Number.isFinite(row.current_price)||row.current_price<=0)throw Error("Invalid market response");
-  return row;
+  const opts={headers:{"Accept":"application/json","User-Agent":"SOLO-Radar/3.1"},cf:{cacheEverything:true,cacheTtl:120},signal:AbortSignal.timeout(6000)};
+  const fresh=r=>{const age=now.getTime()-Date.parse(r?.last_updated||"");return Number.isFinite(age)&&age>=-120000&&age<=3600000&&Number.isFinite(r.current_price)&&r.current_price>0;};
+  const get=async(url)=>{const res=await request(url,{...opts,signal:AbortSignal.timeout(6000)});if(!res.ok)throw Error("HTTP "+res.status);return res.json();};
+  const number=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v))?Number(v):null;
+  const tasks=[
+    (async()=>{const rows=await get("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+a.id+"&price_change_percentage=24h%2C7d%2C30d");const row=Array.isArray(rows)?rows.find(x=>x.id===a.id):null;if(!fresh(row))throw Error("CoinGecko stale or invalid");return {...row,source:"CoinGecko"};})(),
+    (async()=>{const body=await get("https://pro-api.coinmarketcap.com/public-api/v3/cryptocurrency/quotes/latest?slug="+a.slug+"&convert=USD");const rows=Object.values(body?.data||{}).flat();const coin=rows.find(x=>x?.slug===a.slug&&String(x.symbol).toUpperCase()===(key==="kas"?"KAS":"PEARL"));const q=coin?.quote?.USD;const row={id:a.id,current_price:number(q?.price),market_cap:number(q?.market_cap),total_volume:number(q?.volume_24h),price_change_percentage_24h:number(q?.percent_change_24h),price_change_percentage_7d_in_currency:number(q?.percent_change_7d),price_change_percentage_30d_in_currency:number(q?.percent_change_30d),last_updated:q?.last_updated||coin?.last_updated,source:"CoinMarketCap"};if(!fresh(row))throw Error("CoinMarketCap stale or invalid");return row;})(),
+    (async()=>{const rows=await get("https://api.gateio.ws/api/v4/spot/tickers?currency_pair="+a.pair);const x=Array.isArray(rows)?rows.find(v=>v.currency_pair===a.pair):null;const price=number(x?.last);if(!(price>0))throw Error("Gate invalid");return {id:a.id,current_price:price,price_change_percentage_24h:number(x.change_percentage),total_volume:number(x.quote_volume),last_updated:now.toISOString(),source:"Gate ("+a.pair+")",exchange_only:true,observed_only:true};})()
+  ];
+  // Prefer aggregate data; all requests run concurrently to limit webhook latency.
+  const results=await Promise.allSettled(tasks);
+  for(const result of results)if(result.status==="fulfilled")return result.value;
+  throw Error("All market sources unavailable");
 }
 export function renderAsset(key,row,now=new Date()) {
   const a=ASSETS[key]; if(!a)return renderMenu("assetmenu",{},now);
@@ -29,16 +35,16 @@ export function renderAsset(key,row,now=new Date()) {
   const week=fresh?row.price_change_percentage_7d_in_currency:null;
   const month=fresh?row.price_change_percentage_30d_in_currency:null;
   const trend=!Number.isFinite(day)||!Number.isFinite(week)?"недостаточно данных":day>0&&week>0?"рост за сутки и неделю":day<0&&week<0?"снижение за сутки и неделю":"разнонаправленная динамика";
-  const lines=["📊 "+a.name,"",fresh?"Цена: "+usd(row.current_price):"⚠️ Свежая цена недоступна.",
+  const lines=["📊 "+a.name,"",fresh?"Цена: "+(row.exchange_only?String(row.current_price)+" USDT":usd(row.current_price)):"⚠️ Свежая цена недоступна.",
     "24ч: "+pct(day)+" | 7д: "+pct(week)+" | 30д: "+pct(month),
-    "Капитализация: "+usd(fresh?row.market_cap:null),"Объём 24ч: "+usd(fresh?row.total_volume:null),
+    "Капитализация: "+usd(fresh?row.market_cap:null),(row?.exchange_only?"Объём пары Gate 24ч (USDT): ":"Объём рынка 24ч: ")+(row?.exchange_only&&fresh&&Number.isFinite(row.total_volume)?row.total_volume.toLocaleString("en-US"):usd(fresh?row.total_volume:null)),
     "Рыночная динамика: "+trend,
     "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
     "🔴 Негативный сценарий: "+a.down,
-    ...(fresh?["","Иллюстрация, не прогноз: при +20% "+usd(row.current_price*1.2)+"; при −20% "+usd(row.current_price*.8)]:[]),
+    ...(fresh&&!row.exchange_only?["","Иллюстрация, не прогноз: при +20% "+usd(row.current_price*1.2)+"; при −20% "+usd(row.current_price*.8)]:[]),
     "","Ликвидность стакана и свежие новости не проверены. Сценарии условные, без гарантии.",
-    "Источник: CoinGecko. Время цены (UTC): "+(fresh?row.last_updated:"не подтверждено")];
-  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("Рынок","https://www.coingecko.com/en/coins/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+    "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
+  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
 
 // Approved extra recipient. ID digits are split to avoid a direct literal.

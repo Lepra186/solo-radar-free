@@ -304,7 +304,7 @@ test("market menu is separate from mining radar",()=>{
 });
 test("Pearl uses CoinGecko identity not ticker",async()=>{
  const row={id:"pearl-2",current_price:1.75,last_updated:now.toISOString(),price_change_percentage_24h:2,price_change_percentage_7d_in_currency:-3};
- const got=await fetchAsset("prl",async url=>{assert.match(url,/ids=pearl-2&/);return {ok:true,json:async()=>[{id:"perle",current_price:.06},row]};});
+ const got=await fetchAsset("prl",async url=>{assert.match(url,/ids=pearl-2&/);return {ok:true,json:async()=>[{id:"perle",current_price:.06},row]};},now);
  assert.equal(got.id,"pearl-2");
  assert.match(renderAsset("prl",got,now).text,/\$1\.75/);
  assert.match(renderAsset("prl",got,now).text,/\+2\.00%/);
@@ -315,4 +315,23 @@ test("market failure does not fabricate quotes",async()=>{
  await assert.rejects(fetchAsset("kas",async()=>({ok:false,status:429})));
  assert.match(renderAsset("kas",undefined,now).text,/Свежая цена недоступна/);
  assert.doesNotMatch(renderAsset("kas",undefined,now).text,/\$\d/);
+});
+
+test("Gate fallback uses PEARL not PRL and labels exchange volume",async()=>{
+ const row=await fetchAsset("prl",async url=>{
+   if(!url.includes("gateio"))return {ok:false,status:429};
+   assert.match(url,/currency_pair=PEARL_USDT$/);
+   return {ok:true,json:async()=>[{currency_pair:"PRL_USDT",last:"0.06"},{currency_pair:"PEARL_USDT",last:"1.75",change_percentage:"2",quote_volume:"1234"}]};
+ },now);
+ assert.equal(row.current_price,1.75);
+ assert.match(renderAsset("prl",row,now).text,/1.75 USDT/);
+ assert.match(renderAsset("prl",row,now).text,/Объём пары Gate/);
+});
+test("CoinMarketCap fallback matches exact slug and ticker",async()=>{
+ const row=await fetchAsset("prl",async url=>{
+   if(!url.includes("coinmarketcap"))return {ok:false,status:429};
+   return {ok:true,json:async()=>({data:{"1":{slug:"pearl-research",symbol:"PEARL",quote:{USD:{price:1.75,last_updated:now.toISOString(),percent_change_7d:3}}}}})};
+ },now);
+ assert.equal(row.source,"CoinMarketCap");
+ assert.equal(row.price_change_percentage_7d_in_currency,3);
 });
