@@ -396,3 +396,19 @@ test("market extras: fresh complete order book, BTC alignment and volume pressur
  assert.ok(flowMath(Array.from({length:20},()=>({h:10,l:5,c:6,v:100}))).flow<-.1);
  assert.equal(flowMath([]),null);
 });
+
+test("coin analytics defaults to short report with a full-detail navigation button",async()=>{
+ const {renderMenu}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-29T15:00:00Z");
+ const state={asset_market:{id:"pearl-2",current_price:1.67,last_updated:now.toISOString(),exchange_only:true,source:"Gate",price_change_percentage_24h:2.04},asset_math:{four:{trend:"нисходящий",p:1.645,sup:1.6,res:2.0657,e20:1.76608,e50:1.85682,rsi:37.8,atr:.077,vol:.61,squeeze:true,press:"явного поджатия нет",breakout:"внутри диапазона",n:222,t:1760000000},day:null,scenarios:[{h:1,p:1.645,source:"4ч",low:1.47,mid:1.635,high:1.85,independent:36},{h:7,p:1.645,source:"4ч",low:1.34,mid:1.605,high:2.22,independent:5}]}};
+ const short=renderMenu("asset:prl",state,now), full=renderMenu("asset:prl:full",state,now);
+ assert.match(short.text,/1\.67 USDT/);
+ assert.match(short.text,/Ждать признаков разворота/);
+ assert.match(short.text,/7 дней:.*⚠️/);
+ assert.doesNotMatch(short.text,/RSI|EMA20|процентили/);
+ assert.ok(short.text.length<900);
+ assert.ok(short.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl:full"));
+ assert.match(full.text,/RSI/);
+ assert.ok(full.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl"));
+ assert.match(renderMenu("asset:kas",{},now).text,/Свежая цена недоступна/);
+});
