@@ -367,3 +367,15 @@ test("market math: closed candles, trend, scenarios and missing history",async()
  assert.equal(marketMath(four.map(x=>({...x,v:0})),[]).four,null);
  assert.equal(marketMath(parseMarketCandles(fixture(14400,100,i=>1),14400,now),[]).four.rsi,50);
 });
+
+test("young Pearl history supports short forecasts and fallback changes",async()=>{
+ const {marketMath,marketMathLines,renderAsset}=await import("./cloudflare-worker.mjs");
+ const four=Array.from({length:222},(_,i)=>({t:1760000000+i*14400,c:2-i*.002,o:2-i*.002,h:2.01-i*.002,l:1.99-i*.002,v:1000}));
+ const m=marketMath(four,[]);
+ assert.deepEqual(m.scenarios.map(x=>x.h),[1,7]);
+ assert.ok(m.scenarios.every(x=>x.source==="4ч"&&x.low<=x.mid&&x.mid<=x.high));
+ assert.ok(m.changes[7].pct<0&&m.changes[30].pct<0);
+ assert.match(marketMathLines(m).join("\n"),/низкая надёжность/);
+ assert.match(marketMathLines(m).join("\n"),/Первые признаки улучшения/);
+ assert.match(renderAsset("prl",null,new Date(),m).text,/частично по закрытым свечам Gate/);
+});
