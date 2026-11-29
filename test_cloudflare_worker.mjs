@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker,{parseAllowed,commandOf,formatReply,renderMenu,candidatesFromState,projectSummary} from "./cloudflare-worker.mjs";
+import worker,{parseAllowed,commandOf,formatReply,renderMenu,candidatesFromState,projectSummary,fetchAsset,renderAsset} from "./cloudflare-worker.mjs";
 
 const env={TELEGRAM_BOT_TOKEN:"test-not-real",TELEGRAM_CHAT_ID:"123",
   TELEGRAM_EXTRA_CHAT_IDS:"456",TELEGRAM_WEBHOOK_SECRET:"test-secret"};
@@ -296,4 +296,23 @@ test("same coin from Telegram, GitHub and forum is one card; unrelated ticker st
  assert.match(page.text,/Отслеживаем: 2/);
  assert.match(page.text,/Источников: 3/);
  assert.equal((page.text.match(/Quinvium \(QU\)/g)||[]).length,1);
+});
+
+test("market menu is separate from mining radar",()=>{
+ assert.ok(renderMenu("home",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="assetmenu"));
+ assert.deepEqual(renderMenu("assetmenu",{},now).reply_markup.inline_keyboard[0].map(b=>b.callback_data),["asset:kas","asset:prl"]);
+});
+test("Pearl uses CoinGecko identity not ticker",async()=>{
+ const row={id:"pearl-2",current_price:1.75,last_updated:now.toISOString(),price_change_percentage_24h:2,price_change_percentage_7d_in_currency:-3};
+ const got=await fetchAsset("prl",async url=>{assert.match(url,/ids=pearl-2&/);return {ok:true,json:async()=>[{id:"perle",current_price:.06},row]};});
+ assert.equal(got.id,"pearl-2");
+ assert.match(renderAsset("prl",got,now).text,/\$1\.75/);
+ assert.match(renderAsset("prl",got,now).text,/\+2\.00%/);
+ assert.match(renderAsset("prl",{...got,id:"perle"},now).text,/Свежая цена недоступна/);
+ assert.match(renderAsset("prl",got,new Date(now.getTime()+7200000)).text,/Свежая цена недоступна/);
+});
+test("market failure does not fabricate quotes",async()=>{
+ await assert.rejects(fetchAsset("kas",async()=>({ok:false,status:429})));
+ assert.match(renderAsset("kas",undefined,now).text,/Свежая цена недоступна/);
+ assert.doesNotMatch(renderAsset("kas",undefined,now).text,/\$\d/);
 });
