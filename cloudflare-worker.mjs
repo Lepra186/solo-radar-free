@@ -5,6 +5,41 @@
  */
 const STATE_URL = "https://raw.githubusercontent.com/Lepra186/solo-radar-free/main/data/state.json";
 const PAGE_SIZE = 4;
+const ASSETS = {
+  kas: {id:"kaspa",name:"Kaspa (KAS)",slug:"kaspa",project:"https://kaspa.org/",structure:"PoW, blockDAG, ограниченная эмиссия. Рост зависит от использования сети и спроса.",up:"Рост использования сети, приложений и ликвидности.",down:"Слабый спрос, конкуренция, общий спад рынка."},
+  prl: {id:"pearl-2",name:"Pearl (PRL)",slug:"pearl-research",project:"https://pearlresearch.ai/",structure:"GPU PoW / ИИ-вычисления. Риски эмиссии и перехода INT7→FP8.",up:"Успешное обновление FP8 и подтверждённый спрос на вычисления.",down:"Задержка форка, давление эмиссии, слабый спрос на ИИ."}
+};
+export async function fetchAsset(key, request=fetch) {
+  const a=ASSETS[key]; if(!a)throw Error("Unknown asset");
+  const url="https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids="+a.id+"&price_change_percentage=24h%2C7d%2C30d";
+  const res=await request(url,{headers:{"Accept":"application/json","User-Agent":"SOLO-Radar/3.0"},cf:{cacheEverything:true,cacheTtl:300},signal:AbortSignal.timeout(8000)});
+  if(!res.ok)throw Error("Market HTTP "+res.status);
+  const rows=await res.json();
+  const row=Array.isArray(rows)?rows.find(x=>x.id===a.id):null;
+  if(!row||!Number.isFinite(row.current_price)||row.current_price<=0)throw Error("Invalid market response");
+  return row;
+}
+export function renderAsset(key,row,now=new Date()) {
+  const a=ASSETS[key]; if(!a)return renderMenu("assetmenu",{},now);
+  const age=now.getTime()-Date.parse(row?.last_updated||"");
+  const fresh=Number.isFinite(age)&&age>=-120000&&age<=3600000&&row?.id===a.id;
+  const usd=v=>Number.isFinite(v)?"$"+v.toLocaleString("en-US",{maximumFractionDigits:v<1?8:2}):"нет данных";
+  const pct=v=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(2)+"%":"нет данных";
+  const day=fresh?row.price_change_percentage_24h:null;
+  const week=fresh?row.price_change_percentage_7d_in_currency:null;
+  const month=fresh?row.price_change_percentage_30d_in_currency:null;
+  const trend=!Number.isFinite(day)||!Number.isFinite(week)?"недостаточно данных":day>0&&week>0?"рост за сутки и неделю":day<0&&week<0?"снижение за сутки и неделю":"разнонаправленная динамика";
+  const lines=["📊 "+a.name,"",fresh?"Цена: "+usd(row.current_price):"⚠️ Свежая цена недоступна.",
+    "24ч: "+pct(day)+" | 7д: "+pct(week)+" | 30д: "+pct(month),
+    "Капитализация: "+usd(fresh?row.market_cap:null),"Объём 24ч: "+usd(fresh?row.total_volume:null),
+    "Рыночная динамика: "+trend,
+    "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
+    "🔴 Негативный сценарий: "+a.down,
+    ...(fresh?["","Иллюстрация, не прогноз: при +20% "+usd(row.current_price*1.2)+"; при −20% "+usd(row.current_price*.8)]:[]),
+    "","Ликвидность стакана и свежие новости не проверены. Сценарии условные, без гарантии.",
+    "Источник: CoinGecko. Время цены (UTC): "+(fresh?row.last_updated:"не подтверждено")];
+  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("Рынок","https://www.coingecko.com/en/coins/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+}
 
 // Approved extra recipient. ID digits are split to avoid a direct literal.
 // This is NOT encryption; this public repository should not store secret IDs.
@@ -317,6 +352,7 @@ function linkButton(text, url) { return {text, url}; }
 function navRows() {
   return [
     [btn("📋 Что майнить сегодня?", "analysis")],
+    [btn("📊 Аналитика KAS / Pearl", "assetmenu")],
     [btn("🆕 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
     [btn("🛠 Новости майнеров", "miners")],
     [btn("🎯 Перспективные проекты", "tracked:0")],
@@ -350,6 +386,8 @@ function textFor(name) { return String(name || "").replace(/[\u0000-\u001f]/g, "
 export function renderMenu(view, state = {}, now = new Date()) {
   const list = candidatesFromState(state);
   const info = timeInfo(state, now);
+  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные запрашиваются при открытии; сценарии не являются прогнозом.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
+  if(view==="asset:kas"||view==="asset:prl")return renderAsset(view.slice(6),state.asset_market,now);
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
@@ -745,7 +783,7 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         return new Response("OK");
       }
     } else if (command) {
@@ -754,13 +792,17 @@ export default {
       return new Response("OK");
     }
     let state={};
-    if (view!=="help") {
+    if (view!=="help" && view!=="assetmenu" && !view.startsWith("asset:")) {
       try {state=await getState();}
       catch {console.error("Snapshot unavailable");}
     }
     if (view==="analysis") {
       try {state.daily_analysis=await getDaily();}
       catch {console.error("Daily report unavailable");}
+    }
+    if(view==="asset:kas"||view==="asset:prl"){
+      try {state.asset_market=await fetchAsset(view.slice(6));}
+      catch {console.error("Asset market unavailable");}
     }
     const reply=renderMenu(view,state);
     try {
