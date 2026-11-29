@@ -335,3 +335,31 @@ test("CoinMarketCap fallback matches exact slug and ticker",async()=>{
  assert.equal(row.source,"CoinMarketCap");
  assert.equal(row.price_change_percentage_7d_in_currency,3);
 });
+
+
+// Regression fixtures: no external market requests.
+test("market math: closed candles, trend, scenarios and missing history",async()=>{
+ const {parseMarketCandles,marketMath,marketMathLines}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-29T15:00:00Z");
+ const fixture=(step,n,fn)=>Array.from({length:n},(_,i)=>{
+   const t=(Math.floor(now.getTime()/1000/step)-n+i)*step,p=fn(i);
+   return [String(t),"1000",String(p),String(p*1.01),String(p*.99),String(p),"100","true"];
+ });
+ const day=parseMarketCandles(fixture(86400,240,i=>1+i*.01).reverse(),86400,now);
+ const four=parseMarketCandles(fixture(14400,100,i=>1+i*.01),14400,now);
+ const m=marketMath(four,day);
+ assert.equal(day.length,240);
+ assert.equal(m.four.trend,"восходящий");
+ assert.equal(m.four.rsi,100);
+ assert.deepEqual(m.scenarios.map(s=>s.h),[1,7,30]);
+ assert.ok(m.scenarios.every(s=>s.low<=s.mid&&s.mid<=s.high));
+ assert.equal(marketMath(parseMarketCandles(fixture(14400,100,i=>2-i*.01),14400,now),[]).four.trend,"нисходящий");
+ assert.equal(marketMath([],[]).scenarios.length,0);
+ assert.equal(parseMarketCandles(fixture(86400,100,i=>1).slice(0,-4),86400,now).length,0);
+ const unfinished=fixture(14400,100,i=>1);unfinished[99][7]="false";
+ assert.equal(parseMarketCandles(unfinished,14400,now).length,99);
+ assert.ok(marketMath([],day.slice(-60)).scenarios.every(s=>s.h!==30));
+ assert.ok(marketMathLines(m).join("\n").includes("30д:"));
+ assert.equal(marketMath(four.map(x=>({...x,v:0})),[]).four,null);
+ assert.equal(marketMath(parseMarketCandles(fixture(14400,100,i=>1),14400,now),[]).four.rsi,50);
+});
