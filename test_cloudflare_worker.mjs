@@ -379,3 +379,20 @@ test("young Pearl history supports short forecasts and fallback changes",async()
  assert.match(marketMathLines(m).join("\n"),/Первые признаки улучшения/);
  assert.match(renderAsset("prl",null,new Date(),m).text,/частично по закрытым свечам Gate/);
 });
+
+test("market extras: fresh complete order book, BTC alignment and volume pressure",async()=>{
+ const {orderBookMath,btcMath,flowMath}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-29T15:00:00Z");
+ const book={current:now.getTime(),bids:[["99.9","100"],["99","10"],["98","1"]],asks:[["100.1","10"],["101","1"],["102","1"]]};
+ const o=orderBookMath(book,now);
+ assert.ok(o.complete&&o.imbalance>.2);
+ assert.equal(orderBookMath({...book,current:now.getTime()-180000},now),null);
+ assert.equal(orderBookMath({...book,bids:[["99.9","100"]]},now).imbalance,null);
+ assert.equal(orderBookMath({...book,bids:[["101","100"]]},now),null);
+ const candles=Array.from({length:100},(_,i)=>({t:i*14400,c:100*Math.exp(i*.001+Math.sin(i)*.005)}));
+ assert.ok(btcMath(candles,candles).corr>.999);
+ assert.equal(btcMath(candles,candles.slice(0,-1)),null);
+ assert.ok(flowMath(Array.from({length:20},()=>({h:10,l:5,c:9,v:100}))).flow>.1);
+ assert.ok(flowMath(Array.from({length:20},()=>({h:10,l:5,c:6,v:100}))).flow<-.1);
+ assert.equal(flowMath([]),null);
+});
