@@ -46,7 +46,7 @@ export function marketMath(four,day){
   const sd=a=>Math.sqrt(mean(a.map(x=>(x-mean(a))**2)));
   const ema=(a,n)=>a.slice(n).reduce((s,x)=>s+(x-s)*2/(n+1),mean(a.slice(0,n)));
   const q=(a,p)=>{const s=[...a].sort((a,b)=>a-b),i=(s.length-1)*p,j=Math.floor(i);return s[j]+(s[Math.min(j+1,s.length-1)]-s[j])*(i-j);};
-  const r={four:null,day:null,scenarios:[]};
+  const r={four:null,day:null,scenarios:[],changes:{}};
   const calc=a=>{
     if(a.length<55||a.slice(-20).filter(x=>x.v>0).length<16)return null;
     const c=a.map(x=>x.c),p=c.at(-1),e20=ema(c,20),e50=ema(c,50);
@@ -57,7 +57,7 @@ export function marketMath(four,day){
     for(const x of changes.slice(14)){g=(13*g+Math.max(0,x))/14;loss=(13*loss+Math.max(0,-x))/14;}
     const rsi=loss===0?(g===0?50:100):100-100/(1+g/loss);
     const widths=[];for(let i=20;i<=c.length;i++){const w=c.slice(i-20,i);widths.push(4*sd(w)/mean(w));}
-    const width=widths.at(-1), squeeze=width<=q(widths.slice(-60,-1),.2);
+    const width=widths.at(-1), squeeze=width>0&&width<=q(widths.slice(-60,-1),.2);
     const prev=a.slice(-21,-1), sup=Math.min(...prev.map(x=>x.l)),res=Math.max(...prev.map(x=>x.h));
     const recent=prev.slice(-10), older=prev.slice(0,10);
     const lo=x=>Math.min(...x.map(y=>y.l)),hi=x=>Math.max(...x.map(y=>y.h));
@@ -68,13 +68,22 @@ export function marketMath(four,day){
     return {p,t:a.at(-1).t,n:a.length,e20,e50,rsi,atr,width,squeeze,sup,res,press,vol,trend,breakout:p>res?"выше сопротивления":p<sup?"ниже поддержки":"внутри диапазона"};
   };
   r.four=calc(four);r.day=calc(day);
-  if(r.day){
-    const c=day.map(x=>x.c),p=c.at(-1);
-    for(const h of [1,7,30]){
-      const samples=[];for(let i=h;i<c.length;i++)samples.push(Math.log(c[i]/c[i-h]));
-      const independent=Math.floor((c.length-1)/h);
-      if(samples.length<40||independent<5)continue;
-      r.scenarios.push({h,n:samples.length,independent,low:p*Math.exp(q(samples,.1)),mid:p*Math.exp(q(samples,.5)),high:p*Math.exp(q(samples,.9))});
+  for(const h of [1,7,30]){
+    for(const [a,per,source] of [[day,1,"1д"],[four,6,"4ч"]]){
+      const k=h*per;
+      if(a.length<=k||a.slice(-k-1).filter(x=>x.v>0).length<.8*(k+1))continue;
+      r.changes[h]={pct:100*(a.at(-1).c/a.at(-k-1).c-1),source};
+      break;
+    }
+    for(const [a,per,source,step] of [[day,1,"1д",86400],[four,6,"4ч",14400]]){
+      const k=h*per;
+      if(a.length<k+40||a.filter(x=>x.v>0).length<.8*a.length)continue;
+      const c=a.map(x=>x.c),p=c.at(-1),samples=[];
+      for(let i=k;i<c.length;i++)samples.push(Math.log(c[i]/c[i-k]));
+      const independent=Math.floor((c.length-1)/k);
+      if(independent<5)continue;
+      r.scenarios.push({h,n:samples.length,independent,source,p,closed:(a.at(-1).t+step)*1000,low:p*Math.exp(q(samples,.1)),mid:p*Math.exp(q(samples,.5)),high:p*Math.exp(q(samples,.9))});
+      break;
     }
   }
   return r;
@@ -94,7 +103,7 @@ export async function fetchMarketMath(key,request=fetch,now=new Date()){
 
 export function marketMathLines(model){
   const price=v=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumSignificantDigits:6,useGrouping:false})+" USDT":"н/д";
-  if(!model?.four&&!model?.day)return ["","📐 Технический анализ: недостаточно свежих закрытых свечей Gate."];
+  if(!model?.four&&!model?.day&&!model?.scenarios?.length)return ["","📐 Технический анализ: недостаточно свежих закрытых свечей Gate."];
   const lines=["","📐 Технический анализ Gate (закрытые свечи)"];
   for(const [label,x,step] of [["4ч",model.four,14400],["1д",model.day,86400]]){
     if(!x){lines.push(label+": недостаточно данных");continue;}
@@ -107,13 +116,22 @@ export function marketMathLines(model){
       "Свечей: "+x.n+"; закрытие "+new Date((x.t+step)*1000).toISOString().slice(0,16).replace("T"," ")+" UTC");
   }
   const x=model.four||model.day;
-  lines.push("🧭 Ориентир: "+(x.breakout==="выше сопротивления"?"следить за закреплением выше "+price(x.res):x.breakout==="ниже поддержки"?"следить за возвратом выше "+price(x.sup):"выход выше "+price(x.res)+" / ниже "+price(x.sup))+". Подтверждение: закрытая свеча и повышенный объём.");
+  if(x){
+    lines.push("",x.trend==="нисходящий"?"🔴 Давление продавцов; разворот пока не подтверждён.":x.trend==="восходящий"?"🟢 Преобладает восходящий тренд; откат возможен.":"🟡 Устойчивого направления пока нет.");
+    if(x.squeeze)lines.push("Волатильность сжата: возможен импульс в любую сторону.");
+    if(x.vol!==null&&x.vol<.8)lines.push("Объём слабый, сигнал менее убедителен.");
+    if(x.trend==="нисходящий")lines.push("Первые признаки улучшения: закрытие выше EMA20 "+price(x.e20)+", затем EMA50 "+price(x.e50)+".");
+    lines.push("🧭 Ориентир: "+(x.breakout==="выше сопротивления"?"следить за закреплением выше "+price(x.res):x.breakout==="ниже поддержки"?"следить за возвратом выше "+price(x.sup):"выход выше "+price(x.res)+" / ниже "+price(x.sup))+". Подтверждение: закрытая свеча и повышенный объём.");
+  }
   if(model.scenarios?.length){
     lines.push("","🔮 Историческая модель цены (10 / 50 / 90-й процентили)","Слабый / базовый / сильный сценарии:");
-    for(const s of model.scenarios)lines.push(s.h+"д: "+[s.low,s.mid,s.high].map(price).join(" / ")+" (окон "+s.n+"; неперекрывающихся ≈"+s.independent+")");
-    lines.push("От цены последней дневной свечи "+price(model.day.p)+". Исторические диапазоны, не вероятности будущего; без учёта новостей.");
+    for(const s of model.scenarios){
+      lines.push(s.h+"д: "+[s.low,s.mid,s.high].map(price).join(" / "),
+        "База "+price(s.p)+" ("+s.source+"); неперекрывающихся окон ≈"+s.independent+(s.independent<20?" — низкая надёжность":""));
+    }
+    lines.push("Исторические диапазоны, не вероятности будущего; без учёта новостей.");
     if(!model.scenarios.some(s=>s.h===30))lines.push("30д: мало истории для модели.");
-  }else lines.push("","🔮 Прогноз: недостаточно дневной истории.");
+  }else lines.push("","🔮 Прогноз: недостаточно истории закрытых свечей.");
   return lines;
 }
 
@@ -124,11 +142,15 @@ export function renderAsset(key,row,now=new Date(),model=null) {
   const usd=v=>Number.isFinite(v)?"$"+v.toLocaleString("en-US",{maximumFractionDigits:v<1?8:2}):"нет данных";
   const pct=v=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(2)+"%":"нет данных";
   const day=fresh?row.price_change_percentage_24h:null;
-  const week=fresh?row.price_change_percentage_7d_in_currency:null;
-  const month=fresh?row.price_change_percentage_30d_in_currency:null;
+  const quoteWeek=fresh?row.price_change_percentage_7d_in_currency:null;
+  const quoteMonth=fresh?row.price_change_percentage_30d_in_currency:null;
+  const week=Number.isFinite(quoteWeek)?quoteWeek:model?.changes?.[7]?.pct;
+  const month=Number.isFinite(quoteMonth)?quoteMonth:model?.changes?.[30]?.pct;
+  const historyNote=(!Number.isFinite(quoteWeek)&&Number.isFinite(week)||!Number.isFinite(quoteMonth)&&Number.isFinite(month))?" (частично по закрытым свечам Gate)":"";
+
   const trend=!Number.isFinite(day)||!Number.isFinite(week)?"недостаточно данных":day>0&&week>0?"рост за сутки и неделю":day<0&&week<0?"снижение за сутки и неделю":"разнонаправленная динамика";
   const lines=["📊 "+a.name,"",fresh?"Цена: "+(row.exchange_only?String(row.current_price)+" USDT":usd(row.current_price)):"⚠️ Свежая цена недоступна.",
-    "24ч: "+pct(day)+" | 7д: "+pct(week)+" | 30д: "+pct(month),
+    "24ч: "+pct(day)+" | 7д: "+pct(week)+" | 30д: "+pct(month)+historyNote,
     "Капитализация: "+usd(fresh?row.market_cap:null),(row?.exchange_only?"Объём пары Gate 24ч (USDT): ":"Объём рынка 24ч: ")+(row?.exchange_only&&fresh&&Number.isFinite(row.total_volume)?row.total_volume.toLocaleString("en-US"):usd(fresh?row.total_volume:null)),
     "Рыночная динамика: "+trend,
     "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
