@@ -359,7 +359,7 @@ function navRows() {
   return [
     [btn("📋 Что майнить сегодня?", "analysis")],
     [btn("📊 Аналитика KAS / Pearl", "assetmenu")],
-    [btn("🆕 Новые монеты", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
+    [btn("🆕 Новые находки", "recent:0"), btn("⏳ Ждём запуска", "prelaunch")],
     [btn("🛠 Новости майнеров", "miners")],
     [btn("🎯 Перспективные проекты", "tracked:0")],
     [btn("🪙 Все найденные монеты", "watch:0")],
@@ -374,7 +374,7 @@ function simpleFacts(item) {
   const activity=["rpc_height_advanced","height_advanced","rpc_head_reported","activity_reported"].includes(stage);
   return [
     "Решение: "+(o.action||(activity?"изучить условия добычи":"наблюдать, не переключать риг без проверки")),
-    "Запуск: "+(launch?launch+" (объявлен)":w.launch_date?w.launch_date+" (по сайту проекта)":"дата неизвестна"),
+    "Запуск: "+(launch?launch+" (объявлен)":w.launch_date?w.launch_date+" (по сайту проекта)":"дата неизвестна; новая находка ≠ новая сеть"),
     "Добыча: "+(activity?"есть признаки работы сети; выплаты не проверены":"пока не подтверждена"),
     "Доход: "+(Number.isFinite(e.expected_coin_day)?e.expected_coin_day+" монет/сут (оценка)":"пока нельзя рассчитать"),
     "Продажа: "+(o.sale||"не подтверждена"),

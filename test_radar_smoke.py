@@ -16,6 +16,16 @@ class _AlertCaptured(Exception):
 
 
 class RadarSmokeTests(unittest.TestCase):
+    def test_launch_age_distinguishes_discovery(self):
+        now = datetime(2026, 11, 29, tzinfo=timezone.utc)
+        old = {"body":"Keryx GPU PoW mainnet launch 2026-04-26 12:00 UTC", "date":"2026-04-21T12:00:00Z"}
+        self.assertEqual(radar.launch_age(old, now)[0], "historical_launch")
+        self.assertNotIn("РАННИЙ", radar.candidate_heading(old, "EARLY", now))
+        self.assertEqual(radar.launch_age({"body":"GPU PoW", "date":"2026-04-21T12:00:00Z"}, now)[0], "old_publication")
+        self.assertEqual(radar.launch_age({"body":"GPU PoW", "kind":"repository", "date":"2026-04-21T12:00:00Z"}, now)[0], "unknown_launch")
+        self.assertEqual(radar.launch_age({"body":"GPU PoW mainnet launch 2026-12-01 12:00 UTC"}, now)[0], "early_claim")
+        self.assertEqual(radar.launch_age({"body":"GPU PoW", "date":now.isoformat()}, now)[0], "unknown_launch")
+
     def test_bitcointalk_http_error_records_status_and_retry(self):
         headers = Message()
         headers["Retry-After"] = "3600"
