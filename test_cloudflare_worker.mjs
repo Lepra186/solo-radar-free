@@ -356,8 +356,12 @@ test("market math: closed candles, trend, scenarios and missing history",async()
  assert.equal(marketMath(parseMarketCandles(fixture(14400,100,i=>2-i*.01),14400,now),[]).four.trend,"нисходящий");
  assert.equal(marketMath([],[]).scenarios.length,0);
  assert.equal(parseMarketCandles(fixture(86400,100,i=>1).slice(0,-4),86400,now).length,0);
- const unfinished=fixture(14400,100,i=>1);unfinished[99][7]="false";
- assert.equal(parseMarketCandles(unfinished,14400,now).length,99);
+ const unfinished=fixture(14400,100,i=>1);
+ const current=Math.floor(now.getTime()/1000/14400)*14400;
+ unfinished.push([String(current),"1000","1","1.01","0.99","1","100","false"]);
+ assert.equal(parseMarketCandles(unfinished,14400,now).length,100);
+ unfinished[99][7]="false";
+ assert.equal(parseMarketCandles(unfinished,14400,now).length,0); // Last closed candle is stale.
  assert.ok(marketMath([],day.slice(-60)).scenarios.every(s=>s.h!==30));
  assert.ok(marketMathLines(m).join("\n").includes("30д:"));
  assert.equal(marketMath(four.map(x=>({...x,v:0})),[]).four,null);
