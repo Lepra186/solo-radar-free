@@ -89,16 +89,95 @@ export function marketMath(four,day){
   return r;
 }
 
+export function orderBookMath(raw,now=new Date()){
+  if(!raw||!Number.isFinite(raw.current)||now.getTime()-raw.current>120000||raw.current-now.getTime()>30000)return null;
+  const parse=rows=>Array.isArray(rows)?rows.map(r=>Array.isArray(r)?[Number(r[0]),Number(r[1])]:[]).filter(r=>r.length===2&&r.every(Number.isFinite)&&r[0]>0&&r[1]>0):[];
+  const bids=parse(raw.bids).sort((a,b)=>b[0]-a[0]),asks=parse(raw.asks).sort((a,b)=>a[0]-b[0]);
+  if(!bids.length||!asks.length||bids[0][0]>=asks[0][0])return null;
+  const mid=(bids[0][0]+asks[0][0])/2, spread=100*(asks[0][0]-bids[0][0])/mid;
+  const b=bids.filter(x=>x[0]>=mid*.99),a=asks.filter(x=>x[0]<=mid*1.01);
+  const sum=rows=>rows.reduce((s,[p,q])=>s+p*q,0);
+  const bv=sum(b),av=sum(a);
+  const complete=bids.at(-1)[0]<=mid*.99&&asks.at(-1)[0]>=mid*1.01;
+  const wall=rows=>rows.length?rows.reduce((best,x)=>x[0]*x[1]>best[0]*best[1]?x:best):null;
+  return {mid,spread,bv,av,complete,bidWall:wall(b),askWall:wall(a),imbalance:complete&&bv+av>0?(bv-av)/(bv+av):null,t:raw.current};
+}
+
+export function btcMath(asset,btc){
+  const b=new Map(btc.map(x=>[x.t,x]));
+  const pairs=[];
+  for(let i=1;i<asset.length;i++){
+    const x=asset[i],prev=asset[i-1],y=b.get(x.t),yp=b.get(prev.t);
+    if(y&&yp&&x.t-prev.t===14400&&[x.c,prev.c,y.c,yp.c].every(v=>Number.isFinite(v)&&v>0))pairs.push({t:x.t,x:Math.log(x.c/prev.c),y:Math.log(y.c/yp.c)});
+  }
+  if(pairs.length<42||pairs.at(-1).t!==asset.at(-1)?.t||pairs.at(-1).t!==btc.at(-1)?.t)return null;
+  const p=pairs.slice(-180),n=p.length;
+  const mean=key=>p.reduce((s,r)=>s+r[key],0)/n,mx=mean("x"),my=mean("y");
+  const vx=p.reduce((s,r)=>s+(r.x-mx)**2,0),vy=p.reduce((s,r)=>s+(r.y-my)**2,0),cov=p.reduce((s,r)=>s+(r.x-mx)*(r.y-my),0);
+  const recent=p.slice(-42); if(recent.some((r,i)=>i&&r.t-recent[i-1].t!==14400))return null;
+  const ret=key=>100*Math.expm1(recent.reduce((s,r)=>s+r[key],0));
+  return {n,corr:vx>1e-14&&vy>1e-14?Math.max(-1,Math.min(1,cov/Math.sqrt(vx*vy))):null,beta:vy>1e-14?cov/vy:null,asset7:ret("x"),btc7:ret("y")};
+}
+
+export function flowMath(a){
+  const p=a.slice(-20);
+  if(p.length<20||p.filter(x=>x.v>0&&x.h>x.l).length<16)return null;
+  const total=p.reduce((s,x)=>s+x.v,0);
+  if(!(total>0))return null;
+  const flow=p.reduce((s,x)=>s+(x.h>x.l?((2*x.c-x.h-x.l)/(x.h-x.l))*x.v:0),0)/total;
+  return {flow,n:p.length};
+}
+
+export function extraMarketLines(model){
+  if(!model)return [];
+  const price=v=>v.toLocaleString("en-US",{maximumSignificantDigits:6,useGrouping:false});
+  const money=v=>Math.round(v).toLocaleString("en-US")+" USDT";
+  const pct=v=>(v>0?"+":"")+v.toFixed(2)+"%";
+  const lines=["","🔎 Дополнительный анализ (Gate)"];
+  const f=model.flow;
+  lines.push(f?"Давление по свечам (20×4ч): "+(f.flow>.1?"признаки накопления":f.flow<-.1?"признаки распределения":"нейтрально")+" ("+f.flow.toFixed(2)+"). Это оценка по цене и объёму, не реальные покупки китов.":"Накопление: мало данных.");
+  const b=model.btc;
+  if(b)lines.push("BTC за 7д: "+pct(b.btc7)+" | монета: "+pct(b.asset7)+"; относительная динамика "+pct(b.asset7-b.btc7)+" п.п.",
+    "Корреляция с BTC: "+(b.corr===null?"н/д":b.corr.toFixed(2))+" ("+b.n+" пар доходностей 4ч); не причинная связь.");
+  else lines.push("Сравнение с BTC: мало совпадающих свечей.");
+  const o=model.book;
+  if(o){
+    lines.push("Стакан ±1%: покупка "+money(o.bv)+" / продажа "+money(o.av)+(o.complete?"":" (неполная глубина)"),
+      "Спред "+o.spread.toFixed(3)+"%"+
+      (o.imbalance===null?"": "; "+(o.imbalance>.2?"перевес заявок покупателей":o.imbalance<-.2?"перевес заявок продавцов":"баланс заявок")));
+    if(o.bidWall)lines.push("Крупнейшая видимая покупка: "+price(o.bidWall[0])+" / "+money(o.bidWall[0]*o.bidWall[1]));
+    if(o.askWall)lines.push("Крупнейшая видимая продажа: "+price(o.askWall[0])+" / "+money(o.askWall[0]*o.askWall[1]));
+    lines.push("Снимок "+new Date(o.t).toISOString().slice(11,19)+" UTC. Заявки могут исчезнуть.");
+  }else lines.push("Стакан: свежий снимок недоступен.");
+  const x=model.four||model.day;
+  if(x){
+    const strong=x.vol!==null&&x.vol>=1.5;
+    let message="Наблюдать: нет подтверждённого направления.";
+    if(x.breakout==="ниже поддержки"&&strong)message="Повышенный риск: пробой поддержки на объёме. Следить за возвратом в диапазон.";
+    else if(x.breakout==="выше сопротивления"&&strong)message="Положительный сигнал: пробой сопротивления на объёме. Следить за закреплением.";
+    else if(x.trend==="нисходящий")message=f&&f.flow>.1?"Наблюдать за возможным накоплением, но нисходящий тренд ещё не сломан.":"Осторожность: нисходящий тренд. Ждать подтверждения разворота.";
+    else if(x.trend==="восходящий")message="Положительный тренд; следить за удержанием поддержки, не считать рост гарантированным.";
+    lines.push("🎯 Вывод: "+message);
+  }
+  return lines;
+}
+
 export async function fetchMarketMath(key,request=fetch,now=new Date()){
   const a=ASSETS[key];if(!a)throw Error("Unknown asset");
-  const candles=async(interval,step,limit)=>{
-    const url="https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+a.pair+"&interval="+interval+"&limit="+limit;
+  const candles=async(interval,step,limit,pair=a.pair)=>{
+    const url="https://api.gateio.ws/api/v4/spot/candlesticks?currency_pair="+pair+"&interval="+interval+"&limit="+limit;
     const res=await request(url,{headers:{Accept:"application/json"},cf:{cacheEverything:true,cacheTtl:120},signal:AbortSignal.timeout(6000)});
     if(!res.ok)throw Error("Gate candles "+res.status);
     return parseMarketCandles(await res.json(),step,now);
   };
-  const out=await Promise.allSettled([candles("4h",14400,240),candles("1d",86400,365)]);
-  return marketMath(...out.map(x=>x.status==="fulfilled"?x.value:[]));
+  const book=async()=>{
+    const res=await request("https://api.gateio.ws/api/v4/spot/order_book?currency_pair="+a.pair+"&limit=100&with_id=true",{headers:{Accept:"application/json"},signal:AbortSignal.timeout(6000)});
+    if(!res.ok)throw Error("Gate book "+res.status);
+    return orderBookMath(await res.json(),now);
+  };
+  const out=await Promise.allSettled([candles("4h",14400,240),candles("1d",86400,365),candles("4h",14400,240,"BTC_USDT"),book()]);
+  const [four,day,btc]=out.slice(0,3).map(x=>x.status==="fulfilled"?x.value:[]);
+  return {...marketMath(four,day),flow:flowMath(four),btc:btcMath(four,btc),book:out[3].status==="fulfilled"?out[3].value:null};
 }
 
 export function marketMathLines(model){
@@ -156,9 +235,10 @@ export function renderAsset(key,row,now=new Date(),model=null) {
     "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
     "🔴 Негативный сценарий: "+a.down,
     ...marketMathLines(model),
-    "","Ликвидность стакана и свежие новости не проверены. Сценарии условные, без гарантии.",
+    ...extraMarketLines(model),
+    "","Свежие новости не проверены. Сценарии условные, без гарантии.",
     "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
-  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+  return {text:lines.join("\n").slice(0,4000),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
 
 // Approved extra recipient. ID digits are split to avoid a direct literal.
