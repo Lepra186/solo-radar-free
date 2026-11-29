@@ -214,6 +214,48 @@ export function marketMathLines(model){
   return lines;
 }
 
+export function renderAssetSummary(key,row,now=new Date(),model=null){
+  const a=ASSETS[key];if(!a)return renderMenu("assetmenu",{},now);
+  const age=now.getTime()-Date.parse(row?.last_updated||"");
+  const fresh=row?.id===a.id&&Number.isFinite(age)&&age>=-120000&&age<=3600000&&Number.isFinite(row.current_price)&&row.current_price>0;
+  const price=v=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumSignificantDigits:5,useGrouping:false}):"н/д";
+  const pct=v=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(1)+"%":"н/д";
+  const week=fresh&&Number.isFinite(row.price_change_percentage_7d_in_currency)?row.price_change_percentage_7d_in_currency:model?.changes?.[7]?.pct;
+  const day=fresh&&Number.isFinite(row.price_change_percentage_24h)?row.price_change_percentage_24h:model?.changes?.[1]?.pct;
+  const x=model?.four||model?.day;
+  const confirmed=x?.vol>=1.5;
+  let verdict="Мало данных для оценки.",direction="⚪ Не определено";
+  if(x){
+    direction=x.trend==="нисходящий"?"🔴 Вниз":x.trend==="восходящий"?"🟢 Вверх":"🟡 Боковик";
+    verdict=x.trend==="нисходящий"?"Осторожность. Ждать признаков разворота.":x.trend==="восходящий"?"Рост сохраняется, пока держится поддержка.":"Наблюдать до выхода из диапазона.";
+    if(x.breakout==="ниже поддержки"&&confirmed)verdict="Риск продолжения падения: пробой поддержки на объёме.";
+    if(x.breakout==="выше сопротивления"&&confirmed)verdict="Положительный сигнал: пробой на объёме. Ждать закрепления.";
+  }
+  const lines=["📊 "+a.name,fresh?"Цена: "+price(row.current_price)+(row.exchange_only?" USDT":" USD"):"⚠️ Свежая цена недоступна.",
+    "24ч: "+pct(day)+"  |  7д: "+pct(week), "",direction+(x?" ("+(model.four?"4ч":"1д")+")":""),"🎯 "+verdict];
+  if(x){
+    lines.push("","Ключевые уровни (USDT):","Поддержка: "+price(x.sup),"Сопротивление: "+price(x.res));
+    if(x.trend==="нисходящий")lines.push("Признак разворота: выше "+price(x.e20)+", затем "+price(x.e50)+".");
+    if(x.squeeze)lines.push("⚡ Волатильность сжата: возможен импульс в обе стороны.");
+  }
+  const scenarios=model?.scenarios||[];
+  lines.push("","🔮 Прогноз цены (USDT)");
+  for(const h of [1,7,30]){
+    const s=scenarios.find(y=>y.h===h);
+    if(!s){if(h===1||h===7)lines.push((h===1?"24ч":"7 дней")+": мало истории");continue;}
+    lines.push((h===1?"24ч":h+" дней")+": "+price(s.low)+" / "+price(s.mid)+" / "+price(s.high)+(s.independent<20?" ⚠️":""));
+  }
+  if(scenarios.length)lines.push("Слабый / базовый / сильный."+(scenarios.some(s=>s.independent<20)?" ⚠️ Мало истории.":""));
+  if(x||model?.flow||model?.book){
+    const f=model?.flow,o=model?.book;
+    const flow=f?(f.flow>.1?"признаки накопления":f.flow<-.1?"признаки продаж":"нейтрально"):"н/д";
+    const book=o&&Number.isFinite(o.imbalance)?o.imbalance>.2?"перевес заявок покупателей":o.imbalance<-.2?"перевес заявок продавцов":"баланс":"н/д";
+    lines.push("","Объёмы: "+(x&&Number.isFinite(x.vol)?x.vol<.8?"слабые":x.vol>=1.5?"повышенные":"обычные":"н/д")+" | Поток: "+flow,"Стакан: "+book);
+  }
+  lines.push("","Прогноз условный; новости не учтены.");
+  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("📖 Подробнее","asset:"+key+":full"),btn("🔄 Обновить","asset:"+key)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+}
+
 export function renderAsset(key,row,now=new Date(),model=null) {
   const a=ASSETS[key]; if(!a)return renderMenu("assetmenu",{},now);
   const age=now.getTime()-Date.parse(row?.last_updated||"");
@@ -238,7 +280,7 @@ export function renderAsset(key,row,now=new Date(),model=null) {
     ...extraMarketLines(model),
     "","Свежие новости не проверены. Сценарии условные, без гарантии.",
     "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
-  return {text:lines.join("\n").slice(0,4000),reply_markup:{inline_keyboard:[[btn("🔄 Обновить","asset:"+key)],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+  return {text:lines.join("\n").slice(0,4000),reply_markup:{inline_keyboard:[[btn("◀️ Кратко","asset:"+key),btn("🔄 Обновить","asset:"+key+":full")],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
 
 // Approved extra recipient. ID digits are split to avoid a direct literal.
@@ -587,7 +629,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   const list = candidatesFromState(state);
   const info = timeInfo(state, now);
   if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
-  if(view==="asset:kas"||view==="asset:prl")return renderAsset(view.slice(6),state.asset_market,now,state.asset_math);
+  if(/^asset:(kas|prl)(:full)?$/.test(view)){const [,key,mode]=view.split(":");return (mode==="full"?renderAsset:renderAssetSummary)(key,state.asset_market,now,state.asset_math);}
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
@@ -983,7 +1025,7 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)(?::full)?|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         return new Response("OK");
       }
     } else if (command) {
@@ -1000,8 +1042,9 @@ export default {
       try {state.daily_analysis=await getDaily();}
       catch {console.error("Daily report unavailable");}
     }
-    if(view==="asset:kas"||view==="asset:prl"){
-      const [quote,math]=await Promise.allSettled([fetchAsset(view.slice(6)),fetchMarketMath(view.slice(6))]);
+    if(/^asset:(kas|prl)(:full)?$/.test(view)){
+      const key=view.split(":")[1];
+      const [quote,math]=await Promise.allSettled([fetchAsset(key),fetchMarketMath(key)]);
       if(quote.status==="fulfilled")state.asset_market=quote.value;
       else console.error("Asset market unavailable");
       if(math.status==="fulfilled")state.asset_math=math.value;
