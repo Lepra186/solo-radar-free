@@ -414,7 +414,9 @@ test("coin analytics defaults to short report with a full-detail navigation butt
  assert.doesNotMatch(short.text,/RSI|EMA20|процентили/);
  assert.ok(short.text.length<900);
  assert.ok(short.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl:full"));
- assert.match(full.text,/RSI/);
+ assert.doesNotMatch(full.text,/RSI|EMA20|процентили/);
+ assert.match(renderMenu("asset:prl:raw",state,now).text,/RSI/);
+ assert.ok(full.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl:raw"));
  assert.ok(full.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl"));
  assert.match(renderMenu("asset:kas",{},now).text,/Свежая цена недоступна/);
 });
@@ -440,7 +442,7 @@ test("free futures: Pearl exact identity, time checks, failed API",async()=>{
  assert.equal(parseBingxDerivatives(premium,interest,"PEARL-USDT",new Date(t+3600000)),null);
  assert.equal(parseBybitDerivatives({retCode:0,time:t,result:{category:"linear",list:[{symbol:"WRONG",openInterestValue:"100"}]}},"KASUSDT",now),null);
  assert.deepEqual(await fetchDerivatives("kas",async()=>{throw Error("offline")},now),[]);
- for(const view of ["asset:prl","asset:prl:full"])assert.match(renderMenu(view,{asset_math:{derivatives:out}},now).text,/BingX PEARL-USDT/);
+ for(const view of ["asset:prl:full","asset:prl:raw"])assert.match(renderMenu(view,{asset_math:{derivatives:out}},now).text,/BingX PEARL-USDT/);
 });
 
 test("Pearl futures: missing premium uses fresh same-contract price and settled funding",async()=>{
@@ -457,4 +459,18 @@ test("Pearl futures: missing premium uses fresh same-contract price and settled 
  const stale=parseBingxDerivatives(null,i,pair,now,{code:0,data:{symbol:pair,price:"1",time:t-3600000}},null);assert.equal(stale.oi,null);
  const out=await fetchDerivatives("prl",async url=>({ok:true,json:async()=>url.includes("openInterest")?i:url.includes("ticker/price")?q:url.includes("fundingRate")?h:null}),now);
  assert.equal(out[0].oi,1670);assert.equal(out[0].fundingSettled,true);
+});
+
+test("plain derivatives explain falling price and falling positions without claiming reversal",async()=>{
+ const {futuresMeaning,renderAssetPlain}=await import("./cloudflare-worker.mjs");
+ const rows=[{source:"Gate",pair:"KAS_USDT",change:-1.13,oi:5523401,funding:.0001,ratio:1.31,longLiq:197,shortLiq:0},{source:"Bybit",pair:"KASUSDT",oi:4372740,funding:.00005}];
+ const text=futuresMeaning(rows,-2.5,true).join("\n");
+ assert.match(text,/закрытие позиций/);assert.match(text,/не подтверждает разворот/);assert.match(text,/5.52 млн/);
+ assert.match(futuresMeaning([{source:"BingX",funding:.001,fundingSettled:true}],-2,true).join(" "),/текущий перекос не подтверждён/);
+ assert.match(futuresMeaning([],0).join(" "),/нет свежих данных/);
+ const model={derivatives:rows,four:{trend:"нисходящий",sup:.02528,res:.02741,e20:.026111,e50:.026318,vol:1.27,squeeze:true},btc:{btc7:-6.36,asset7:-7.9},scenarios:[]};
+ const q={id:"kaspa",current_price:.02564,last_updated:now.toISOString(),exchange_only:true,price_change_percentage_24h:-2.5,price_change_percentage_7d_in_currency:.81};
+ const r=renderAssetPlain("kas",q,now,model,true);
+ assert.match(r.text,/другой период/);assert.match(r.text,/закрытие позиций/);assert.ok(r.text.length<3950);
+ assert.doesNotMatch(r.text,/RSI|EMA20|процентили/);
 });
