@@ -442,3 +442,19 @@ test("free futures: Pearl exact identity, time checks, failed API",async()=>{
  assert.deepEqual(await fetchDerivatives("kas",async()=>{throw Error("offline")},now),[]);
  for(const view of ["asset:prl","asset:prl:full"])assert.match(renderMenu(view,{asset_math:{derivatives:out}},now).text,/BingX PEARL-USDT/);
 });
+
+test("Pearl futures: missing premium uses fresh same-contract price and settled funding",async()=>{
+ const {parseBingxDerivatives,derivativeLines,fetchDerivatives}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-30T16:55:00Z"),t=now.getTime(),pair="PEARL-USDT";
+ const i={code:0,data:{symbol:pair,openInterest:"1000",time:t}};
+ const q={code:0,data:[{symbol:"PRL-USDT",price:"9",time:t},{symbol:pair,price:"1.67",time:t}]};
+ const h={code:0,data:[{symbol:pair,fundingRate:"0.0002",fundingTime:t-3600000},{symbol:pair,fundingRate:"1",fundingTime:t+3600000},{symbol:"PRL-USDT",fundingRate:"2",fundingTime:t}]};
+ const row=parseBingxDerivatives(null,i,pair,now,q,h);
+ assert.equal(row.oi,1670);assert.equal(row.oiEstimated,true);assert.equal(row.funding,.0002);assert.equal(row.fundingSettled,true);
+ assert.match(derivativeLines([row],true).join(" "),/последний расчёт/);
+ const missing=parseBingxDerivatives(null,i,pair,now,null,null);
+ assert.equal(missing.oi,null);assert.match(derivativeLines([missing]).join(" "),/1,000 PEARL/);assert.doesNotMatch(derivativeLines([missing]).join(" "),/OI н\/д/);
+ const stale=parseBingxDerivatives(null,i,pair,now,{code:0,data:{symbol:pair,price:"1",time:t-3600000}},null);assert.equal(stale.oi,null);
+ const out=await fetchDerivatives("prl",async url=>({ok:true,json:async()=>url.includes("openInterest")?i:url.includes("ticker/price")?q:url.includes("fundingRate")?h:null}),now);
+ assert.equal(out[0].oi,1670);assert.equal(out[0].fundingSettled,true);
+});

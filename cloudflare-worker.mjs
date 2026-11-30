@@ -46,14 +46,19 @@ export function parseBybitDerivatives(body,pair,now){
   if(oi===null&&funding===null)return null;
   return {source:"Bybit",pair,oi,funding,hours,statsAt:stamp,observed:t};
 }
-export function parseBingxDerivatives(premium,interest,pair,now){
+export function parseBingxDerivatives(premium,interest,pair,now,ticker=null,history=null){
   const t=now.getTime();
-  const valid=(body,field)=>{const d=body?.data;return body?.code===0&&d?.symbol===pair&&derivFresh(derivNum(d[field]),t)?d:null;};
-  const p=valid(premium,"updateTime"),i=valid(interest,"time");
-  const size=nonneg(i?.openInterest),mark=nonneg(p?.markPrice),funding=derivNum(p?.lastFundingRate);
-  const oi=size!==null&&mark>0?size*mark:null;
+  const exact=body=>body?.code===0?(Array.isArray(body.data)?body.data.find(d=>d?.symbol===pair):body.data?.symbol===pair?body.data:null):null;
+  const valid=(body,field)=>{const d=exact(body);return d&&derivFresh(derivNum(d[field]),t)?d:null;};
+  const p=valid(premium,"updateTime"),i=valid(interest,"time"),q=valid(ticker,"time");
+  const size=nonneg(i?.openInterest),mark=nonneg(p?.markPrice),last=nonneg(q?.price);
+  const px=mark>0?mark:last>0?last:null;
+  const oi=size!==null&&px!==null?size*px:null;
+  const h=history?.code===0&&Array.isArray(history.data)?history.data.filter(d=>d?.symbol===pair&&derivFresh(derivNum(d.fundingTime),t,86400000)&&Number(d.fundingTime)<=t&&derivNum(d.fundingRate)!==null).sort((a,b)=>Number(b.fundingTime)-Number(a.fundingTime))[0]:null;
+  const funding=derivNum(p?.lastFundingRate)??derivNum(h?.fundingRate);
   if(oi===null&&size===null&&funding===null)return null;
-  return {source:"BingX",pair,oi,size,base:"PEARL",funding,hours:nonneg(p?.fundingIntervalHours),statsAt:Math.min(...[p?.updateTime,i?.time].filter(v=>v!=null).map(Number)),observed:t};
+  const stamps=[i?.time,mark>0?p?.updateTime:last>0?q?.time:null].map(derivNum).filter(v=>v!==null);
+  return {source:"BingX",pair,oi,size,base:"PEARL",funding,hours:nonneg(p?.fundingIntervalHours),fundingSettled:derivNum(p?.lastFundingRate)===null&&!!h,fundingAt:derivNum(p?.lastFundingRate)!==null?derivNum(p?.updateTime):derivNum(h?.fundingTime),oiEstimated:mark<=0||mark===null,statsAt:stamps.length?Math.min(...stamps):null,observed:t};
 }
 export async function fetchDerivatives(key,request=fetch,now=new Date()){
   const p=DERIV_PAIRS[key];if(!p)return [];
@@ -64,7 +69,12 @@ export async function fetchDerivatives(key,request=fetch,now=new Date()){
     return [parseGateDerivatives(stats,tickers,p.gate,now),parseBybitDerivatives(bybit,p.bybit,now)].filter(Boolean);
   }
   const [premium,interest]=await Promise.all([get(x+"premiumIndex?symbol="+p.bingx),get(x+"openInterest?symbol="+p.bingx)]);
-  return [parseBingxDerivatives(premium,interest,p.bingx,now)].filter(Boolean);
+  let row=parseBingxDerivatives(premium,interest,p.bingx,now);
+  if(row?.oi==null||row?.funding==null){
+    const [ticker,history]=await Promise.all([row?.oi==null?get("https://open-api.bingx.com/openApi/swap/v1/ticker/price?symbol="+p.bingx):null,row?.funding==null?get(x+"fundingRate?symbol="+p.bingx+"&limit=8"):null]);
+    row=parseBingxDerivatives(premium,interest,p.bingx,now,ticker,history);
+  }
+  return [row].filter(Boolean);
 }
 export function derivativeLines(rows,full=false){
   if(!Array.isArray(rows)||!rows.length)return ["","📉 Фьючерсы: свежие данные недоступны; не означает отсутствие фьючерсов."];
@@ -72,12 +82,14 @@ export function derivativeLines(rows,full=false){
   const pct=(n,d=2)=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(d)+"%":"н/д";
   const lines=["","📉 Фьючерсы (бесплатные API; не весь рынок)"];
   for(const r of rows){
-    lines.push(r.source+" "+r.pair+": OI "+money(r.oi)+(Number.isFinite(r.change)?" | позиции 24ч "+pct(r.change):""));
-    if(r.oi==null&&Number.isFinite(r.size))lines.push("OI: "+r.size.toLocaleString("en-US")+" "+r.base);
+    lines.push(r.source+" "+r.pair+": OI "+(Number.isFinite(r.oi)?(r.oiEstimated?"≈ ":"")+money(r.oi):Number.isFinite(r.size)?r.size.toLocaleString("en-US")+" "+r.base:"н/д")+(Number.isFinite(r.change)?" | позиции 24ч "+pct(r.change):""));
+    if(full&&Number.isFinite(r.oi)&&r.oiEstimated)lines.push("Оценка OI по последней цене фьючерса.");
     if(Number.isFinite(r.funding)){
       const payer=r.funding>0?"лонги платят шортам":r.funding<0?"шорты платят лонгам":"нейтрально";
-      lines.push("Funding "+pct(r.funding*100,4)+(r.hours>0?" / "+r.hours+"ч":"")+" ("+payer+")");
+      lines.push((r.fundingSettled?"Funding (последний расчёт) ":"Funding ")+pct(r.funding*100,4)+(r.hours>0?" / "+r.hours+"ч":"")+" ("+payer+")");
+      if(full&&Number.isFinite(r.fundingAt))lines.push("Funding: "+new Date(r.fundingAt).toISOString().slice(0,16).replace("T"," ")+" UTC.");
     }
+    else lines.push("Funding: нет свежих данных.");
     if(full){
       if(Number.isFinite(r.ratio))lines.push("Лонги/шорты (аккаунты): "+r.ratio.toFixed(2)+"; не доли капитала.");
       if(Number.isFinite(r.longLiq)&&Number.isFinite(r.shortLiq))lines.push("Ликвидации (24 закрытых часа): лонг "+money(r.longLiq)+" / шорт "+money(r.shortLiq));
