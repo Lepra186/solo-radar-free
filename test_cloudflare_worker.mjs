@@ -412,3 +412,27 @@ test("coin analytics defaults to short report with a full-detail navigation butt
  assert.ok(full.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl"));
  assert.match(renderMenu("asset:kas",{},now).text,/Свежая цена недоступна/);
 });
+
+test("free futures: Gate closed history, units, missing fields and zero funding",async()=>{
+ const {parseGateDerivatives,derivativeLines}=await import("./cloudflare-worker.mjs");
+ const t=1800000000, now=new Date(t*1000+1000);
+ const rows=Array.from({length:25},(_,j)=>({time:t-(24-j)*3600,open_interest:String(100+j),open_interest_usd:200+j,lsr_account:2,long_liq_usd_new:0,short_liq_usd_new:2}));
+ const g=parseGateDerivatives(rows.reverse(),[{contract:"KAS_USDT",funding_rate:"0"}],"KAS_USDT",now);
+ assert.ok(Math.abs(g.change-24)<1e-8);assert.equal(g.longLiq,0);assert.equal(g.shortLiq,48);assert.equal(g.funding,0);
+ assert.match(derivativeLines([g],true).join(" "),/нейтрально/);
+ assert.equal(parseGateDerivatives(rows.slice(0,3),[],"KAS_USDT",now).longLiq,null);
+ assert.equal(parseGateDerivatives(rows,[],"KAS_USDT",new Date((t+10000)*1000)),null);
+});
+test("free futures: Pearl exact identity, time checks, failed API",async()=>{
+ const {fetchDerivatives,parseBingxDerivatives,parseBybitDerivatives,renderMenu}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-30T12:00:00Z"),t=now.getTime();
+ const premium={code:0,data:{symbol:"PEARL-USDT",markPrice:"2",lastFundingRate:"-0.0001",fundingIntervalHours:4,updateTime:t}};
+ const interest={code:0,data:{symbol:"PEARL-USDT",openInterest:"1000",time:t}};
+ const out=await fetchDerivatives("prl",async url=>{assert.match(url,/symbol=PEARL-USDT$/);return {ok:true,json:async()=>url.includes("premiumIndex")?premium:interest};},now);
+ assert.equal(out[0].oi,2000);assert.equal(out[0].funding,-.0001);
+ assert.equal(parseBingxDerivatives({...premium,data:{...premium.data,symbol:"PRL-USDT"}},null,"PEARL-USDT",now),null);
+ assert.equal(parseBingxDerivatives(premium,interest,"PEARL-USDT",new Date(t+3600000)),null);
+ assert.equal(parseBybitDerivatives({retCode:0,time:t,result:{category:"linear",list:[{symbol:"WRONG",openInterestValue:"100"}]}},"KASUSDT",now),null);
+ assert.deepEqual(await fetchDerivatives("kas",async()=>{throw Error("offline")},now),[]);
+ for(const view of ["asset:prl","asset:prl:full"])assert.match(renderMenu(view,{asset_math:{derivatives:out}},now).text,/BingX PEARL-USDT/);
+});

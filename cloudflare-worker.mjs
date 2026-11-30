@@ -7,8 +7,88 @@ const STATE_URL = "https://raw.githubusercontent.com/Lepra186/solo-radar-free/ma
 const PAGE_SIZE = 4;
 const ASSETS = {
   kas: {id:"kaspa",pair:"KAS_USDT",name:"Kaspa (KAS)",slug:"kaspa",project:"https://kaspa.org/",structure:"PoW, blockDAG, ограниченная эмиссия. Рост зависит от использования сети и спроса.",up:"Рост использования сети, приложений и ликвидности.",down:"Слабый спрос, конкуренция, общий спад рынка."},
-  prl: {id:"pearl-2",pair:"PEARL_USDT",name:"Pearl (PRL)",slug:"pearl-research",project:"https://pearlresearch.ai/",structure:"GPU PoW / ИИ-вычисления. Риски эмиссии и перехода INT7→FP8.",up:"Успешное обновление FP8 и подтверждённый спрос на вычисления.",down:"Задержка форка, давление эмиссии, слабый спрос на ИИ."}
+  prl: {id:"pearl-2",pair:"PEARL_USDT",name:"Pearl (PEARL)",slug:"pearl-research",project:"https://pearlresearch.ai/",structure:"GPU PoW / ИИ-вычисления. Риски эмиссии и перехода INT7→FP8.",up:"Успешное обновление FP8 и подтверждённый спрос на вычисления.",down:"Задержка форка, давление эмиссии, слабый спрос на ИИ."}
 };
+
+/** Read-only, public futures market data. No trading keys or private endpoints. */
+const DERIV_PAIRS={kas:{gate:"KAS_USDT",bybit:"KASUSDT"},prl:{bingx:"PEARL-USDT"}};
+const derivNum=v=>(typeof v==="number"||typeof v==="string"&&v.trim()!=="")&&Number.isFinite(Number(v))?Number(v):null;
+const nonneg=v=>{const n=derivNum(v);return n!==null&&n>=0?n:null;};
+const derivFresh=(t,now,max=900000)=>Number.isFinite(t)&&t<=now+120000&&now-t<=max;
+export function parseGateDerivatives(stats,tickers,pair,now){
+  const t=now.getTime(), unique=new Map();
+  for(const s of Array.isArray(stats)?stats:[]){
+    const sec=derivNum(s?.time);
+    if(sec!==null&&sec>0&&sec*1000<=t+120000)unique.set(sec,s);
+  }
+  const rows=[...unique.values()].sort((a,b)=>Number(a.time)-Number(b.time));
+  const latest=rows.at(-1), fresh=latest&&derivFresh(Number(latest.time)*1000,t,4500000);
+  const old=fresh?rows.find(r=>Number(r.time)===Number(latest.time)-86400):null;
+  const oi=fresh?nonneg(latest.open_interest_usd):null, size=fresh?nonneg(latest.open_interest):null, oldSize=nonneg(old?.open_interest);
+  const change=size!==null&&oldSize>0?100*(size/oldSize-1):null;
+  const ratio=fresh?nonneg(latest.lsr_account):null;
+  const tick=Array.isArray(tickers)?tickers.find(x=>x?.contract===pair):null;
+  const funding=derivNum(tick?.funding_rate);
+  // Sum only an explicitly complete sequence of 24 hourly observations, excluding the newest bucket.
+  const closed=fresh?rows.filter(r=>Number(r.time)>=Number(latest.time)-86400&&Number(r.time)<Number(latest.time)):[];
+  const complete=closed.length===24&&closed.every((r,i)=>Number(r.time)===Number(latest.time)-86400+i*3600);
+  const sum=field=>complete&&closed.every(r=>nonneg(r[field])!==null)?closed.reduce((a,r)=>a+nonneg(r[field]),0):null;
+  const longLiq=sum("long_liq_usd_new")??sum("long_liq_usd"),shortLiq=sum("short_liq_usd_new")??sum("short_liq_usd");
+  if([oi,change,ratio,funding,longLiq,shortLiq].every(v=>v===null))return null;
+  return {source:"Gate",pair,oi,change,ratio,funding,longLiq,shortLiq,statsAt:fresh?Number(latest.time)*1000:null,observed:t};
+}
+export function parseBybitDerivatives(body,pair,now){
+  const t=now.getTime(),stamp=derivNum(body?.time);
+  if(body?.retCode!==0||!derivFresh(stamp,t))return null;
+  const x=body.result?.category==="linear"&&Array.isArray(body.result?.list)?body.result.list.find(r=>r?.symbol===pair):null;
+  if(!x)return null;
+  const oi=nonneg(x.openInterestValue),funding=derivNum(x.fundingRate),hours=nonneg(x.fundingIntervalHour);
+  if(oi===null&&funding===null)return null;
+  return {source:"Bybit",pair,oi,funding,hours,statsAt:stamp,observed:t};
+}
+export function parseBingxDerivatives(premium,interest,pair,now){
+  const t=now.getTime();
+  const valid=(body,field)=>{const d=body?.data;return body?.code===0&&d?.symbol===pair&&derivFresh(derivNum(d[field]),t)?d:null;};
+  const p=valid(premium,"updateTime"),i=valid(interest,"time");
+  const size=nonneg(i?.openInterest),mark=nonneg(p?.markPrice),funding=derivNum(p?.lastFundingRate);
+  const oi=size!==null&&mark>0?size*mark:null;
+  if(oi===null&&size===null&&funding===null)return null;
+  return {source:"BingX",pair,oi,size,base:"PEARL",funding,hours:nonneg(p?.fundingIntervalHours),statsAt:Math.min(...[p?.updateTime,i?.time].filter(v=>v!=null).map(Number)),observed:t};
+}
+export async function fetchDerivatives(key,request=fetch,now=new Date()){
+  const p=DERIV_PAIRS[key];if(!p)return [];
+  const get=async url=>{try{const r=await request(url,{headers:{Accept:"application/json"},cf:{cacheEverything:true,cacheTtl:60},signal:AbortSignal.timeout(4500)});return r.ok?await r.json():null;}catch{return null;}};
+  const g="https://api.gateio.ws/api/v4/futures/usdt/",b="https://api.bybit.com/v5/market/tickers?category=linear&symbol=",x="https://open-api.bingx.com/openApi/swap/v2/quote/";
+  if(p.gate){
+    const [stats,tickers,bybit]=await Promise.all([get(g+"contract_stats?contract="+p.gate+"&interval=1h&limit=26"),get(g+"tickers?contract="+p.gate),get(b+p.bybit)]);
+    return [parseGateDerivatives(stats,tickers,p.gate,now),parseBybitDerivatives(bybit,p.bybit,now)].filter(Boolean);
+  }
+  const [premium,interest]=await Promise.all([get(x+"premiumIndex?symbol="+p.bingx),get(x+"openInterest?symbol="+p.bingx)]);
+  return [parseBingxDerivatives(premium,interest,p.bingx,now)].filter(Boolean);
+}
+export function derivativeLines(rows,full=false){
+  if(!Array.isArray(rows)||!rows.length)return ["","📉 Фьючерсы: свежие данные недоступны; не означает отсутствие фьючерсов."];
+  const money=n=>Number.isFinite(n)?Math.round(n).toLocaleString("en-US")+" USDT":"н/д";
+  const pct=(n,d=2)=>Number.isFinite(n)?(n>0?"+":"")+n.toFixed(d)+"%":"н/д";
+  const lines=["","📉 Фьючерсы (бесплатные API; не весь рынок)"];
+  for(const r of rows){
+    lines.push(r.source+" "+r.pair+": OI "+money(r.oi)+(Number.isFinite(r.change)?" | позиции 24ч "+pct(r.change):""));
+    if(r.oi==null&&Number.isFinite(r.size))lines.push("OI: "+r.size.toLocaleString("en-US")+" "+r.base);
+    if(Number.isFinite(r.funding)){
+      const payer=r.funding>0?"лонги платят шортам":r.funding<0?"шорты платят лонгам":"нейтрально";
+      lines.push("Funding "+pct(r.funding*100,4)+(r.hours>0?" / "+r.hours+"ч":"")+" ("+payer+")");
+    }
+    if(full){
+      if(Number.isFinite(r.ratio))lines.push("Лонги/шорты (аккаунты): "+r.ratio.toFixed(2)+"; не доли капитала.");
+      if(Number.isFinite(r.longLiq)&&Number.isFinite(r.shortLiq))lines.push("Ликвидации (24 закрытых часа): лонг "+money(r.longLiq)+" / шорт "+money(r.shortLiq));
+      if(Number.isFinite(r.statsAt))lines.push("Данные OI/статистики: "+new Date(r.statsAt).toISOString().slice(0,16).replace("T"," ")+" UTC.");
+      lines.push("Запрос: "+new Date(r.observed).toISOString().slice(0,16).replace("T"," ")+" UTC.");
+    }
+  }
+  if(full)lines.push("Рост OI означает больше открытых позиций, но сам по себе не указывает направление. Funding не прогноз; карты ликвидаций нет.");
+  return lines;
+}
+
 export async function fetchAsset(key, request=fetch, now=new Date()) {
   const a=ASSETS[key]; if(!a)throw Error("Unknown asset");
   const opts={headers:{"Accept":"application/json","User-Agent":"SOLO-Radar/3.1"},cf:{cacheEverything:true,cacheTtl:120},signal:AbortSignal.timeout(6000)};
@@ -252,7 +332,7 @@ export function renderAssetSummary(key,row,now=new Date(),model=null){
     const book=o&&Number.isFinite(o.imbalance)?o.imbalance>.2?"перевес заявок покупателей":o.imbalance<-.2?"перевес заявок продавцов":"баланс":"н/д";
     lines.push("","Объёмы: "+(x&&Number.isFinite(x.vol)?x.vol<.8?"слабые":x.vol>=1.5?"повышенные":"обычные":"н/д")+" | Поток: "+flow,"Стакан: "+book);
   }
-  lines.push("","Прогноз условный; новости не учтены.");
+  lines.push(...derivativeLines(model?.derivatives),"","Прогноз условный; новости не учтены.");
   return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("📖 Подробнее","asset:"+key+":full"),btn("🔄 Обновить","asset:"+key)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
 
@@ -277,6 +357,7 @@ export function renderAsset(key,row,now=new Date(),model=null) {
     "", "Структура: "+a.structure,"","🟢 Оптимистичный сценарий: "+a.up,
     "🔴 Негативный сценарий: "+a.down,
     ...marketMathLines(model),
+    ...derivativeLines(model?.derivatives,true),
     ...extraMarketLines(model),
     "","Свежие новости не проверены. Сценарии условные, без гарантии.",
     "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
@@ -626,7 +707,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   const info = timeInfo(state, now);
   if(view==="catalog")return {text:"📚 КАТАЛОГ МОНЕТ\n\nВыбери раздел.",reply_markup:{inline_keyboard:[[btn("Все монеты","watch:0"),btn("На наблюдении","tracked:0")],[btn("Новости майнеров","miners"),btn("Где продать","markets")],[btn("🏠 Меню","home")]]}};
   if(view==="settings")return {text:"⚙️ НАСТРОЙКИ И СПРАВКА",reply_markup:{inline_keyboard:[[btn("Работа бота","status"),btn("Диагностика","diagnostics")],[btn("Как пользоваться","help")],[btn("🏠 Меню","home")]]}};
-  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PRL)","asset:prl")],[btn("🏠 Меню","home")]]}};
+  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PEARL)","asset:prl")],[btn("🏠 Меню","home")]]}};
   if(/^asset:(kas|prl)(:full)?$/.test(view)){const [,key,mode]=view.split(":");return (mode==="full"?renderAsset:renderAssetSummary)(key,state.asset_market,now,state.asset_math);}
   if (view === "status") {
     const health=state?.scan_health?.status;
@@ -1042,11 +1123,12 @@ export default {
     }
     if(/^asset:(kas|prl)(:full)?$/.test(view)){
       const key=view.split(":")[1];
-      const [quote,math]=await Promise.allSettled([fetchAsset(key),fetchMarketMath(key)]);
+      const [quote,math,derivatives]=await Promise.allSettled([fetchAsset(key),fetchMarketMath(key),fetchDerivatives(key)]);
       if(quote.status==="fulfilled")state.asset_market=quote.value;
       else console.error("Asset market unavailable");
       if(math.status==="fulfilled")state.asset_math=math.value;
       else console.error("Asset history unavailable");
+      state.asset_math={...(state.asset_math||{}),derivatives:derivatives.status==="fulfilled"?derivatives.value:[]};
     }
     const reply=renderMenu(view,state);
     try {
