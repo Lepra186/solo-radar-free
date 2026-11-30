@@ -1,7 +1,8 @@
 name: SOLO Radar — Telegram
 on:
   schedule:
-    - cron: '3,13,23,33,43,53 * * * *'
+    - cron: '3 * * * *'
+    - cron: '13,23,33,43,53 * * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -131,7 +132,7 @@ jobs:
             fi
           fi
       - name: Notify owner on scan failure
-        if: ${{ failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || startsWith(github.event.schedule, '3,')) }}
+        if: ${{ failure() && !cancelled() && (github.event_name == 'workflow_dispatch' || github.event.schedule == '3 * * * *') }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
