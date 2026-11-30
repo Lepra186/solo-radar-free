@@ -25,7 +25,8 @@ test("home displays navigation instead of large raw links",()=>{
   const home=renderMenu("home",state,now);
   assert.match(home.text,/SOLO RADAR/);
   assert.match(home.text,/60 мин назад/);
-  assert.ok(home.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="watch:0"));
+  assert.ok(home.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="catalog"));
+  assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="watch:0"));
   assert.doesNotMatch(home.text,/pool.example.com/);
 });
 test("watchlist is paginated with project selection",()=>{
@@ -88,7 +89,8 @@ test("main menu is compact without individual source buttons",()=>{
     assert.ok(!menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="source:"+key+":0"),key);
   }
   assert.match(menu.text,/ГЛАВНОЕ СЕЙЧАС/);
-  assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="watch:0"));
+  assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+  assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="watch:0"));
   assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="analysis"));
 });
 test("source browser lists only GPU PoW coin candidates",()=>{
@@ -151,7 +153,7 @@ test("source first-page gives useful preview even when timestamp absent",()=>{
   assert.ok(projectSummary("btt:554",s.topics["btt:554"]).length>=2);
 });
 
-test("home /start shows project facts and direct project buttons",()=>{
+test("home /start shows project facts and catalog project buttons",()=>{
  const sample={topics:{
   "gh:888":{title:"demo/gpuchain PoW GPU",body:"GPU proof of work Ethash mining cryptocurrency blockchain",
     kind:"repository",repo_created:"2026-11-18T10:00:00Z",seen:"2026-11-18T10:00:00Z",
@@ -165,7 +167,8 @@ test("home /start shows project facts and direct project buttons",()=>{
  const home=renderMenu("home",sample,now);
  assert.match(home.text,/ГЛАВНОЕ СЕЙЧАС/);
  assert.match(home.text,/Запуск: 2026-11-22 14:00 UTC/);
- assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data.startsWith("coin:")));
+ assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+ assert.ok(renderMenu("watch:0",sample,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data?.startsWith("coin:")));
  assert.doesNotMatch(home.text,/Репозиторий создан/);
 });
 test("home handles missing metadata without guessing dates",()=>{
@@ -203,7 +206,8 @@ test("active tracked list is accessible from main menu",()=>{
     tracked_projects:{"btt:42":{name:"GPU KawPow PoW coin",source:"Bitcointalk",score:7,status:"MONITOR"}}};
  const home=renderMenu("home",s,now);
  assert.match(home.text,/Активно отслеживаем: 1/);
- assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="tracked:0"));
+ assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+ assert.ok(renderMenu("catalog",s,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="tracked:0"));
  const page=renderMenu("tracked:0",s,now);
  assert.match(page.text,/GPU KawPow PoW coin/);
  assert.ok(page.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="home"));
@@ -271,7 +275,9 @@ test("watchdog skips active run and refuses dispatch on API failure",async()=>{
 
 test("new simple navigation retains diagnostics and safe market warnings",()=>{
  const menu=renderMenu("home",state,now);
- for(const v of ["prelaunch","markets","status"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
+ for(const v of ["prelaunch","catalog","settings"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
+ assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="markets"));
+ assert.ok(renderMenu("settings",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="status"));
  assert.match(renderMenu("markets",state,now).text,/не доказывает/);
  assert.match(renderMenu("status",state,now).text,/устарело/);
  assert.ok(renderMenu("status",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="diagnostics"));
@@ -411,4 +417,28 @@ test("coin analytics defaults to short report with a full-detail navigation butt
  assert.match(full.text,/RSI/);
  assert.ok(full.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="asset:prl"));
  assert.match(renderMenu("asset:kas",{},now).text,/Свежая цена недоступна/);
+});
+
+test("free futures: Gate closed history, units, missing fields and zero funding",async()=>{
+ const {parseGateDerivatives,derivativeLines}=await import("./cloudflare-worker.mjs");
+ const t=1800000000, now=new Date(t*1000+1000);
+ const rows=Array.from({length:25},(_,j)=>({time:t-(24-j)*3600,open_interest:String(100+j),open_interest_usd:200+j,lsr_account:2,long_liq_usd_new:0,short_liq_usd_new:2}));
+ const g=parseGateDerivatives(rows.reverse(),[{contract:"KAS_USDT",funding_rate:"0"}],"KAS_USDT",now);
+ assert.ok(Math.abs(g.change-24)<1e-8);assert.equal(g.longLiq,0);assert.equal(g.shortLiq,48);assert.equal(g.funding,0);
+ assert.match(derivativeLines([g],true).join(" "),/нейтрально/);
+ assert.equal(parseGateDerivatives(rows.slice(0,3),[],"KAS_USDT",now).longLiq,null);
+ assert.equal(parseGateDerivatives(rows,[],"KAS_USDT",new Date((t+10000)*1000)),null);
+});
+test("free futures: Pearl exact identity, time checks, failed API",async()=>{
+ const {fetchDerivatives,parseBingxDerivatives,parseBybitDerivatives,renderMenu}=await import("./cloudflare-worker.mjs");
+ const now=new Date("2026-11-30T12:00:00Z"),t=now.getTime();
+ const premium={code:0,data:{symbol:"PEARL-USDT",markPrice:"2",lastFundingRate:"-0.0001",fundingIntervalHours:4,updateTime:t}};
+ const interest={code:0,data:{symbol:"PEARL-USDT",openInterest:"1000",time:t}};
+ const out=await fetchDerivatives("prl",async url=>{assert.match(url,/symbol=PEARL-USDT$/);return {ok:true,json:async()=>url.includes("premiumIndex")?premium:interest};},now);
+ assert.equal(out[0].oi,2000);assert.equal(out[0].funding,-.0001);
+ assert.equal(parseBingxDerivatives({...premium,data:{...premium.data,symbol:"PRL-USDT"}},null,"PEARL-USDT",now),null);
+ assert.equal(parseBingxDerivatives(premium,interest,"PEARL-USDT",new Date(t+3600000)),null);
+ assert.equal(parseBybitDerivatives({retCode:0,time:t,result:{category:"linear",list:[{symbol:"WRONG",openInterestValue:"100"}]}},"KASUSDT",now),null);
+ assert.deepEqual(await fetchDerivatives("kas",async()=>{throw Error("offline")},now),[]);
+ for(const view of ["asset:prl","asset:prl:full"])assert.match(renderMenu(view,{asset_math:{derivatives:out}},now).text,/BingX PEARL-USDT/);
 });
