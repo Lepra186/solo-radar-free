@@ -229,7 +229,7 @@ export function extraMarketLines(model){
   const f=model.flow;
   lines.push(f?"Давление по свечам (20×4ч): "+(f.flow>.1?"признаки накопления":f.flow<-.1?"признаки распределения":"нейтрально")+" ("+f.flow.toFixed(2)+"). Это оценка по цене и объёму, не реальные покупки китов.":"Накопление: мало данных.");
   const b=model.btc;
-  if(b)lines.push("BTC за 7д: "+pct(b.btc7)+" | монета: "+pct(b.asset7)+"; относительная динамика "+pct(b.asset7-b.btc7)+" п.п.",
+  if(b)lines.push( "BTC за 42 закрытые свечи 4ч: "+pct(b.btc7)+" | монета: "+pct(b.asset7)+"; относительная динамика "+pct(b.asset7-b.btc7)+" п.п.",
     "Корреляция с BTC: "+(b.corr===null?"н/д":b.corr.toFixed(2))+" ("+b.n+" пар доходностей 4ч); не причинная связь.");
   else lines.push("Сравнение с BTC: мало совпадающих свечей.");
   const o=model.book;
@@ -306,47 +306,97 @@ export function marketMathLines(model){
   return lines;
 }
 
-export function renderAssetSummary(key,row,now=new Date(),model=null){
+
+const plainPrice=v=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumSignificantDigits:5,useGrouping:false}):"н/д";
+const plainPct=(v,d=1)=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(d)+"%":"н/д";
+const plainMoney=v=>!Number.isFinite(v)?"н/д":v>=1e6?(v/1e6).toFixed(2)+" млн":v>=1000?(v/1000).toFixed(1)+" тыс.":v.toFixed(0);
+export function futuresMeaning(rows,day,full=false){
+  if(!Array.isArray(rows)||!rows.length)return ["Фьючерсы: нет свежих данных для вывода."];
+  const lines=[], sources=rows.map(r=>r.source).join(", ");
+  const changes=rows.filter(r=>Number.isFinite(r.change));
+  for(const r of changes){
+    const c=r.change, dir=c<0?"сократился":c>0?"вырос":"не изменился";
+    let msg=r.source+": объём открытых позиций "+dir+" ("+plainPct(c)+").";
+    if(Math.abs(c)>=1&&Number.isFinite(day)&&Math.abs(day)>=.5){
+      msg+=" "+(day<0&&c<0?"На фоне снижения цены это похоже на закрытие позиций, но не подтверждает разворот.":day>0&&c<0?"Рост при сокращении позиций может быть связан с закрытием шортов; устойчивость не подтверждена.":day<0&&c>0?"На фоне падения растёт вовлечённость во фьючерсы; возможны новые шорты или покупки против тренда.": "Рост цены вместе с позициями говорит об усилении активности, но увеличивает риск резких движений.");
+    }
+    lines.push(msg);
+  }
+  if(!changes.length)lines.push("Изменение открытых позиций за сутки пока неизвестно.");
+  const current=rows.filter(r=>Number.isFinite(r.funding)&&!r.fundingSettled);
+  const pos=current.filter(r=>r.funding>0), neg=current.filter(r=>r.funding<0);
+  if(current.length){
+    const desc=pos.length&&neg.length?"Ставки разнонаправленные: единого перекоса нет.":pos.length?"Покупатели фьючерсов платят продавцам; это признак спроса на лонги, но не гарантия роста.":neg.length?"Продавцы фьючерсов платят покупателям; это признак спроса на шорты, но не гарантия падения.":"Ставки нейтральные.";
+    lines.push(desc);
+  }else if(rows.some(r=>r.fundingSettled&&Number.isFinite(r.funding)))lines.push("Есть только последняя начисленная ставка; текущий перекос не подтверждён.");
+  else lines.push("Ставка финансирования недоступна.");
+  if(full){
+    for(const r of rows){
+      const oi=Number.isFinite(r.oi)?(r.oiEstimated?"≈ ":"")+plainMoney(r.oi)+" USDT":Number.isFinite(r.size)?r.size.toLocaleString("en-US")+" "+r.base:"нет данных";
+      lines.push(r.source+" "+r.pair+": открытые позиции "+oi+".");
+      if(Number.isFinite(r.ratio))lines.push(r.source+": на 1 аккаунт в шорте — "+r.ratio.toFixed(2)+" в лонге (не доля денег).");
+      if(Number.isFinite(r.longLiq)&&Number.isFinite(r.shortLiq))lines.push(r.source+": принудительно закрытые позиции за 24ч — лонги "+plainMoney(r.longLiq)+" / шорты "+plainMoney(r.shortLiq)+" USDT.");
+    }
+    lines.push("Охват: "+sources+". Это не весь рынок; карты ликвидаций нет.");
+  }
+  return lines;
+}
+export function renderAssetPlain(key,row,now=new Date(),model=null,full=false){
   const a=ASSETS[key];if(!a)return renderMenu("assetmenu",{},now);
   const age=now.getTime()-Date.parse(row?.last_updated||"");
   const fresh=row?.id===a.id&&Number.isFinite(age)&&age>=-120000&&age<=3600000&&Number.isFinite(row.current_price)&&row.current_price>0;
-  const price=v=>Number.isFinite(v)?v.toLocaleString("en-US",{maximumSignificantDigits:5,useGrouping:false}):"н/д";
-  const pct=v=>Number.isFinite(v)?(v>0?"+":"")+v.toFixed(1)+"%":"н/д";
-  const week=fresh&&Number.isFinite(row.price_change_percentage_7d_in_currency)?row.price_change_percentage_7d_in_currency:model?.changes?.[7]?.pct;
-  const day=fresh&&Number.isFinite(row.price_change_percentage_24h)?row.price_change_percentage_24h:model?.changes?.[1]?.pct;
-  const x=model?.four||model?.day;
-  const confirmed=x?.vol>=1.5;
-  let verdict="Мало данных для оценки.",direction="⚪ Не определено";
+  const change=(h,field)=>fresh&&Number.isFinite(row[field])?{v:row[field],closed:false}:{v:model?.changes?.[h]?.pct,closed:true};
+  const day=change(1,"price_change_percentage_24h"),week=change(7,"price_change_percentage_7d_in_currency"),month=change(30,"price_change_percentage_30d_in_currency");
+  const cp=o=>plainPct(o.v)+(o.closed&&Number.isFinite(o.v)?"*":"");
+  const x=model?.four||model?.day, d=model?.day;
+  const direction=z=>z?.trend==="нисходящий"?"снижение":z?.trend==="восходящий"?"рост":z?"боковое движение":"нет данных";
+  const down=x?.trend==="нисходящий",up=x?.trend==="восходящий";
+  let verdict=!x?"Мало данных для оценки.":down?"Ждать признаков разворота.":up?"Рост сохраняется, пока держится поддержка.":"Устойчивого направления нет.";
+  if(x?.vol>=1.5&&x.breakout==="ниже поддержки")verdict="Риск продолжения падения: пробой на повышенном объёме.";
+  if(x?.vol>=1.5&&x.breakout==="выше сопротивления")verdict="Признак роста: пробой на повышенном объёме. Нужно закрепление.";
+  const lines=["📊 "+a.name,fresh?"Цена: "+plainPrice(row.current_price)+(row.exchange_only?" USDT":" USD"):"⚠️ Свежая цена недоступна.",
+    "24ч: "+cp(day)+" | 7д: "+cp(week)+(full?" | 30д: "+cp(month):""),
+    "",(down?"🔴 ":up?"🟢 ":"🟡 ")+(x?"Тренд: "+direction(x)+" ("+(model.four?"4ч":"1д")+")":"Тренд не определён"),"🎯 "+verdict];
+  if(full&&d&&model.four)lines.push("Дневной тренд: "+direction(d)+".");
   if(x){
-    direction=x.trend==="нисходящий"?"🔴 Вниз":x.trend==="восходящий"?"🟢 Вверх":"🟡 Боковик";
-    verdict=x.trend==="нисходящий"?"Осторожность. Ждать признаков разворота.":x.trend==="восходящий"?"Рост сохраняется, пока держится поддержка.":"Наблюдать до выхода из диапазона.";
-    if(x.breakout==="ниже поддержки"&&confirmed)verdict="Риск продолжения падения: пробой поддержки на объёме.";
-    if(x.breakout==="выше сопротивления"&&confirmed)verdict="Положительный сигнал: пробой на объёме. Ждать закрепления.";
+    lines.push("","Что смотреть дальше (USDT):","🟢 Выше "+plainPrice(x.res)+" — признак усиления роста.","🔴 Ниже "+plainPrice(x.sup)+" — риск дальнейшего снижения.");
+    if(down)lines.push("Первые признаки улучшения: выше "+plainPrice(x.e20)+", затем "+plainPrice(x.e50)+".");
+    if(full)lines.push("Подтверждение — закрытие свечи за уровнем и повышенный объём.");
+    if(x.squeeze)lines.push("⚡ Цена сжата в диапазоне; резкое движение возможно в обе стороны.");
   }
-  const lines=["📊 "+a.name,fresh?"Цена: "+price(row.current_price)+(row.exchange_only?" USDT":" USD"):"⚠️ Свежая цена недоступна.",
-    "24ч: "+pct(day)+"  |  7д: "+pct(week), "",direction+(x?" ("+(model.four?"4ч":"1д")+")":""),"🎯 "+verdict];
-  if(x){
-    lines.push("","Ключевые уровни (USDT):","Поддержка: "+price(x.sup),"Сопротивление: "+price(x.res));
-    if(x.trend==="нисходящий")lines.push("Признак разворота: выше "+price(x.e20)+", затем "+price(x.e50)+".");
-    if(x.squeeze)lines.push("⚡ Волатильность сжата: возможен импульс в обе стороны.");
+  if(full){
+    lines.push("","Почему такой вывод:");
+    if(x&&Number.isFinite(x.vol))lines.push("• Объём последней свечи: "+(x.vol<.8?"слабый":x.vol>=1.5?"повышенный":"обычный")+" ("+x.vol.toFixed(2)+" от среднего).");
+    if(model?.flow)lines.push("• По свечам: "+(model.flow.flow>.1?"признаки накопления":model.flow.flow<-.1?"признаки продаж":"явного перевеса нет")+". Это не реальные сделки китов.");
+    const o=model?.book;
+    if(Number.isFinite(o?.imbalance))lines.push("• В стакане "+(o.imbalance>.2?"больше заявок покупателей":o.imbalance<-.2?"больше заявок продавцов":"относительный баланс")+". Заявки могут исчезнуть.");
+    if(model?.btc)lines.push("• За одинаковые 42 закрытые свечи 4ч: BTC "+plainPct(model.btc.btc7)+", монета "+plainPct(model.btc.asset7)+". Это другой период, чем котировка выше.");
+    if(!x&&!model?.flow&&!o&&!model?.btc)lines.push("Недостаточно данных.");
   }
   const scenarios=model?.scenarios||[];
-  lines.push("","🔮 Прогноз цены (USDT)");
+  lines.push("","🔮 Исторические сценарии (USDT)","Слабый / базовый / сильный:");
   for(const h of [1,7,30]){
     const s=scenarios.find(y=>y.h===h);
-    if(!s){if(h===1||h===7)lines.push((h===1?"24ч":"7 дней")+": мало истории");continue;}
-    lines.push((h===1?"24ч":h+" дней")+": "+price(s.low)+" / "+price(s.mid)+" / "+price(s.high)+(s.independent<20?" ⚠️":""));
+    if(s)lines.push((h===1?"24ч":h+" дней")+": "+[s.low,s.mid,s.high].map(plainPrice).join(" / ")+(s.independent<20?" ⚠️":""));
+    else if(full||h!==30)lines.push((h===1?"24ч":h+" дней")+": мало истории");
   }
-  if(scenarios.length)lines.push("Слабый / базовый / сильный."+(scenarios.some(s=>s.independent<20)?" ⚠️ Мало истории.":""));
-  if(x||model?.flow||model?.book){
-    const f=model?.flow,o=model?.book;
-    const flow=f?(f.flow>.1?"признаки накопления":f.flow<-.1?"признаки продаж":"нейтрально"):"н/д";
-    const book=o&&Number.isFinite(o.imbalance)?o.imbalance>.2?"перевес заявок покупателей":o.imbalance<-.2?"перевес заявок продавцов":"баланс":"н/д";
-    lines.push("","Объёмы: "+(x&&Number.isFinite(x.vol)?x.vol<.8?"слабые":x.vol>=1.5?"повышенные":"обычные":"н/д")+" | Поток: "+flow,"Стакан: "+book);
+  if(scenarios.some(s=>s.independent<20))lines.push("⚠️ Мало истории для отмеченных сроков.");
+  if(full){
+    lines.push("Это диапазоны по прошлым движениям, а не вероятности будущего.","","📉 Что говорят фьючерсы",...futuresMeaning(model?.derivatives,day.closed?null:day.v,true),"","Перспектива проекта: "+a.structure,"🟢 Условие роста: "+a.up,"🔴 Риск: "+a.down);
+    if(fresh&&Number.isFinite(row.total_volume))lines.push((row.exchange_only?"Объём пары Gate 24ч: ":"Объём рынка 24ч: ")+plainMoney(row.total_volume)+(row.exchange_only?" USDT":" USD"));
+  }else{
+    const f=futuresMeaning(model?.derivatives,day.closed?null:day.v);
+    lines.push("","📉 Фьючерсы: "+f[0].replace(/^Фьючерсы: /,""));
+    if(f.length>1)lines.push(f[1]);
   }
-  lines.push(...derivativeLines(model?.derivatives),"","Прогноз условный; новости не учтены.");
-  return {text:lines.join("\n"),reply_markup:{inline_keyboard:[[btn("📖 Подробнее","asset:"+key+":full"),btn("🔄 Обновить","asset:"+key)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+  if([day,week,...(full?[month]:[])].some(o=>o.closed&&Number.isFinite(o.v)))lines.push("* По закрытым свечам Gate.");
+  lines.push("","Сценарии условные; новости не проверены.");
+  if(full)lines.push("Источник цены: "+(fresh?(row.source||"CoinGecko"):"н/д")+(fresh?" | "+row.last_updated:""));
+  const text=lines.join("\n");
+  return {text:text.slice(0,3950),reply_markup:{inline_keyboard:full?[[btn("📐 Технические данные","asset:"+key+":raw"),btn("🔄 Обновить","asset:"+key+":full")],[btn("◀️ Кратко","asset:"+key),btn("🏠 Меню","home")],[btn("◀️ KAS / Pearl","assetmenu")]]:[[btn("📖 Подробнее","asset:"+key+":full"),btn("🔄 Обновить","asset:"+key)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
+
+export function renderAssetSummary(key,row,now=new Date(),model=null){return renderAssetPlain(key,row,now,model,false);}
 
 export function renderAsset(key,row,now=new Date(),model=null) {
   const a=ASSETS[key]; if(!a)return renderMenu("assetmenu",{},now);
@@ -373,7 +423,7 @@ export function renderAsset(key,row,now=new Date(),model=null) {
     ...extraMarketLines(model),
     "","Свежие новости не проверены. Сценарии условные, без гарантии.",
     "Источник: "+(fresh?(row.source||"CoinGecko"):"все источники недоступны")+". "+(row?.observed_only?"Время запроса (UTC): ":"Время цены (UTC): ")+(fresh?row.last_updated:"не подтверждено")];
-  return {text:lines.join("\n").slice(0,4000),reply_markup:{inline_keyboard:[[btn("◀️ Кратко","asset:"+key),btn("🔄 Обновить","asset:"+key+":full")],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
+  return {text:lines.join("\n").slice(0,4000),reply_markup:{inline_keyboard:[[btn("◀️ Подробнее","asset:"+key+":full"),btn("🔄 Обновить","asset:"+key+":raw")],[linkButton("CoinMarketCap","https://coinmarketcap.com/currencies/"+a.slug),linkButton("Проект",a.project)],[btn("◀️ KAS / Pearl","assetmenu"),btn("🏠 Меню","home")]]}};
 }
 
 // Approved extra recipient. ID digits are split to avoid a direct literal.
@@ -720,7 +770,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   if(view==="catalog")return {text:"📚 КАТАЛОГ МОНЕТ\n\nВыбери раздел.",reply_markup:{inline_keyboard:[[btn("Все монеты","watch:0"),btn("На наблюдении","tracked:0")],[btn("Новости майнеров","miners"),btn("Где продать","markets")],[btn("🏠 Меню","home")]]}};
   if(view==="settings")return {text:"⚙️ НАСТРОЙКИ И СПРАВКА",reply_markup:{inline_keyboard:[[btn("Работа бота","status"),btn("Диагностика","diagnostics")],[btn("Как пользоваться","help")],[btn("🏠 Меню","home")]]}};
   if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные, свечи Gate и публичная статистика фьючерсов запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PEARL)","asset:prl")],[btn("🏠 Меню","home")]]}};
-  if(/^asset:(kas|prl)(:full)?$/.test(view)){const [,key,mode]=view.split(":");return (mode==="full"?renderAsset:renderAssetSummary)(key,state.asset_market,now,state.asset_math);}
+  if(/^asset:(kas|prl)(?::full|:raw)?$/.test(view)){const [,key,mode]=view.split(":");return mode==="raw"?renderAsset(key,state.asset_market,now,state.asset_math):renderAssetPlain(key,state.asset_market,now,state.asset_math,mode==="full");}
   if (view === "status") {
     const health=state?.scan_health?.status;
     const good=!info.stale&&health==="complete";
@@ -1115,7 +1165,7 @@ export default {
         catch { /* harmless */ }
         return new Response("OK");
       }
-      if (!/^(home|catalog|settings|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)(?::full)?|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
+      if (!/^(home|catalog|settings|status|diagnostics|prelaunch|markets|miners|help|analysis|assetmenu|asset:(?:kas|prl)(?::full|:raw)?|(?:detail|brief):[A-Za-z0-9%_.!~*\x27()-]{1,48}|tracked:\d{1,3}|watch:\d{1,3}|recent:\d{1,3}|coin:\d{1,5}:\d{1,3}:[rw]|source:(?:tg|gh|btt|pool|rss|dc|other):\d{1,3}|entry:(?:tg|gh|btt|pool|rss|dc|other):\d{1,5}:\d{1,3})$/.test(view)) {
         try {await api(env,"answerCallbackQuery",{callback_query_id:query.id,text:"Кнопка устарела. Отправь /start."});} catch {}
         return new Response("OK");
       }
@@ -1133,7 +1183,7 @@ export default {
       try {state.daily_analysis=await getDaily();}
       catch {console.error("Daily report unavailable");}
     }
-    if(/^asset:(kas|prl)(:full)?$/.test(view)){
+    if(/^asset:(kas|prl)(?::full|:raw)?$/.test(view)){
       const key=view.split(":")[1];
       const [quote,math,derivatives]=await Promise.allSettled([fetchAsset(key),fetchMarketMath(key),fetchDerivatives(key)]);
       if(quote.status==="fulfilled")state.asset_market=quote.value;
