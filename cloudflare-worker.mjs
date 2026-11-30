@@ -707,7 +707,7 @@ export function renderMenu(view, state = {}, now = new Date()) {
   const info = timeInfo(state, now);
   if(view==="catalog")return {text:"📚 КАТАЛОГ МОНЕТ\n\nВыбери раздел.",reply_markup:{inline_keyboard:[[btn("Все монеты","watch:0"),btn("На наблюдении","tracked:0")],[btn("Новости майнеров","miners"),btn("Где продать","markets")],[btn("🏠 Меню","home")]]}};
   if(view==="settings")return {text:"⚙️ НАСТРОЙКИ И СПРАВКА",reply_markup:{inline_keyboard:[[btn("Работа бота","status"),btn("Диагностика","diagnostics")],[btn("Как пользоваться","help")],[btn("🏠 Меню","home")]]}};
-  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные и свечи Gate запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PEARL)","asset:prl")],[btn("🏠 Меню","home")]]}};
+  if(view==="assetmenu")return {text:"📊 АНАЛИТИКА МОНЕТ\n\nВыбери актив. Рыночные данные, свечи Gate и публичная статистика фьючерсов запрашиваются при открытии. Уровни, тренд и исторические сценарии 1/7/30 дней; без гарантий.",reply_markup:{inline_keyboard:[[btn("Kaspa (KAS)","asset:kas"),btn("Pearl (PEARL)","asset:prl")],[btn("🏠 Меню","home")]]}};
   if(/^asset:(kas|prl)(:full)?$/.test(view)){const [,key,mode]=view.split(":");return (mode==="full"?renderAsset:renderAssetSummary)(key,state.asset_market,now,state.asset_math);}
   if (view === "status") {
     const health=state?.scan_health?.status;

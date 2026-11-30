@@ -25,7 +25,8 @@ test("home displays navigation instead of large raw links",()=>{
   const home=renderMenu("home",state,now);
   assert.match(home.text,/SOLO RADAR/);
   assert.match(home.text,/60 мин назад/);
-  assert.ok(home.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="watch:0"));
+  assert.ok(home.reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="catalog"));
+  assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="watch:0"));
   assert.doesNotMatch(home.text,/pool.example.com/);
 });
 test("watchlist is paginated with project selection",()=>{
@@ -88,7 +89,8 @@ test("main menu is compact without individual source buttons",()=>{
     assert.ok(!menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="source:"+key+":0"),key);
   }
   assert.match(menu.text,/ГЛАВНОЕ СЕЙЧАС/);
-  assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="watch:0"));
+  assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+  assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="watch:0"));
   assert.ok(menu.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="analysis"));
 });
 test("source browser lists only GPU PoW coin candidates",()=>{
@@ -151,7 +153,7 @@ test("source first-page gives useful preview even when timestamp absent",()=>{
   assert.ok(projectSummary("btt:554",s.topics["btt:554"]).length>=2);
 });
 
-test("home /start shows project facts and direct project buttons",()=>{
+test("home /start shows project facts and catalog project buttons",()=>{
  const sample={topics:{
   "gh:888":{title:"demo/gpuchain PoW GPU",body:"GPU proof of work Ethash mining cryptocurrency blockchain",
     kind:"repository",repo_created:"2026-11-18T10:00:00Z",seen:"2026-11-18T10:00:00Z",
@@ -165,7 +167,8 @@ test("home /start shows project facts and direct project buttons",()=>{
  const home=renderMenu("home",sample,now);
  assert.match(home.text,/ГЛАВНОЕ СЕЙЧАС/);
  assert.match(home.text,/Запуск: 2026-11-22 14:00 UTC/);
- assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data.startsWith("coin:")));
+ assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+ assert.ok(renderMenu("watch:0",sample,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data?.startsWith("coin:")));
  assert.doesNotMatch(home.text,/Репозиторий создан/);
 });
 test("home handles missing metadata without guessing dates",()=>{
@@ -203,7 +206,8 @@ test("active tracked list is accessible from main menu",()=>{
     tracked_projects:{"btt:42":{name:"GPU KawPow PoW coin",source:"Bitcointalk",score:7,status:"MONITOR"}}};
  const home=renderMenu("home",s,now);
  assert.match(home.text,/Активно отслеживаем: 1/);
- assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="tracked:0"));
+ assert.ok(home.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="catalog"));
+ assert.ok(renderMenu("catalog",s,now).reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="tracked:0"));
  const page=renderMenu("tracked:0",s,now);
  assert.match(page.text,/GPU KawPow PoW coin/);
  assert.ok(page.reply_markup.inline_keyboard.flat().some(x=>x.callback_data==="home"));
@@ -271,7 +275,9 @@ test("watchdog skips active run and refuses dispatch on API failure",async()=>{
 
 test("new simple navigation retains diagnostics and safe market warnings",()=>{
  const menu=renderMenu("home",state,now);
- for(const v of ["prelaunch","markets","status"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
+ for(const v of ["prelaunch","catalog","settings"])assert.ok(menu.reply_markup.inline_keyboard.flat().some(b=>b.callback_data===v));
+ assert.ok(renderMenu("catalog",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="markets"));
+ assert.ok(renderMenu("settings",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="status"));
  assert.match(renderMenu("markets",state,now).text,/не доказывает/);
  assert.match(renderMenu("status",state,now).text,/устарело/);
  assert.ok(renderMenu("status",state,now).reply_markup.inline_keyboard.flat().some(b=>b.callback_data==="diagnostics"));
