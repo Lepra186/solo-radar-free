@@ -342,11 +342,9 @@
         }
       ],
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
         "evidence": [
-          "Публичный RPC вернул блок 97647 (Chain ID проверен)",
-          "Высота RPC выросла на 107 между двумя чтениями",
           "Есть свежий релиз проекта на GitHub"
         ],
         "missing": [
@@ -398,8 +396,8 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -449,45 +447,23 @@
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
       "gpu_support_evidence": [],
-      "gpu_support_checked_at": "2026-11-30T01:25:16+00:00",
-      "explorer_checked_at": "2026-11-30T01:25:16+00:00",
+      "gpu_support_checked_at": "2026-12-01T01:40:44+00:00",
+      "explorer_checked_at": "2026-12-01T01:40:44+00:00",
       "github": {
         "stars": 1,
         "forks": 1,
         "archived": false,
         "name": "Lakylife/quinvium"
       },
-      "last_repo_check": "2026-12-01T01:15:45+00:00",
+      "last_repo_check": "2026-12-01T01:40:44+00:00",
       "links": {
         "explorer": "https://explorer.quinvium.com"
       },
       "opportunity": {
-        "action": "Изучить условия добычи",
-        "reason": "Есть признаки работы сети, но выплаты не проверены.",
+        "action": "Наблюдать",
+        "reason": "Работа сети и добыча пока не подтверждены.",
         "sale": "Свежих данных о продаже нет.",
         "markets": []
-      },
-      "rpc_evidence": {
-        "provider": "public project JSON-RPC",
-        "endpoint": "https://rpc.quinvium.com",
-        "chain_id": 52401,
-        "last_block_height": 97647,
-        "last_block_hash": "0xc235520a3c195d9ed9600323012c1d4a6a6c5a02845780a9efe9252acc44297d",
-        "last_block_time": "2026-12-01T01:15:08+00:00",
-        "difficulty_from_header": 887248883990,
-        "checked_at": "2026-12-01T01:15:45+00:00",
-        "source_reference": "https://github.com/Lakylife/quinvium/blob/main/README.md",
-        "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 52401,
-        "first_height": 97540,
-        "last_height": 97647,
-        "blocks_increased": 107,
-        "first_checked": "2026-12-01T00:50:57+00:00",
-        "last_checked": "2026-12-01T01:15:45+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "gh-1361355156": {
@@ -4015,7 +3991,7 @@
       "gpu_support_checked_at": null,
       "thread_evidence": {
         "source": "Bitcointalk",
-        "checked_at": "2026-11-30T13:30:46+00:00",
+        "checked_at": "2026-12-01T01:40:44+00:00",
         "status": "could_not_parse"
       },
       "explorer_origin": {},
@@ -4025,28 +4001,25 @@
       "coin_reason": "gpu_pow_coin_claim",
       "pool_evidence": {
         "source": "Mining Scan",
-        "checked_at": "2026-12-01T00:26:06Z",
+        "checked_at": "2026-12-01T01:40:59Z",
         "symbol": "NEXC",
         "name": "NEX Chain",
         "algorithm": "Ethash",
         "pools_reported": 2,
         "blocks_48h_reported": 0,
-        "last_block_at": "2026-12-01T00:18:11+00:00",
+        "last_block_at": "2026-12-01T01:37:38+00:00",
         "network_hashrate_reported": null,
         "network_hashrate_unit": null,
-        "total_miners_reported": 5,
+        "total_miners_reported": 6,
         "note": "Каталог пулов, не независимая проверка mainnet или выплат"
       },
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
-        "evidence": [
-          "Пулы в каталоге Mining Scan: 2",
-          "В каталоге есть недавняя отметка найденного блока",
-          "Публичный RPC вернул блок 163701 (Chain ID проверен)",
-          "Высота RPC выросла на 370 между двумя чтениями"
-        ],
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
+        "evidence": [],
         "missing": [
+          "Рабочий пул не проверен",
+          "Свежие блоки сети не подтверждены",
           "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
           "Ликвидность и возможность продажи не проверены"
         ],
@@ -4089,16 +4062,16 @@
           "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
         },
         "source_freshness": {
-          "pool": true,
+          "pool": false,
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
-        "action": "Изучить условия добычи",
-        "reason": "Есть признаки работы сети, но выплаты не проверены.",
+        "action": "Наблюдать",
+        "reason": "Работа сети и добыча пока не подтверждены.",
         "sale": "Свежих данных о продаже нет.",
         "markets": []
       },
@@ -4148,28 +4121,6 @@
           "проверенная цена продажи в EUR и ликвидность"
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
-      },
-      "rpc_evidence": {
-        "provider": "public project JSON-RPC",
-        "endpoint": "https://rpc.getnexwallet.com",
-        "chain_id": 6396,
-        "last_block_height": 163701,
-        "last_block_hash": "0xb79b7f5129bc104cde2bf632d71ce85a128b16a0279740931a7ef047afa97b7a",
-        "last_block_time": "2026-12-01T01:15:31+00:00",
-        "difficulty_from_header": 5930536290,
-        "checked_at": "2026-12-01T01:15:45+00:00",
-        "source_reference": "https://bitcointalk.org/index.php?topic=5599371.0",
-        "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 6396,
-        "first_height": 163331,
-        "last_height": 163701,
-        "blocks_increased": 370,
-        "first_checked": "2026-12-01T00:00:48+00:00",
-        "last_checked": "2026-12-01T01:15:45+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "btt:5600283": {
@@ -8326,7 +8277,7 @@
       "gpu_support_checked_at": null,
       "thread_evidence": {
         "source": "Bitcointalk",
-        "checked_at": "2026-11-30T13:30:46+00:00",
+        "checked_at": "2026-12-01T01:40:44+00:00",
         "status": "could_not_parse"
       },
       "explorer_origin": {},
@@ -8335,12 +8286,9 @@
       "coin_class": "coin_candidate",
       "coin_reason": "gpu_pow_coin_claim",
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
-        "evidence": [
-          "Публичный RPC вернул блок 97647 (Chain ID проверен)",
-          "Высота RPC выросла на 107 между двумя чтениями"
-        ],
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
+        "evidence": [],
         "missing": [
           "Рабочий пул не проверен",
           "Свежие блоки сети не подтверждены",
@@ -8390,12 +8338,12 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
-        "action": "Изучить условия добычи",
-        "reason": "Есть признаки работы сети, но выплаты не проверены.",
+        "action": "Наблюдать",
+        "reason": "Работа сети и добыча пока не подтверждены.",
         "sale": "Свежих данных о продаже нет.",
         "markets": []
       },
@@ -8445,28 +8393,6 @@
           "проверенная цена продажи в EUR и ликвидность"
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
-      },
-      "rpc_evidence": {
-        "provider": "public project JSON-RPC",
-        "endpoint": "https://rpc.quinvium.com",
-        "chain_id": 52401,
-        "last_block_height": 97647,
-        "last_block_hash": "0xc235520a3c195d9ed9600323012c1d4a6a6c5a02845780a9efe9252acc44297d",
-        "last_block_time": "2026-12-01T01:15:08+00:00",
-        "difficulty_from_header": 887248883990,
-        "checked_at": "2026-12-01T01:15:45+00:00",
-        "source_reference": "https://github.com/Lakylife/quinvium/blob/main/README.md",
-        "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 52401,
-        "first_height": 97540,
-        "last_height": 97647,
-        "blocks_increased": 107,
-        "first_checked": "2026-12-01T00:50:57+00:00",
-        "last_checked": "2026-12-01T01:15:45+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "btt:5598138": {
@@ -9006,7 +8932,7 @@
       "gpu_support_checked_at": null,
       "thread_evidence": {
         "source": "Bitcointalk",
-        "checked_at": "2026-11-30T13:30:46+00:00",
+        "checked_at": "2026-12-01T01:40:44+00:00",
         "status": "could_not_parse"
       },
       "explorer_origin": {},
@@ -9068,7 +8994,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -10557,28 +10483,6 @@
       "explorer_origin": {},
       "explorer_evidence": {},
       "explorer_checked_at": null,
-      "rpc_evidence": {
-        "provider": "public project JSON-RPC",
-        "endpoint": "https://rpc.quinvium.com",
-        "chain_id": 52401,
-        "last_block_height": 97647,
-        "last_block_hash": "0xc235520a3c195d9ed9600323012c1d4a6a6c5a02845780a9efe9252acc44297d",
-        "last_block_time": "2026-12-01T01:15:08+00:00",
-        "difficulty_from_header": 887248883990,
-        "checked_at": "2026-12-01T01:15:45+00:00",
-        "source_reference": "https://github.com/Lakylife/quinvium/blob/main/README.md",
-        "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 52401,
-        "first_height": 97540,
-        "last_height": 97647,
-        "blocks_increased": 107,
-        "first_checked": "2026-12-01T00:50:57+00:00",
-        "last_checked": "2026-12-01T01:15:45+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
-      },
       "coin_class": "coin_candidate",
       "coin_reason": "gpu_pow_coin_claim",
       "website_research": {
@@ -10593,12 +10497,9 @@
         "checked_at": "2026-12-01T01:15:45.480634+00:00"
       },
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
-        "evidence": [
-          "Публичный RPC вернул блок 97647 (Chain ID проверен)",
-          "Высота RPC выросла на 107 между двумя чтениями"
-        ],
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
+        "evidence": [],
         "missing": [
           "Рабочий пул не проверен",
           "Свежие блоки сети не подтверждены",
@@ -10648,12 +10549,12 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
-        "action": "Изучить условия добычи",
-        "reason": "Есть признаки работы сети, но выплаты не проверены.",
+        "action": "Наблюдать",
+        "reason": "Работа сети и добыча пока не подтверждены.",
         "sale": "Свежих данных о продаже нет.",
         "markets": []
       },
@@ -10704,7 +10605,7 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "last_repo_check": "2026-12-01T01:15:45+00:00"
+      "last_repo_check": "2026-12-01T01:40:44+00:00"
     },
     "gh:1449663269": {
       "title": "gacanga/crypto-connection-miner",
@@ -12427,7 +12328,7 @@
     "tg:miningrelease:282": {
       "title": "‼️ Coin Name: Quinvium Ticker: $QU Algo: Ethash",
       "seen": "2026-11-24T12:21:30+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://t.me/miningrelease/282",
       "links": {
         "website": "https://quinvium.com/",
@@ -12474,7 +12375,7 @@
         "block_reward": null,
         "pool_fee_percent": null,
         "quotes": [],
-        "checked_at": "2026-12-01T01:15:45.480634+00:00"
+        "checked_at": "2026-12-01T01:40:44.319679+00:00"
       },
       "mining_readiness": {
         "stage": "announcement_only",
@@ -12530,7 +12431,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -12589,7 +12490,7 @@
     "tg:miningrelease:283": {
       "title": "‼️ Coin Name: Quinvium Ticker: $QU Algo: EthashMetamask network setting for Quinvium: Network Name: Quinvium Mainnet RPC URL: https://rpc.quinvium.com Network I",
       "seen": "2026-11-24T12:21:30+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://t.me/miningrelease/283",
       "links": {
         "explorer": "https://explorer.quinvium.com/"
@@ -12936,7 +12837,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -14530,7 +14431,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -15222,7 +15123,7 @@
       "coin_reason": "gpu_pow_coin_claim",
       "pool_evidence": {
         "source": "Mining Scan",
-        "checked_at": "2026-12-01T00:26:06Z",
+        "checked_at": "2026-12-01T01:40:59Z",
         "symbol": "GAEL",
         "name": "Gaelium",
         "algorithm": "KawPow",
@@ -15236,25 +15137,25 @@
       },
       "network_evidence": {
         "coin_id": "Gaelium",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KawPow",
-        "network_hashrate_hs": 7238440399.724198,
-        "difficulty": 517.760213485191,
-        "block_time_seconds": 147.681,
+        "network_hashrate_hs": 6314218712.441939,
+        "difficulty": 262.55441238910504,
+        "block_time_seconds": 144.785,
         "block_reward": 1000.0,
-        "last_block_height": 111376.0,
+        "last_block_height": 111838.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       },
       "mining_readiness": {
-        "stage": "activity_reported",
-        "label": "Есть сообщения об активности сети",
+        "stage": "height_advanced",
+        "label": "Зафиксирован рост высоты сети по двум снимкам",
         "evidence": [
-          "Пулы в каталоге Mining Scan: 10",
-          "В каталоге есть недавняя отметка найденного блока",
-          "BackPoW сообщает высоту цепи: 111376",
+          "Между снимками BackPoW высота выросла на 462 блоков",
+          "BackPoW сообщает высоту цепи: 111838",
           "BackPoW сообщает сложность сети"
         ],
         "missing": [
+          "Рабочий пул не проверен",
           "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
           "Ликвидность и возможность продажи не проверены"
         ],
@@ -15297,12 +15198,12 @@
           "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
         },
         "source_freshness": {
-          "pool": true,
+          "pool": false,
           "network": true
         },
-        "chain_height_progression": false,
+        "chain_height_progression": true,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -15352,6 +15253,16 @@
           "проверенная цена продажи в EUR и ликвидность"
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
+      },
+      "chain_progress": {
+        "source": "BackPoW",
+        "coin_id": "Gaelium",
+        "first_height": 111376,
+        "last_height": 111838,
+        "blocks_increased": 462,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     },
     "btt:5600644": {
@@ -16383,7 +16294,7 @@
     "gh:1302143322": {
       "title": "ghostrider1092/CoinCync",
       "seen": "2026-11-24T17:02:45+00:00",
-      "last_seen": "2026-12-01T00:50:57+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://github.com/ghostrider1092/CoinCync",
       "links": {},
       "body": "ghostrider1092/CoinCync Privacy-first, fair-launch cryptocurrency: RandomX CPU mining, Monero-lineage ring privacy, and a verifiable shielded (Lelantus-Spark) pool. Testnet only.",
@@ -16474,7 +16385,7 @@
     "gh:1470624090": {
       "title": "Bitdolorian/xmrig",
       "seen": "2026-11-24T22:00:37+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://github.com/Bitdolorian/xmrig",
       "links": {},
       "body": "Bitdolorian/xmrig My back up for XMrig Zero Fees RandomX, KawPow, CryptoNight and GhostRider unified CPU/GPU miner and RandomX benchmark",
@@ -18133,39 +18044,39 @@
       "coin_reason": "gpu_pow_coin_claim",
       "pool_evidence": {
         "source": "Mining Scan",
-        "checked_at": "2026-12-01T00:26:06Z",
+        "checked_at": "2026-12-01T01:40:59Z",
         "symbol": "XNA",
         "name": "Neurai",
         "algorithm": "KawPow",
         "pools_reported": 27,
-        "blocks_48h_reported": 2396,
+        "blocks_48h_reported": 2404,
         "last_block_at": "2026-09-09T21:57:12.926993+00:00",
         "network_hashrate_reported": null,
         "network_hashrate_unit": null,
-        "total_miners_reported": 113,
+        "total_miners_reported": 116,
         "note": "Каталог пулов, не независимая проверка mainnet или выплат"
       },
       "network_evidence": {
         "coin_id": "Neurai",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KawPow",
-        "network_hashrate_hs": 31571510294.56738,
-        "difficulty": 389.1708074191573,
-        "block_time_seconds": 61.726,
+        "network_hashrate_hs": 31589034995.734856,
+        "difficulty": 338.6512960712095,
+        "block_time_seconds": 60.462,
         "block_reward": 3000.0,
-        "last_block_height": 1888430.0,
+        "last_block_height": 1889840.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       },
       "mining_readiness": {
-        "stage": "activity_reported",
-        "label": "Есть сообщения об активности сети",
+        "stage": "height_advanced",
+        "label": "Зафиксирован рост высоты сети по двум снимкам",
         "evidence": [
-          "Пулы в каталоге Mining Scan: 27",
-          "Mining Scan сообщает 2396 блоков за 48 ч",
-          "BackPoW сообщает высоту цепи: 1888430",
+          "Между снимками BackPoW высота выросла на 1410 блоков",
+          "BackPoW сообщает высоту цепи: 1889840",
           "BackPoW сообщает сложность сети"
         ],
         "missing": [
+          "Рабочий пул не проверен",
           "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
           "Ликвидность и возможность продажи не проверены"
         ],
@@ -18208,12 +18119,12 @@
           "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
         },
         "source_freshness": {
-          "pool": true,
+          "pool": false,
           "network": true
         },
-        "chain_height_progression": false,
+        "chain_height_progression": true,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -18263,6 +18174,16 @@
           "проверенная цена продажи в EUR и ликвидность"
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
+      },
+      "chain_progress": {
+        "source": "BackPoW",
+        "coin_id": "Neurai",
+        "first_height": 1888430,
+        "last_height": 1889840,
+        "blocks_increased": 1410,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     },
     "btt:1110730": {
@@ -19156,20 +19077,21 @@
       "coin_reason": "gpu_pow_coin_claim",
       "network_evidence": {
         "coin_id": "Keryx",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KeryxHashH6",
-        "network_hashrate_hs": 2055348248.430524,
-        "difficulty": 43576285.48730768,
+        "network_hashrate_hs": 2266095918.3417926,
+        "difficulty": 48999376.02677557,
         "block_time_seconds": 0.1,
         "block_reward": 2.0337132296880003,
-        "last_block_height": 165653049.0,
+        "last_block_height": 166515087.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       },
       "mining_readiness": {
-        "stage": "activity_reported",
-        "label": "Есть сообщения об активности сети",
+        "stage": "height_advanced",
+        "label": "Зафиксирован рост высоты сети по двум снимкам",
         "evidence": [
-          "BackPoW сообщает высоту цепи: 165653049",
+          "Между снимками BackPoW высота выросла на 862038 блоков",
+          "BackPoW сообщает высоту цепи: 166515087",
           "BackPoW сообщает сложность сети"
         ],
         "missing": [
@@ -19219,9 +19141,9 @@
           "pool": false,
           "network": true
         },
-        "chain_height_progression": false,
+        "chain_height_progression": true,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -19271,6 +19193,16 @@
           "проверенная цена продажи в EUR и ликвидность"
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
+      },
+      "chain_progress": {
+        "source": "BackPoW",
+        "coin_id": "Keryx",
+        "first_height": 165653049,
+        "last_height": 166515087,
+        "blocks_increased": 862038,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     },
     "btt:5596226": {
@@ -19536,7 +19468,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -19935,7 +19867,7 @@
     "pool:2026-11-26:4": {
       "title": "- it DOES have a real ROUTES/COINS // entry in account-service (unlike Qubic below), so leaving it out silently drops it from the // --auto toggle pan",
       "seen": "2026-11-26T16:55:53+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "- it DOES have a real ROUTES/COINS // entry in account-service (unlike Qubic below), so leaving it out silently drops it from the // --auto toggle panel for no documented reason. Its own mining metric (StellaPool, prime // constellations) isn't a hash algorithm, but the toggle only needs a family bucket, not a real // shared algo with another coin. { id: 'ri",
@@ -21216,7 +21148,7 @@
     "pool:2026-11-27:0": {
       "title": "Launched Cascoin (CAS, minotaurx ) at cas.pool-pay.com ; poolpayminer -- new minotaurx algorithm (a 22-node hash-selection tree over 16 SPH primitives",
       "seen": "2026-11-27T08:50:43+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched Cascoin (CAS, minotaurx ) at cas.pool-pay.com ; poolpayminer -- new minotaurx algorithm (a 22-node hash-selection tree over 16 SPH primitives, ending in a mandatory yespower hardening gate, genuinely CPU-friendly). Cascoin is a dual-PoW coin (SHA256 for ASIC + MinotaurX for CPU) plus a separate, unrelated \"Labyrinth\" block-creation mechanism -- this",
@@ -21301,7 +21233,7 @@
     "pool:2026-11-26:1": {
       "title": "Launched FortuneBlock (FTB, fortunehash ) at ftb.pool-pay.com ; poolpayminer 1.1.44+ (new fortunehash algorithm — genuinely different from this miner'",
       "seen": "2026-11-27T08:50:43+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched FortuneBlock (FTB, fortunehash ) at ftb.pool-pay.com ; poolpayminer 1.1.44+ (new fortunehash algorithm — genuinely different from this miner's existing GhostRider despite the similar design, confirmed by diffing against the real upstream Raptoreum source: 11 core hash functions over 14 rounds, not GhostRider's 15 over 18). FortuneBlock has TWO real",
@@ -21896,7 +21828,7 @@
     "gh:1474349125": {
       "title": "pleniumkawpow/plenum",
       "seen": "2026-11-27T11:45:54+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://github.com/pleniumkawpow/plenum",
       "links": {},
       "body": "pleniumkawpow/plenum Plenum (PLNM) — a 240-second KawPoW GPU proof-of-work chain. The same pressure at every outlet.",
@@ -23262,7 +23194,7 @@
     "gh:1475901328": {
       "title": "NRGdigital/gpupool-rvn-solo",
       "seen": "2026-11-28T23:35:44+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://github.com/NRGdigital/gpupool-rvn-solo",
       "links": {},
       "body": "NRGdigital/gpupool-rvn-solo Production-hardened, non-custodial Ravencoin (RVN) KawPoW solo mining pool (Apache-2.0)",
@@ -23863,7 +23795,7 @@
     "gh:1477050072": {
       "title": "sealnetchain/sealnet-core",
       "seen": "2026-11-30T01:25:16+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://github.com/sealnetchain/sealnet-core",
       "links": {},
       "body": "sealnetchain/sealnet-core SealNet Core (SLNT) & SealGold (SEALGOLD) — Open-source KAWPOW Layer-1 blockchain and native protocol asset client.",
@@ -23892,11 +23824,11 @@
         "homepage": null
       },
       "gpu_support_evidence": [],
-      "gpu_support_checked_at": "2026-11-30T01:25:16+00:00",
+      "gpu_support_checked_at": "2026-12-01T01:40:44+00:00",
       "thread_evidence": {},
       "explorer_origin": {},
       "explorer_evidence": {},
-      "explorer_checked_at": "2026-11-30T01:25:16+00:00",
+      "explorer_checked_at": "2026-12-01T01:40:44+00:00",
       "rpc_evidence": {},
       "rpc_progress": {},
       "coin_class": "coin_candidate",
@@ -23965,7 +23897,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-01T01:15+00:00"
+        "checked_at": "2026-12-01T01:40+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -24020,12 +23952,12 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "last_repo_check": "2026-12-01T01:15:45+00:00"
+      "last_repo_check": "2026-12-01T01:40:44+00:00"
     },
     "pool:2026-11-27:2": {
       "title": "Запустили Cascoin (CAS, minotaurx ) на cas.pool-pay.com ; poolpayminer — новый алгоритм minotaurx (дерево выбора хешей из 22 узлов на 16 SPH-примитива",
       "seen": "2026-11-30T01:25:16+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили Cascoin (CAS, minotaurx ) на cas.pool-pay.com ; poolpayminer — новый алгоритм minotaurx (дерево выбора хешей из 22 узлов на 16 SPH-примитивах, в конце обязательный хардненинг-гейт yespower, по-настоящему удобен для CPU). Cascoin — монета с двойным PoW (SHA256 для ASIC + MinotaurX для CPU) плюс отдельный, не связанный с PoW механизм \"Labyrinth\" — эт",
@@ -24110,7 +24042,7 @@
     "pool:2026-11-26:3": {
       "title": "Запустили FortuneBlock (FTB, fortunehash ) на ftb.pool-pay.com ; poolpayminer 1.1.44+ (новый алгоритм fortunehash — на первый взгляд похож на GhostRid",
       "seen": "2026-11-30T01:25:16+00:00",
-      "last_seen": "2026-12-01T01:15:45+00:00",
+      "last_seen": "2026-12-01T01:40:44+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили FortuneBlock (FTB, fortunehash ) на ftb.pool-pay.com ; poolpayminer 1.1.44+ (новый алгоритм fortunehash — на первый взгляд похож на GhostRider, но это отдельный алгоритм: 11 базовых хеш-функций за 14 раундов, а не 15 за 18, как у GhostRider; подтверждено сверкой с настоящим исходным кодом Raptoreum). У FortuneBlock есть два настоящих обязательных к",
@@ -25810,28 +25742,27 @@
       }
     }
   },
-  "last_scan": "2026-12-01T01:15:45+00:00",
+  "last_scan": "2026-12-01T01:40:44+00:00",
   "telegram_update_offset": 229240560,
   "second_user_welcomed": true,
   "agent": {
-    "updated_at": "2026-12-01T01:15:45+00:00",
+    "updated_at": "2026-12-01T01:40:44+00:00",
     "total_scanned": 295,
     "items": [
       {
-        "key": "btt:5599371",
-        "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
-        "url": "https://bitcointalk.org/index.php?topic=5599371.0",
+        "key": "btt:5454663",
+        "title": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
+        "url": "https://bitcointalk.org/index.php?topic=5454663.0",
         "source": "Bitcointalk",
-        "score": 11,
+        "score": 8,
         "status": "ИЗУЧИТЬ",
         "published": null,
         "launch_claim": null,
-        "algorithm": "Ethash",
+        "algorithm": "KawPow",
         "reasons": [
-          "указан GPU-алгоритм: Ethash",
-          "упомянут SOLO",
+          "указан GPU-алгоритм: KawPow",
           "упомянут майнинг/пул",
-          "есть ссылка на обозреватель из объявления"
+          "высота сети выросла между двумя снимками агрегатора"
         ],
         "unknown": [
           "дата публикации/создания не установлена либо старая",
@@ -25841,43 +25772,19 @@
         ]
       },
       {
-        "key": "gh-1457186269",
-        "title": "[GitHub] Lakylife/quinvium — Quinvium (QU): a programmable proof-of-work blockchain with an EVM, GPU mining (Ethash), full node, wallet, ex",
-        "url": "https://github.com/Lakylife/quinvium",
-        "source": "GitHub",
-        "score": 9,
-        "status": "ИЗУЧИТЬ",
-        "published": "2026-11-13T23:04+00:00",
-        "launch_claim": null,
-        "algorithm": "Ethash",
-        "reasons": [
-          "указан GPU-алгоритм: Ethash",
-          "упомянут майнинг/пул",
-          "есть ссылка на обозреватель из объявления",
-          "два последовательных чтения публичного RPC показали рост высоты"
-        ],
-        "unknown": [
-          "дата публикации/создания не установлена либо старая",
-          "нет проверенной даты mainnet",
-          "репозиторий сам по себе не подтверждает mainnet",
-          "не проверены блоки сети, награда, premine и сложность",
-          "не проверены биржи, объёмы и возможность продажи"
-        ]
-      },
-      {
-        "key": "btt:5600215",
-        "title": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM smart contracts | No premine | Main",
-        "url": "https://bitcointalk.org/index.php?topic=5600215.0",
+        "key": "btt:5585639",
+        "title": "[ANN][GAEL] Gaelium - European KawPoW PoW | Launch June 15 2026 | GPU Mining",
+        "url": "https://bitcointalk.org/index.php?topic=5585639.0",
         "source": "Bitcointalk",
-        "score": 9,
+        "score": 8,
         "status": "ИЗУЧИТЬ",
         "published": null,
         "launch_claim": null,
-        "algorithm": "Ethash",
+        "algorithm": "KawPow",
         "reasons": [
-          "указан GPU-алгоритм: Ethash",
-          "есть ссылка на обозреватель из объявления",
-          "два последовательных чтения публичного RPC показали рост высоты"
+          "указан GPU-алгоритм: KawPow",
+          "упомянут майнинг/пул",
+          "высота сети выросла между двумя снимками агрегатора"
         ],
         "unknown": [
           "дата публикации/создания не установлена либо старая",
@@ -25908,6 +25815,29 @@
         ]
       },
       {
+        "key": "btt:5599371",
+        "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
+        "url": "https://bitcointalk.org/index.php?topic=5599371.0",
+        "source": "Bitcointalk",
+        "score": 6,
+        "status": "НАБЛЮДАТЬ",
+        "published": null,
+        "launch_claim": null,
+        "algorithm": "Ethash",
+        "reasons": [
+          "указан GPU-алгоритм: Ethash",
+          "упомянут SOLO",
+          "упомянут майнинг/пул",
+          "есть ссылка на обозреватель из объявления"
+        ],
+        "unknown": [
+          "дата публикации/создания не установлена либо старая",
+          "нет проверенной даты mainnet",
+          "не проверены блоки сети, награда, premine и сложность",
+          "не проверены биржи, объёмы и возможность продажи"
+        ]
+      },
+      {
         "key": "gh:1477050072",
         "title": "sealnetchain/sealnet-core",
         "url": "https://github.com/sealnetchain/sealnet-core",
@@ -25929,23 +25859,24 @@
         ]
       },
       {
-        "key": "btt:5454663",
-        "title": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
-        "url": "https://bitcointalk.org/index.php?topic=5454663.0",
-        "source": "Bitcointalk",
-        "score": 5,
+        "key": "gh-1457186269",
+        "title": "[GitHub] Lakylife/quinvium — Quinvium (QU): a programmable proof-of-work blockchain with an EVM, GPU mining (Ethash), full node, wallet, ex",
+        "url": "https://github.com/Lakylife/quinvium",
+        "source": "GitHub",
+        "score": 4,
         "status": "НАБЛЮДАТЬ",
-        "published": null,
+        "published": "2026-11-13T23:04+00:00",
         "launch_claim": null,
-        "algorithm": "KawPow",
+        "algorithm": "Ethash",
         "reasons": [
-          "указан GPU-алгоритм: KawPow",
-          "упомянут майнинг/пул"
+          "указан GPU-алгоритм: Ethash",
+          "упомянут майнинг/пул",
+          "есть ссылка на обозреватель из объявления"
         ],
         "unknown": [
           "дата публикации/создания не установлена либо старая",
           "нет проверенной даты mainnet",
-          "активность сообщена внешним каталогом, не собственной нодой",
+          "репозиторий сам по себе не подтверждает mainnet",
           "не проверены блоки сети, награда, premine и сложность",
           "не проверены биржи, объёмы и возможность продажи"
         ]
@@ -25958,8 +25889,8 @@
     "btt:5599371": {
       "name": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
       "source": "Bitcointalk",
-      "score": 11,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
+      "score": 6,
+      "last_reviewed": "2026-12-01T01:40:44+00:00",
       "reason": "указан GPU-алгоритм: Ethash; упомянут SOLO",
       "status": "MONITOR"
     },
@@ -25967,23 +25898,23 @@
       "name": "‼️ Coin Name: Quinvium Ticker: $QU Algo: Ethash",
       "source": "Telegram",
       "score": 6,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
+      "last_reviewed": "2026-12-01T01:40:44+00:00",
       "reason": "указан GPU-алгоритм: Ethash; есть ссылка на пул из объявления",
       "status": "MONITOR"
     },
     "btt:5585639": {
       "name": "[ANN][GAEL] Gaelium - European KawPoW PoW | Launch June 15 2026 | GPU Mining",
       "source": "Bitcointalk",
-      "score": 5,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
+      "score": 8,
+      "last_reviewed": "2026-12-01T01:40:44+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут майнинг/пул",
       "status": "MONITOR"
     },
     "btt:5454663": {
       "name": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
       "source": "Bitcointalk",
-      "score": 5,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
+      "score": 8,
+      "last_reviewed": "2026-12-01T01:40:44+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут майнинг/пул",
       "status": "MONITOR"
     },
@@ -25991,39 +25922,15 @@
       "name": "sealnetchain/sealnet-core",
       "source": "GitHub",
       "score": 5,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
+      "last_reviewed": "2026-12-01T01:40:44+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow",
-      "status": "MONITOR"
-    },
-    "gh-1457186269": {
-      "name": "[GitHub] Lakylife/quinvium — Quinvium (QU): a programmable proof-of-work blockchain with an EVM, GPU mining (Ethash), full node, wallet, ex",
-      "source": "GitHub",
-      "score": 9,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
-      "reason": "указан GPU-алгоритм: Ethash; упомянут майнинг/пул",
-      "status": "MONITOR"
-    },
-    "btt:5600215": {
-      "name": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM smart contracts | No premine | Main",
-      "source": "Bitcointalk",
-      "score": 9,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
-      "reason": "указан GPU-алгоритм: Ethash; есть ссылка на обозреватель из объявления",
-      "status": "MONITOR"
-    },
-    "gh:1457186269": {
-      "name": "Lakylife/quinvium",
-      "source": "GitHub",
-      "score": 9,
-      "last_reviewed": "2026-12-01T01:15:45+00:00",
-      "reason": "указан GPU-алгоритм: Ethash; упомянут майнинг/пул",
       "status": "MONITOR"
     }
   },
   "tracking_stats": {
     "added": 0,
-    "removed": 0,
-    "active": 8,
+    "removed": 3,
+    "active": 5,
     "github_rechecked": 3
   },
   "coin_filter_stats": {
@@ -26039,7 +25946,7 @@
     "items": 0
   },
   "mining_scan": {
-    "checked_at": "2026-12-01T00:26:06Z",
+    "checked_at": "2026-12-01T01:40:59Z",
     "stale": false,
     "source": "https://mining-scan.com/api/export/coins",
     "coins": [
@@ -26048,11 +25955,11 @@
         "name": "Ethereum Classic",
         "algorithm": "Etchash",
         "pools": 55,
-        "blocks_48h": 4417,
+        "blocks_48h": 4454,
         "last_block_at": "2026-11-24T10:07:03.825233+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 1754,
+        "total_miners": 1757,
         "asset_key": "legacy:etc",
         "slug": "etc"
       },
@@ -26061,11 +25968,11 @@
         "name": "Ravencoin",
         "algorithm": "KawPow",
         "pools": 60,
-        "blocks_48h": 1347,
+        "blocks_48h": 1344,
         "last_block_at": "2026-11-30T12:40:05.322557+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 1735,
+        "total_miners": 1738,
         "asset_key": "legacy:rvn",
         "slug": "rvn"
       },
@@ -26074,11 +25981,11 @@
         "name": "Zcash",
         "algorithm": "Equihash",
         "pools": 58,
-        "blocks_48h": 447,
+        "blocks_48h": 450,
         "last_block_at": "2026-11-30T21:29:59.526168+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 1151,
+        "total_miners": 1142,
         "asset_key": "legacy:zec",
         "slug": "zec"
       },
@@ -26087,11 +25994,11 @@
         "name": "Ergo",
         "algorithm": "Autolykos",
         "pools": 23,
-        "blocks_48h": 879,
-        "last_block_at": "2026-11-30T23:45:01.081000+00:00",
+        "blocks_48h": 873,
+        "last_block_at": "2026-12-01T01:20:08.687000+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 448,
+        "total_miners": 445,
         "asset_key": "legacy:erg",
         "slug": "erg"
       },
@@ -26100,11 +26007,11 @@
         "name": "Zano",
         "algorithm": "ProgPowZ",
         "pools": 23,
-        "blocks_48h": 248,
+        "blocks_48h": 244,
         "last_block_at": null,
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 365,
+        "total_miners": 368,
         "asset_key": "legacy:zano",
         "slug": "zano"
       },
@@ -26113,11 +26020,11 @@
         "name": "Grin",
         "algorithm": "ProgPoW | Cuckoo",
         "pools": 11,
-        "blocks_48h": 1451,
+        "blocks_48h": 1445,
         "last_block_at": null,
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 175,
+        "total_miners": 178,
         "asset_key": "legacy:grin",
         "slug": "grin"
       },
@@ -26126,11 +26033,11 @@
         "name": "Neurai",
         "algorithm": "KawPow",
         "pools": 27,
-        "blocks_48h": 2396,
+        "blocks_48h": 2404,
         "last_block_at": "2026-09-09T21:57:12.926993+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 113,
+        "total_miners": 116,
         "asset_key": "legacy:xna",
         "slug": "xna"
       },
@@ -26139,11 +26046,11 @@
         "name": "EthereumPOW",
         "algorithm": "Ethash",
         "pools": 15,
-        "blocks_48h": 1477,
+        "blocks_48h": 1484,
         "last_block_at": "2026-10-24T05:28:58.250328+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
-        "total_miners": 103,
+        "total_miners": 106,
         "asset_key": "legacy:ethw",
         "slug": "ethw"
       },
@@ -26152,7 +26059,7 @@
         "name": "Aeternity",
         "algorithm": "ProgPoW | Cuckoo",
         "pools": 4,
-        "blocks_48h": 852,
+        "blocks_48h": 859,
         "last_block_at": null,
         "network_hashrate": null,
         "network_hashrate_unit": null,
@@ -26178,7 +26085,7 @@
         "name": "OctaSpace",
         "algorithm": "Ethash",
         "pools": 14,
-        "blocks_48h": 102,
+        "blocks_48h": 104,
         "last_block_at": "2026-11-23T10:21:32.624128+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
@@ -26200,6 +26107,19 @@
         "slug": "excc"
       },
       {
+        "symbol": "NEXC",
+        "name": "NEX Chain",
+        "algorithm": "Ethash",
+        "pools": 2,
+        "blocks_48h": 0,
+        "last_block_at": "2026-12-01T01:37:38+00:00",
+        "network_hashrate": null,
+        "network_hashrate_unit": null,
+        "total_miners": 6,
+        "asset_key": "legacy:nexc",
+        "slug": "nexc"
+      },
+      {
         "symbol": "ARRR",
         "name": "Pirate Chain",
         "algorithm": "Equihash",
@@ -26213,25 +26133,12 @@
         "slug": "arrr"
       },
       {
-        "symbol": "NEXC",
-        "name": "NEX Chain",
-        "algorithm": "Ethash",
-        "pools": 2,
-        "blocks_48h": 0,
-        "last_block_at": "2026-12-01T00:18:11+00:00",
-        "network_hashrate": null,
-        "network_hashrate_unit": null,
-        "total_miners": 5,
-        "asset_key": "legacy:nexc",
-        "slug": "nexc"
-      },
-      {
         "symbol": "ZER",
         "name": "Zero",
         "algorithm": "Equihash 192,7",
         "pools": 7,
         "blocks_48h": 0,
-        "last_block_at": "2026-12-01T00:05:21.203890+00:00",
+        "last_block_at": "2026-12-01T00:56:08.319077+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
         "total_miners": 3,
@@ -26257,7 +26164,7 @@
         "algorithm": "KawPow",
         "pools": 16,
         "blocks_48h": 0,
-        "last_block_at": "2026-11-30T23:50:29.044397+00:00",
+        "last_block_at": "2026-12-01T01:37:44.368558+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
         "total_miners": 2,
@@ -26295,8 +26202,8 @@
         "name": "SatoxCoin",
         "algorithm": "KawPow",
         "pools": 11,
-        "blocks_48h": 109,
-        "last_block_at": "2026-12-01T00:02:46.584208+00:00",
+        "blocks_48h": 108,
+        "last_block_at": "2026-12-01T01:33:45.887464+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
         "total_miners": 1,
@@ -26322,7 +26229,7 @@
         "algorithm": "Equihash(144,5)",
         "pools": 5,
         "blocks_48h": 0,
-        "last_block_at": "2026-11-30T23:58:42.606903+00:00",
+        "last_block_at": "2026-12-01T01:36:02.388662+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
         "total_miners": 1,
@@ -26386,7 +26293,7 @@
         "name": "VARRR",
         "algorithm": "Equihash",
         "pools": 1,
-        "blocks_48h": 19,
+        "blocks_48h": 18,
         "last_block_at": "2026-11-30T03:43:17.734725+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
@@ -26399,7 +26306,7 @@
         "name": "VDEX",
         "algorithm": "Equihash",
         "pools": 1,
-        "blocks_48h": 33,
+        "blocks_48h": 30,
         "last_block_at": "2026-11-30T03:37:08.614821+00:00",
         "network_hashrate": null,
         "network_hashrate_unit": null,
@@ -26928,11 +26835,11 @@
         "slug": "iron"
       }
     ],
-    "fetched_at": "2026-12-01T00:25:53+00:00"
+    "fetched_at": "2026-12-01T01:40:44+00:00"
   },
   "mining_scan_status": {
     "available": true,
-    "updated_this_run": false,
+    "updated_this_run": true,
     "matched_coin_records": 3,
     "attribution": "mining-scan.com"
   },
@@ -26941,40 +26848,40 @@
     "projects_with_releases": 2
   },
   "backpow": {
-    "checked_at": "2026-11-30T01:25:16+00:00",
+    "checked_at": "2026-12-01T01:40:44+00:00",
     "source": "https://backpow.com/api",
     "verified": {
       "btt:5585639": {
         "coin_id": "Gaelium",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KawPow",
-        "network_hashrate_hs": 7238440399.724198,
-        "difficulty": 517.760213485191,
-        "block_time_seconds": 147.681,
+        "network_hashrate_hs": 6314218712.441939,
+        "difficulty": 262.55441238910504,
+        "block_time_seconds": 144.785,
         "block_reward": 1000.0,
-        "last_block_height": 111376.0,
+        "last_block_height": 111838.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       },
       "btt:5454663": {
         "coin_id": "Neurai",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KawPow",
-        "network_hashrate_hs": 31571510294.56738,
-        "difficulty": 389.1708074191573,
-        "block_time_seconds": 61.726,
+        "network_hashrate_hs": 31589034995.734856,
+        "difficulty": 338.6512960712095,
+        "block_time_seconds": 60.462,
         "block_reward": 3000.0,
-        "last_block_height": 1888430.0,
+        "last_block_height": 1889840.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       },
       "btt:5580923": {
         "coin_id": "Keryx",
-        "fetched_at": "2026-11-30T01:25:16+00:00",
+        "fetched_at": "2026-12-01T01:40:44+00:00",
         "algorithm": "KeryxHashH6",
-        "network_hashrate_hs": 2055348248.430524,
-        "difficulty": 43576285.48730768,
+        "network_hashrate_hs": 2266095918.3417926,
+        "difficulty": 48999376.02677557,
         "block_time_seconds": 0.1,
         "block_reward": 2.0337132296880003,
-        "last_block_height": 165653049.0,
+        "last_block_height": 166515087.0,
         "note": "BackPoW — публичная оценка сети; не проверка добычи RTX 5070 Ti"
       }
     },
@@ -26985,14 +26892,13 @@
     "available": true,
     "checked": 3,
     "matched": 3,
-    "updated_this_run": false,
+    "updated_this_run": true,
     "source": "BackPoW"
   },
   "mining_readiness_counts": {
     "excluded": 282,
-    "rpc_height_advanced": 4,
-    "announcement_only": 6,
-    "activity_reported": 3
+    "announcement_only": 10,
+    "height_advanced": 3
   },
   "mining_economics_counts": {
     "excluded": 282,
@@ -27019,93 +26925,93 @@
   },
   "evidence_history": {
     "gh-1457186269": {
-      "last_stage": "rpc_height_advanced",
-      "project_group": "rpc-chain-52401",
+      "last_stage": "announcement_only",
+      "project_group": null,
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5599371": {
-      "last_stage": "rpc_height_advanced",
-      "project_group": "rpc-chain-6396",
+      "last_stage": "announcement_only",
+      "project_group": null,
       "last_alert_marker": "rpc-chain-6396",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5600215": {
-      "last_stage": "rpc_height_advanced",
-      "project_group": "rpc-chain-52401",
+      "last_stage": "announcement_only",
+      "project_group": null,
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5592609": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "gh:1457186269": {
-      "last_stage": "rpc_height_advanced",
-      "project_group": "rpc-chain-52401",
+      "last_stage": "announcement_only",
+      "project_group": null,
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "tg:miningrelease:282": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5600588": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5598084": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5585639": {
-      "last_stage": "activity_reported",
+      "last_stage": "height_advanced",
       "project_group": null,
-      "last_alert_marker": "Mining Scan|2026-11-29T08:17:33+00:00|||Gaelium|111376.0|Gaelium|111376||",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "last_alert_marker": "Mining Scan|2026-11-29T08:17:33+00:00|||Gaelium|111838.0|Gaelium|111838||",
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5454663": {
-      "last_stage": "activity_reported",
+      "last_stage": "height_advanced",
       "project_group": null,
-      "last_alert_marker": "Mining Scan|2026-09-09T21:57:12.926993+00:00|2383||Neurai|1888430.0|Neurai|1888430||",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "last_alert_marker": "Mining Scan|2026-09-09T21:57:12.926993+00:00|2404||Neurai|1889840.0|Neurai|1889840||",
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5580923": {
-      "last_stage": "activity_reported",
+      "last_stage": "height_advanced",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "btt:5599212": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     },
     "gh:1477050072": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-01T01:15:45+00:00"
+      "checked_at": "2026-12-01T01:40:44+00:00"
     }
   },
   "pool_directory": {
-    "fetched_at": "2026-12-01T00:25:53+00:00",
-    "retry_after": "2026-12-01T01:25:53+00:00",
+    "fetched_at": "2026-12-01T01:40:44+00:00",
+    "retry_after": "2026-12-01T02:40:44+00:00",
     "status": "source_unavailable",
     "pools": [],
     "source": "https://mining-scan.com/api/export/pools"
   },
   "gpu_support_status": {
-    "readmes_checked": 0,
+    "readmes_checked": 2,
     "projects_with_claims": 0,
     "model_claims": 0,
     "source": "public GitHub READMEs"
@@ -27115,41 +27021,71 @@
       "baseline": {
         "provider": "BackPoW",
         "coin_id": "Gaelium",
-        "height": 111376,
-        "observed_at": "2026-11-30T01:25:16+00:00"
+        "height": 111838,
+        "observed_at": "2026-12-01T01:40:44+00:00"
+      },
+      "last_growth": {
+        "source": "BackPoW",
+        "coin_id": "Gaelium",
+        "first_height": 111376,
+        "last_height": 111838,
+        "blocks_increased": 462,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     },
     "btt:5454663": {
       "baseline": {
         "provider": "BackPoW",
         "coin_id": "Neurai",
-        "height": 1888430,
-        "observed_at": "2026-11-30T01:25:16+00:00"
+        "height": 1889840,
+        "observed_at": "2026-12-01T01:40:44+00:00"
+      },
+      "last_growth": {
+        "source": "BackPoW",
+        "coin_id": "Neurai",
+        "first_height": 1888430,
+        "last_height": 1889840,
+        "blocks_increased": 1410,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     },
     "btt:5580923": {
       "baseline": {
         "provider": "BackPoW",
         "coin_id": "Keryx",
-        "height": 165653049,
-        "observed_at": "2026-11-30T01:25:16+00:00"
+        "height": 166515087,
+        "observed_at": "2026-12-01T01:40:44+00:00"
+      },
+      "last_growth": {
+        "source": "BackPoW",
+        "coin_id": "Keryx",
+        "first_height": 165653049,
+        "last_height": 166515087,
+        "blocks_increased": 862038,
+        "first_observed_at": "2026-11-30T01:25:16+00:00",
+        "last_observed_at": "2026-12-01T01:40:44+00:00",
+        "note": "Рост высоты по двум независимым по времени снимкам агрегатора; не проверка собственной нодой"
       }
     }
   },
   "chain_progress_stats": {
     "eligible": 3,
     "new_baselines": 0,
-    "advanced": 0,
+    "advanced": 3,
     "unchanged": 0,
     "anomalies": 0
   },
   "bitcointalk_thread_status": {
-    "threads_checked": 0,
+    "threads_checked": 3,
     "threads_parsed": 0,
     "threads_with_warnings": 0
   },
   "public_explorer_status": {
-    "readmes_checked": 0,
+    "readmes_checked": 2,
     "api_checked": 0,
     "explorers_reporting_recent_blocks": 0,
     "unverified_identity": 0,
@@ -27164,8 +27100,8 @@
   },
   "evm_rpc": {
     "quinvium": {
-      "checked_at": "2026-12-01T01:15:45+00:00",
-      "status": "active",
+      "checked_at": "2026-12-01T01:40:44+00:00",
+      "status": "unavailable",
       "rpc": {
         "provider": "public project JSON-RPC",
         "endpoint": "https://rpc.quinvium.com",
@@ -27180,8 +27116,8 @@
       }
     },
     "nexchain": {
-      "checked_at": "2026-12-01T01:15:45+00:00",
-      "status": "active",
+      "checked_at": "2026-12-01T01:40:44+00:00",
+      "status": "unavailable",
       "rpc": {
         "provider": "public project JSON-RPC",
         "endpoint": "https://rpc.getnexwallet.com",
@@ -27199,19 +27135,19 @@
   "evm_rpc_stats": {
     "configured_networks": 2,
     "rpc_checks": 2,
-    "available": 2,
-    "height_advanced": 2
+    "available": 0,
+    "height_advanced": 0
   },
-  "last_discovery": "2026-12-01T01:15:45+00:00",
+  "last_discovery": "2026-12-01T01:40:44+00:00",
   "scan_health": {
     "status": "complete",
-    "started_at": "2026-12-01T01:15:45+00:00",
+    "started_at": "2026-12-01T01:40:44+00:00",
     "sources_available": 15
   },
   "source_health": {
     "github": {
       "successful_queries": 7,
-      "items": 7
+      "items": 5
     },
     "https://bitcointalk.org/index.php?board=159.0": {
       "status": "error",
@@ -27331,8 +27267,8 @@
   },
   "exchange_watch": {
     "Gate": {
-      "attempted_at": "2026-12-01T00:50:57+00:00",
-      "checked_at": "2026-12-01T00:50:57+00:00",
+      "attempted_at": "2026-12-01T01:40:44+00:00",
+      "checked_at": "2026-12-01T01:40:44+00:00",
       "status": "ok",
       "known": [
         "0G/USDT",
@@ -29544,8 +29480,8 @@
       }
     },
     "SafeTrade": {
-      "attempted_at": "2026-12-01T00:50:57+00:00",
-      "checked_at": "2026-12-01T00:50:57+00:00",
+      "attempted_at": "2026-12-01T01:40:44+00:00",
+      "checked_at": "2026-12-01T01:40:44+00:00",
       "status": "ok",
       "known": [
         "AGRS/USDT",
@@ -29970,7 +29906,7 @@
     }
   },
   "liquidity_watch": {
-    "attempted_at": "2026-12-01T00:50:57+00:00",
+    "attempted_at": "2026-12-01T01:40:44+00:00",
     "Gate": {},
     "SafeTrade": {
       "status": "depth_schema_not_verified"
@@ -29978,12 +29914,12 @@
     "note": "Snapshot simulation excluding fees; ticker identity and deposits unverified"
   },
   "website_research_status": {
-    "sites_checked": 2,
-    "records_enriched": 2
+    "sites_checked": 1,
+    "records_enriched": 1
   },
   "miner_signals": {
-    "attempted_at": "2026-12-01T00:25:53.631123+00:00",
-    "sources_available": 0,
+    "attempted_at": "2026-12-01T01:40:44.319679+00:00",
+    "sources_available": 3,
     "known": [],
     "initialized": [
       "Lolliedieb/lolMiner-preview",
@@ -29993,7 +29929,7 @@
     "findings": {}
   },
   "sale_checks": {
-    "attempted_at": "2026-12-01T00:50:57.912514+00:00",
+    "attempted_at": "2026-12-01T01:40:44.319679+00:00",
     "rows": {},
     "note": "Network identity and actual deposits not verified; no trade recommendation."
   }
