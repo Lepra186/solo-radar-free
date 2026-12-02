@@ -13,14 +13,16 @@ QUERIES=(
     'pow coin mainnet created:>{date}',
     'kawpow OR ethash OR fishhash created:>{date}',
     'gpu proof of work blockchain created:>{date}',
-    'gpu coin fair launch created:>{date}',
+    ' "proof of work" "mainnet" in:description,readme created:>{date}',
 )
 PRELAUNCH_QUERIES=(
     '"proof of work" "testnet" GPU pushed:>{date}',
     '"genesis" "GPU" blockchain pushed:>{date}',
     '"fair launch" mining blockchain pushed:>{date}',
     '"GPU" "mainnet" cryptocurrency pushed:>{date}',
-    '"proof of work" GPU blockchain pushed:>{date}',
+    '"proof of work" "CUDA" in:readme pushed:>{date}',
+    '"proof of work" "OpenCL" in:readme pushed:>{date}',
+    '"proof of work" "mainnet" in:readme pushed:>{date}',
 )
 MAX_PER_QUERY=20
 MAX_CALLS=5
