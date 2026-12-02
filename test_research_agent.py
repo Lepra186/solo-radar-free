@@ -47,5 +47,20 @@ class AgentTests(unittest.TestCase):
     def test_nothing_found(self):
         self.assertIn("пока нет", report([], NOW))
         self.assertEqual(analyze({},NOW), [])
+    def test_historical_launch_not_promoted(self):
+        item=dict(PROJECT,title="GPU PoW KawPow coin Launch June 15 2026",
+                  facts=dict(PROJECT["facts"],launch_claim_utc=None))
+        self.assertIsNone(examine("btt:old",item,NOW))
+        item=dict(PROJECT,facts=dict(PROJECT["facts"],launch_claim_utc="2026-06-15T00:00:00Z"))
+        self.assertIsNone(examine("btt:old",item,NOW))
+    def test_cross_source_identity(self):
+        from research_agent import unique_candidates
+        items={"gh-12":{"links":{"explorer":"https://explorer.example.org"}},
+               "gh:12":{"github":{"homepage":"https://example.org"}},
+               "tg:test:1":{"links":{"website":"https://example.org/"}},
+               "btt:1":{"links":{"explorer":"https://explorer.example.org/"}},
+               "btt:2":{"facts":{"ticker":"QU"}}}
+        rows=[{"key":key,"score":9-i} for i,key in enumerate(items)]
+        self.assertEqual([x["key"] for x in unique_candidates(rows,items)],["gh-12","btt:2"])
 if __name__=="__main__":
     unittest.main()
