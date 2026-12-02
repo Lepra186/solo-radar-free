@@ -76,6 +76,21 @@ def examine(key, item, now):
     if age_days is not None and (age_days < -1 or age_days > 45):
         return None
     launch = aware(facts.get('launch_claim_utc'))
+    # A calendar-only launch date is useful for excluding old launches, not for
+    # claiming an exact UTC start. Only parse dates explicitly tied to launch.
+    if launch and now-launch > timedelta(days=30):
+        return None
+    if not launch:
+        match = re.search(r'\b(?:mainnet\s+)?launch(?:ed)?\s*[:\-]?\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4})\b', title+' '+content, re.I)
+        if match:
+            for fmt in ('%B %d %Y', '%b %d %Y'):
+                try:
+                    day = datetime.strptime(match.group(1).replace(',', ''), fmt).replace(tzinfo=timezone.utc)
+                    if now-day > timedelta(days=31):
+                        return None
+                    break
+                except ValueError:
+                    continue
     score = 0
     good, unknown = [], []
     if age_days is not None and age_days <= 3:
@@ -92,7 +107,11 @@ def examine(key, item, now):
     else:
         unknown.append('неизвестен алгоритм')
     if launch:
-        score += 3
+        delta = (launch-now).total_seconds()/86400
+        if -1 <= delta <= 14:
+            score += 5
+        elif -7 <= delta < -1:
+            score += 2
         good.append('заявлена дата mainnet (не подтверждена)')
     elif LAUNCH.search(content):
         score += 1
@@ -158,6 +177,44 @@ def examine(key, item, now):
             'algorithm':str(alg) if alg else None,
             'reasons':good[:4], 'unknown':unknown[:5]}
 
+def identity_tokens(key, item):
+    """Strong identity anchors only; never merge solely by ticker or algorithm."""
+    tokens=set()
+    if re.fullmatch(r'gh[:-]\d+',key):
+        tokens.add('github-id:'+key[3:])
+    links=item.get('links') or {}
+    github=item.get('github') or {}
+    for value in (links.get('explorer'),links.get('website'),github.get('homepage'),item.get('url') if origin(key)=='GitHub' else None):
+        url=valid_url(value)
+        if not url: continue
+        p=urlparse(url)
+        host=(p.hostname or '').lower()
+        if host=='github.com':
+            parts=p.path.strip('/').split('/')
+            if len(parts)>=2:
+                tokens.add('repo:'+'/'.join(parts[:2]).lower())
+        elif host not in ('t.me','bitcointalk.org','discord.gg','discord.com','medium.com','x.com','twitter.com') and not p.path.strip('/'):
+            tokens.add('site:'+host.removeprefix('www.'))
+    return tokens
+
+def unique_candidates(candidates, topics):
+    """Merge matching strong anchors transitively, preserving best-ranked row."""
+    groups=[]
+    for candidate in candidates:
+        anchors=identity_tokens(candidate['key'],topics[candidate['key']])
+        matches=[i for i,(_,a) in enumerate(groups) if anchors & a]
+        if not matches:
+            groups.append((candidate,anchors))
+            continue
+        first=matches[0]
+        best,merged=groups[first]
+        merged=merged|anchors
+        for i in reversed(matches[1:]):
+            merged |= groups[i][1]
+            groups.pop(i)
+        groups[first]=(best,merged)
+    return [c for c,_ in groups]
+
 def analyze(topics, now=None, limit=8):
     now = now or datetime.now(timezone.utc)
     examined = []
@@ -166,6 +223,7 @@ def analyze(topics, now=None, limit=8):
         candidate = examine(key,item,now)
         if candidate: examined.append(candidate)
     examined.sort(key=lambda c:(-c['score'], -(aware(c['published']).timestamp() if c['published'] else 0), c['key']))
+    examined = unique_candidates(examined, topics)
     # Prevent one listing service from consuming all featured slots.
     chosen=[]; origin_counts={}; urls=set()
     for c in examined:

@@ -26,6 +26,13 @@ class RadarSmokeTests(unittest.TestCase):
         self.assertEqual(radar.launch_age({"body":"GPU PoW mainnet launch 2026-12-01 12:00 UTC"}, now)[0], "early_claim")
         self.assertEqual(radar.launch_age({"body":"GPU PoW", "date":now.isoformat()}, now)[0], "unknown_launch")
 
+    def test_duplicate_notification_cross_source(self):
+        seen={"gh:12":{"links":{"explorer":"https://explorer.example.org/"}}}
+        delivered={"gh:12":"2026-11-29T00:00:00Z"}
+        self.assertTrue(radar.previously_delivered("btt:1", {"links":{"explorer":"https://explorer.example.org"}}, delivered, seen))
+        self.assertTrue(radar.previously_delivered("gh-12", {}, delivered, seen))
+        self.assertFalse(radar.previously_delivered("btt:2", {"facts":{"ticker":"QU"}}, delivered, seen))
+
     def test_bitcointalk_http_error_records_status_and_retry(self):
         headers = Message()
         headers["Retry-After"] = "3600"

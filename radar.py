@@ -22,8 +22,8 @@ from project_facts import get_facts
 from website_research import enrich as enrich_websites
 from opportunity_review import miner_signals, sale_checks, decision
 from coin_filter import classify, is_coin
-from research_agent import analyze, report
-from github_discovery import gather as discover_github, refresh_tracked
+from research_agent import analyze, report, identity_tokens
+from github_discovery import gather as discover_github, refresh_tracked, enrich_readmes
 from project_watch import reconcile
 from mineability import evaluate_all
 from mining_economics import calculate_all
@@ -144,6 +144,17 @@ def launch_age(item, now):
     return "unknown_launch", None
 
 
+def previously_delivered(key, item, delivered, seen):
+    """Match delivered source IDs or strong project anchors, not ticker alone."""
+    if key in delivered:
+        return True
+    anchors = identity_tokens(key, item)
+    if not anchors:
+        return False
+    return any(anchors & identity_tokens(old, seen.get(old) or {})
+               for old in delivered)
+
+
 def candidate_heading(item, tier, now):
     age, date = launch_age(item, now)
     if age == "historical_launch":
@@ -202,7 +213,8 @@ def main():
     except Exception as exc:
         print("GitHub discovery failed:", type(exc).__name__)
         github_results, github_ok = {}, 0
-    source_health["github"] = {"successful_queries": github_ok, "items": len(github_results)}
+    readmes_checked = enrich_readmes(fetch, github_results, state.get("topics") or {}, NOW)
+    source_health["github"] = {"successful_queries": github_ok, "items": len(github_results), "readmes_checked": readmes_checked}
     # Track explicitly pending mainnets separately: never call these mineable.
     prelaunch = state.setdefault("prelaunch_watch", {})
     for key, item in github_results.items():
@@ -320,7 +332,7 @@ def main():
         print("All discovery sources unavailable; no state baseline change")
         # Still write connection state so greeting isn't repeated.
     seen = state.setdefault("topics", {})
-    unseen = [(key, item) for key, item in results.items() if key not in seen]
+    unseen = [(key, item) for key, item in results.items() if key not in seen or (classify(key, seen[key])[0] != "coin_candidate" and classify(key, item)[0] == "coin_candidate")]
     pending = state.setdefault("pending_candidate_alerts", {})
     delivered = state.setdefault("delivered_candidate_alerts", {})
     for key, value in list(delivered.items()):
@@ -329,7 +341,7 @@ def main():
             delivered.pop(key, None)
     if ok and state.get("baseline_done"):
         for key, item in unseen:
-            if key not in delivered and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
+            if not previously_delivered(key, item, delivered, seen) and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
                 pending[key] = {"item": item, "queued_at": NOW.isoformat()}
         for key, record in list(pending.items()):
             queued = ts(record.get("queued_at"))
@@ -345,6 +357,10 @@ def main():
             reason = None
             if sent >= 3:
                 reason = "limit 3 alerts per run"
+            elif previously_delivered(key, item, delivered, {**seen, **results}):
+                reason = "duplicate delivered project identity"
+            elif launch_age(item, NOW)[0] in ("historical_launch", "old_publication"):
+                reason = "historical launch or old publication"
             elif any(name in item["body"].lower() for name in PREVIOUSLY_REPORTED):
                 reason = "already discussed project"
             elif classification != "coin_candidate":
@@ -444,7 +460,8 @@ def main():
                          "last_seen": stamp,
                          "url": item.get("url") or old.get("url"),
                          "links": item.get("links") or old.get("links") or {},
-                         "body": (item.get("body") or old.get("body") or item["title"])[:1600],
+                         "body": (item.get("body") or old.get("body") or item["title"])[:2400],
+                         "discovery_readme": item.get("discovery_readme") or old.get("discovery_readme") or {},
                          "source": item.get("source") or old.get("source") or "",
                          "kind": item.get("kind") or old.get("kind") or "",
                          "date": item.get("date") or old.get("date"),

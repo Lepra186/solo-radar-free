@@ -35,6 +35,26 @@ class GitHubDiscoveryTests(unittest.TestCase):
         self.assertIn("gh:101",found)
         self.assertTrue(any("pushed:" in url for url in calls))
 
+    def test_custom_algorithm_readme_discovery(self):
+        import base64
+        from github_discovery import enrich_readmes
+        from coin_filter import classify
+        item={"title":"example/newchain","body":"example/newchain",
+              "kind":"repository","github":{"name":"example/newchain"},
+              "repo_updated":NOW.isoformat()}
+        items={"gh:101":item}
+        readme="New blockchain proof-of-work mainnet. Mining uses CustomHash with CUDA and OpenCL."
+        def fetch(url):
+            self.assertEqual(url,"https://api.github.com/repos/example/newchain/readme")
+            return json.dumps({"encoding":"base64","content":base64.b64encode(readme.encode()).decode()})
+        self.assertEqual(enrich_readmes(fetch,items,{},NOW),1)
+        self.assertEqual(classify("gh:101",item)[0],"coin_candidate")
+        self.assertIn("CustomHash",item["body"])
+        prior={"gh:101":dict(item)}
+        fresh={"gh:101":dict(item,body="example/newchain")}
+        self.assertEqual(enrich_readmes(lambda url:self.fail("cache missed"),fresh,prior,NOW),0)
+        self.assertIn("CustomHash",fresh["gh:101"]["body"])
+
     def test_public_repo_update_without_following(self):
         topics={"gh:101":{"url":REPO["html_url"],"kind":"repository","title":"GPU PoW coin",
                  "github":{"name":REPO["full_name"]}}}

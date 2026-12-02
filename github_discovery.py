@@ -4,23 +4,28 @@ Queries use GitHub's public repository search. Following is implemented as a
 local monitoring list: no stars, watches, joining groups or account mutations.
 """
 import json
+import base64
+import re
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from project_facts import get_facts
+from coin_filter import classify
 
 QUERIES=(
     'gpu mining cryptocurrency created:>{date}',
     'pow coin mainnet created:>{date}',
     'kawpow OR ethash OR fishhash created:>{date}',
     'gpu proof of work blockchain created:>{date}',
-    'gpu coin fair launch created:>{date}',
+    ' "proof of work" "mainnet" in:description,readme created:>{date}',
 )
 PRELAUNCH_QUERIES=(
     '"proof of work" "testnet" GPU pushed:>{date}',
     '"genesis" "GPU" blockchain pushed:>{date}',
     '"fair launch" mining blockchain pushed:>{date}',
     '"GPU" "mainnet" cryptocurrency pushed:>{date}',
-    '"proof of work" GPU blockchain pushed:>{date}',
+    '"proof of work" "CUDA" in:readme pushed:>{date}',
+    '"proof of work" "OpenCL" in:readme pushed:>{date}',
+    '"proof of work" "mainnet" in:readme pushed:>{date}',
 )
 MAX_PER_QUERY=20
 MAX_CALLS=5
@@ -82,6 +87,44 @@ def gather(fetch, now, max_calls=MAX_CALLS, prelaunch=False):
         except Exception as exc:
             print("GitHub discovery query unavailable:",type(exc).__name__)
     return items,successes
+
+def enrich_readmes(fetch, items, previous, now, limit=4):
+    """Bounded read-only README enrichment, including projects not yet classified."""
+    checked=0
+    for key,item in sorted(items.items(), key=lambda pair: (
+            classify(pair[0],pair[1])[0] != "insufficient",
+            pair[0])):
+        name=(item.get("github") or {}).get("name","")
+        if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+",name):
+            continue
+        old=previous.get(key) or {}
+        cached=old.get("discovery_readme") or {}
+        same_revision=old.get("repo_updated")==item.get("repo_updated")
+        stamp=parse_date(cached.get("checked_at"))
+        if same_revision and stamp and timedelta(0)<=now-stamp<timedelta(days=1):
+            evidence=cached
+        elif checked<limit:
+            checked+=1
+            evidence={"checked_at":now.isoformat(),"status":"unavailable"}
+            try:
+                payload=json.loads(fetch("https://api.github.com/repos/"+name+"/readme"))
+                if payload.get("encoding")!="base64" or len(payload.get("content",""))>180000:
+                    raise ValueError("unsupported README")
+                raw=base64.b64decode(payload["content"]).decode("utf-8",errors="replace")
+                # Prefer sentences relevant to chain, launch and mining.
+                lines=[line.strip()[:500] for line in raw.splitlines() if re.search(
+                    r"proof.of.work|\bpow\b|mainnet|genesis|blockchain|cuda|opencl|\bgpu\b|mining|mineable|launch",line,re.I)]
+                evidence.update(status="ok",text=" ".join(lines)[:1800])
+            except Exception:
+                pass
+        else:
+            continue
+        item["discovery_readme"]=evidence
+        if evidence.get("status")=="ok" and evidence.get("text"):
+            item["body"]=(item["body"]+" "+evidence["text"])[:2400]
+            item["facts"]=get_facts(item["body"],kind="repository",
+                repo_created=item.get("repo_created"),repo_updated=item.get("repo_updated"))
+    return checked
 
 def refresh_tracked(fetch,topics,tracked,now,limit=3):
     """Recheck selected public repos, but never star/watch an account repository."""
