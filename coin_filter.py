@@ -23,7 +23,7 @@ MINING_BACKEND_CONTEXT=re.compile(r'\b(?:mining|miner|mineable|proof[- ]of[- ]wo
 
 # Match the project's own name or primary description, not incidental links
 # to a pool, wallet or miner bundled with a real blockchain.
-ARTIFACT_NAME=re.compile(r'(?:^|[-_])(?:pool|pools|wallet|wallets|sdk|explorer|proxy|miner|miners|dashboard|api|client)(?:$|[-_])|(?:gpupool|poolpayminer|miningpool|stratumproxy),re.I)
+ARTIFACT_NAME=re.compile(r'(?:^|[-_])(?:pool|pools|wallet|wallets|sdk|explorer|proxy|miner|miners|dashboard|api|client)(?:$|[-_])|(?:gpupool|poolpayminer|miningpool|stratumproxy)',re.I)
 ARTIFACT_ROLE=re.compile(r'\b(?:solo mining pool|mining pool|stratum (?:server|proxy)|multi[- ]coin (?:cpu/gpu |gpu |cpu )?miner|wallet (?:app|software|library)|block(?:chain)? explorer|(?:software development kit|sdk)|mining (?:client|software))\b',re.I)
 OWN_CHAIN=re.compile(r'\b(?:full node|genesis block|native currency|(?:new|independent|programmable|public|layer[- ]?1) (?:[\w-]+ ){0,3}(?:blockchain|cryptocurrency|coin)|(?:proof[- ]of[- ]work|pow) blockchain)\b',re.I)
 
