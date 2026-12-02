@@ -18,6 +18,9 @@ GPU_EXCLUDED=re.compile(r'\b(?:not|non[- ]|no |without |never |unsupported |does
 TESTNET_ONLY=re.compile(r'\b(?:testnet[- ]only|only\s+(?:a\s+)?testnet|no\s+mainnet\s+yet|mainnet\s+(?:not\s+)?(?:yet\s+)?(?:unreleased|not\s+launched|pending))\b',re.I)
 REPO_SOFTWARE=re.compile(r'(?:^|[/\-_])(miner|miners|mining[-_]?software|switcher|profit[-_]?switch|pool[-_]?proxy|dashboard|rig[-_]?manager)(?:$|[/\-_])',re.I)
 
+GPU_BACKEND=re.compile(r'\b(?:cuda|opencl)\b',re.I)
+MINING_BACKEND_CONTEXT=re.compile(r'\b(?:mining|miner|mineable|proof[- ]of[- ]work|pow)\b',re.I)
+
 def classify(key,item):
     """Return category: coin_candidate, non_coin, unsupported_mining, or insufficient."""
     title=str(item.get('title') or '')
@@ -54,7 +57,7 @@ def classify(key,item):
     # ASIC-dominated and CPU-only networks aren't GPU PoW accumulation leads.
     if CPUASIC.search(combined) and not GPU_ALGO.search(combined):
         return 'unsupported_mining','cpu_or_asic_dominated'
-    gpu=bool(GPU_ALGO.search(combined) or GPU_WORD.search(combined) or facts.get('algorithm') in
+    gpu=bool(GPU_ALGO.search(combined) or GPU_WORD.search(combined) or (GPU_BACKEND.search(combined) and MINING_BACKEND_CONTEXT.search(combined)) or facts.get('algorithm') in
              ('KawPow','Ethash','Etchash','ProgPoW','FishHash','Autolykos','Equihash','Octopus','Verthash'))
     if not gpu:
         return 'insufficient','gpu_not_established'
