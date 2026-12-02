@@ -22,7 +22,7 @@ from project_facts import get_facts
 from website_research import enrich as enrich_websites
 from opportunity_review import miner_signals, sale_checks, decision
 from coin_filter import classify, is_coin
-from research_agent import analyze, report
+from research_agent import analyze, report, identity_tokens
 from github_discovery import gather as discover_github, refresh_tracked
 from project_watch import reconcile
 from mineability import evaluate_all
@@ -142,6 +142,17 @@ def launch_age(item, now):
     if publication and now-publication > timedelta(days=7):
         return "old_publication", publication
     return "unknown_launch", None
+
+
+def previously_delivered(key, item, delivered, seen):
+    """Match delivered source IDs or strong project anchors, not ticker alone."""
+    if key in delivered:
+        return True
+    anchors = identity_tokens(key, item)
+    if not anchors:
+        return False
+    return any(anchors & identity_tokens(old, seen.get(old) or {})
+               for old in delivered)
 
 
 def candidate_heading(item, tier, now):
@@ -329,7 +340,7 @@ def main():
             delivered.pop(key, None)
     if ok and state.get("baseline_done"):
         for key, item in unseen:
-            if key not in delivered and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
+            if not previously_delivered(key, item, delivered, seen) and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
                 pending[key] = {"item": item, "queued_at": NOW.isoformat()}
         for key, record in list(pending.items()):
             queued = ts(record.get("queued_at"))
@@ -345,6 +356,10 @@ def main():
             reason = None
             if sent >= 3:
                 reason = "limit 3 alerts per run"
+            elif previously_delivered(key, item, delivered, {**seen, **results}):
+                reason = "duplicate delivered project identity"
+            elif launch_age(item, NOW)[0] in ("historical_launch", "old_publication"):
+                reason = "historical launch or old publication"
             elif any(name in item["body"].lower() for name in PREVIOUSLY_REPORTED):
                 reason = "already discussed project"
             elif classification != "coin_candidate":
