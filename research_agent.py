@@ -73,8 +73,17 @@ def examine(key, item, now):
                  aware(facts.get('repo_created_utc')) or
                  aware(item.get('date')) or aware(item.get('repo_created')))
     age_days = (now-published).total_seconds()/86400 if published else None
-    if age_days is not None and (age_days < -1 or age_days > 45) and not launch_evidence(item)[0]:
+    if age_days is not None and age_days < -1:
         return None
+    if age_days is not None and age_days > 45:
+        # An old repo may be preparing a genuinely new launch, but only
+        # retain it with explicit launch evidence and recent development.
+        day, _ = launch_evidence(item)
+        updated = aware(item.get('repo_updated') or facts.get('repo_updated_utc'))
+        if not (origin(key) == 'GitHub' and day and updated
+                and timedelta(0) <= now-updated <= timedelta(days=14)
+                and -7 <= (day-now.date()).days <= 14):
+            return None
     day, launch = launch_evidence(item)
     if historical_launch(item, now, max_days=30):
         return None
