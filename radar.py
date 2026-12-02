@@ -332,7 +332,7 @@ def main():
         print("All discovery sources unavailable; no state baseline change")
         # Still write connection state so greeting isn't repeated.
     seen = state.setdefault("topics", {})
-    unseen = [(key, item) for key, item in results.items() if key not in seen]
+    unseen = [(key, item) for key, item in results.items() if key not in seen or (classify(key, seen[key])[0] != "coin_candidate" and classify(key, item)[0] == "coin_candidate")]
     pending = state.setdefault("pending_candidate_alerts", {})
     delivered = state.setdefault("delivered_candidate_alerts", {})
     for key, value in list(delivered.items()):
@@ -460,7 +460,8 @@ def main():
                          "last_seen": stamp,
                          "url": item.get("url") or old.get("url"),
                          "links": item.get("links") or old.get("links") or {},
-                         "body": (item.get("body") or old.get("body") or item["title"])[:1600],
+                         "body": (item.get("body") or old.get("body") or item["title"])[:2400],
+                         "discovery_readme": item.get("discovery_readme") or old.get("discovery_readme") or {},
                          "source": item.get("source") or old.get("source") or "",
                          "kind": item.get("kind") or old.get("kind") or "",
                          "date": item.get("date") or old.get("date"),
