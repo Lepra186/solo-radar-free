@@ -23,7 +23,7 @@ from website_research import enrich as enrich_websites
 from opportunity_review import miner_signals, sale_checks, decision
 from coin_filter import classify, is_coin
 from research_agent import analyze, report, identity_tokens
-from github_discovery import gather as discover_github, refresh_tracked
+from github_discovery import gather as discover_github, refresh_tracked, enrich_readmes
 from project_watch import reconcile
 from mineability import evaluate_all
 from mining_economics import calculate_all
@@ -213,7 +213,8 @@ def main():
     except Exception as exc:
         print("GitHub discovery failed:", type(exc).__name__)
         github_results, github_ok = {}, 0
-    source_health["github"] = {"successful_queries": github_ok, "items": len(github_results)}
+    readmes_checked = enrich_readmes(fetch, github_results, state.get("topics") or {}, NOW)
+    source_health["github"] = {"successful_queries": github_ok, "items": len(github_results), "readmes_checked": readmes_checked}
     # Track explicitly pending mainnets separately: never call these mineable.
     prelaunch = state.setdefault("prelaunch_watch", {})
     for key, item in github_results.items():
