@@ -1,6 +1,6 @@
 """Local subscriptions to projects: automatic add/review/untrack, not social follows."""
 from datetime import datetime,timezone,timedelta
-from research_agent import examine,aware
+from research_agent import examine,aware,unique_candidates
 
 MAX_TRACKED=80
 
@@ -31,6 +31,13 @@ def reconcile(topics,previous,now):
         if (not item or item.get('tracked_repo_disabled')
             or (first and now-first>timedelta(days=45))):
             tracked.pop(key,None)
+            removed+=1
+    ranked=sorted(({'key': key, 'score': value['score']} for key,value in tracked.items()),
+                  key=lambda c:(-c['score'],c['key']))
+    keep={c['key'] for c in unique_candidates(ranked,topics)}
+    for key in list(tracked):
+        if key not in keep:
+            tracked.pop(key)
             removed+=1
     if len(tracked)>MAX_TRACKED:
         kept=sorted(tracked.items(),key=lambda x:(-x[1]['score'],x[0]))[:MAX_TRACKED]
