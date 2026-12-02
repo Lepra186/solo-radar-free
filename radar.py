@@ -18,7 +18,7 @@ from solo_intel import summary, source_quality
 from telegram_commands import process_commands
 from project_links import from_text, format_links
 from telegram_recipients import parse_recipients
-from project_facts import get_facts
+from project_facts import get_facts, launch_evidence, historical_launch
 from website_research import enrich as enrich_websites
 from opportunity_review import miner_signals, sale_checks, decision
 from coin_filter import classify, is_coin
@@ -130,7 +130,11 @@ def ts(value):
 def launch_age(item, now):
     """Distinguish a launch claim from the time Radar found a publication."""
     facts = item.get("facts") or get_facts(item.get("body") or item.get("title") or "", publication=item.get("date"), kind=item.get("kind") or "")
-    launch = ts(facts.get("launch_claim_utc"))
+    day, launch = launch_evidence(item)
+    if historical_launch(item, now):
+        return "historical_launch", launch or day
+    if day and not launch:
+        return ("future_claim" if day > now.date()+timedelta(days=14) else "calendar_claim"), day
     publication = ts(facts.get("publication_utc") or item.get("date")) if item.get("kind") != "repository" else None
     if launch:
         delta = launch - now
@@ -163,6 +167,8 @@ def candidate_heading(item, tier, now):
         return "📚 СТАРАЯ ПУБЛИКАЦИЯ — ДАТА ЗАПУСКА НЕИЗВЕСТНА"
     if age == "early_claim" and tier == "EARLY":
         return "🚀 РАННИЙ GPU PoW-КАНДИДАТ — НЕ ПРОВЕРЕН"
+    if age == "calendar_claim":
+        return "📅 ЗАЯВЛЕНА ДАТА ЗАПУСКА — ВРЕМЯ НЕ УТОЧНЕНО"
     if age == "future_claim":
         return "⏳ БУДУЩИЙ ЗАПУСК — ПО ЗАЯВЛЕНИЮ"
     return "🔎 НОВАЯ НАХОДКА — ВОЗРАСТ СЕТИ НЕ ПОДТВЕРЖДЁН"
@@ -359,8 +365,10 @@ def main():
                 reason = "limit 3 alerts per run"
             elif previously_delivered(key, item, delivered, {**seen, **results}):
                 reason = "duplicate delivered project identity"
-            elif launch_age(item, NOW)[0] in ("historical_launch", "old_publication"):
+            elif historical_launch(item, NOW) or launch_age(item, NOW)[0] == "old_publication":
                 reason = "historical launch or old publication"
+            elif item.get("kind") == "repository" and launch_age(item, NOW)[0] == "unknown_launch":
+                reason = "repository without explicit launch date; research only"
             elif any(name in item["body"].lower() for name in PREVIOUSLY_REPORTED):
                 reason = "already discussed project"
             elif classification != "coin_candidate":

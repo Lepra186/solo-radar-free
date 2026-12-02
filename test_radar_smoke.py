@@ -26,6 +26,20 @@ class RadarSmokeTests(unittest.TestCase):
         self.assertEqual(radar.launch_age({"body":"GPU PoW mainnet launch 2026-12-01 12:00 UTC"}, now)[0], "early_claim")
         self.assertEqual(radar.launch_age({"body":"GPU PoW", "date":now.isoformat()}, now)[0], "unknown_launch")
 
+    def test_commonfoundry_old_mainnet_not_new(self):
+        now=datetime(2026,12,2,tzinfo=timezone.utc)
+        item={"kind":"repository","title":"CommonFoundry",
+              "body":"CommonFoundry is a proof-of-work network with GPU mining. Mainnet has been live since 3 October 2026 at 17:00",
+              "repo_updated":"2026-12-02T00:00:00Z",
+              "facts":{"launch_claim_utc":None}}
+        self.assertEqual(radar.launch_age(item,now)[0],"historical_launch")
+        self.assertNotIn("НОВАЯ",radar.candidate_heading(item,"WATCH",now))
+    def test_calendar_dates_not_fabricated_utc(self):
+        now=datetime(2026,12,2,tzinfo=timezone.utc)
+        for text in ("Mainnet launched on December 1, 2026","Mainnet launch 2026-12-01","Mainnet has been live since 1 December 2026"):
+            self.assertEqual(radar.launch_age({"body":text},now)[0],"calendar_claim")
+        self.assertEqual(radar.launch_age({"body":"New miner release 2026-12-01"},now)[0],"unknown_launch")
+
     def test_duplicate_notification_cross_source(self):
         seen={"gh:12":{"links":{"explorer":"https://explorer.example.org/"}}}
         delivered={"gh:12":"2026-11-29T00:00:00Z"}

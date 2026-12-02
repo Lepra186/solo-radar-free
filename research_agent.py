@@ -7,7 +7,7 @@ import re
 from datetime import datetime, timezone, timedelta
 from urllib.parse import urlparse
 from gpu_assessment import assess
-from project_facts import get_facts
+from project_facts import get_facts, launch_evidence, historical_launch
 from coin_filter import is_coin
 
 APP = re.compile(r'\b(miner\s*v?\d+(?:\.\d+)*|software release|driver|farm management|'
@@ -73,24 +73,20 @@ def examine(key, item, now):
                  aware(facts.get('repo_created_utc')) or
                  aware(item.get('date')) or aware(item.get('repo_created')))
     age_days = (now-published).total_seconds()/86400 if published else None
-    if age_days is not None and (age_days < -1 or age_days > 45):
+    if age_days is not None and age_days < -1:
         return None
-    launch = aware(facts.get('launch_claim_utc'))
-    # A calendar-only launch date is useful for excluding old launches, not for
-    # claiming an exact UTC start. Only parse dates explicitly tied to launch.
-    if launch and now-launch > timedelta(days=30):
+    if age_days is not None and age_days > 45:
+        # An old repo may be preparing a genuinely new launch, but only
+        # retain it with explicit launch evidence and recent development.
+        day, _ = launch_evidence(item)
+        updated = aware(item.get('repo_updated') or facts.get('repo_updated_utc'))
+        if not (origin(key) == 'GitHub' and day and updated
+                and timedelta(0) <= now-updated <= timedelta(days=14)
+                and -7 <= (day-now.date()).days <= 14):
+            return None
+    day, launch = launch_evidence(item)
+    if historical_launch(item, now, max_days=30):
         return None
-    if not launch:
-        match = re.search(r'\b(?:mainnet\s+)?launch(?:ed)?\s*[:\-]?\s*([A-Za-z]+\s+\d{1,2},?\s+\d{4})\b', title+' '+content, re.I)
-        if match:
-            for fmt in ('%B %d %Y', '%b %d %Y'):
-                try:
-                    day = datetime.strptime(match.group(1).replace(',', ''), fmt).replace(tzinfo=timezone.utc)
-                    if now-day > timedelta(days=31):
-                        return None
-                    break
-                except ValueError:
-                    continue
     score = 0
     good, unknown = [], []
     if age_days is not None and age_days <= 3:
