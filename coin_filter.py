@@ -15,11 +15,20 @@ SOFTWARE=re.compile(r'\b(mining software|gpu miner|cpu miner|miner (?:for|suppor
 NONPOW=re.compile(r'\b(proof[- ]of[- ]stake|pos[- ]only|bep[- ]?20|erc[- ]?20|solana token|pump\.fun|nft|airdrop|presale|ico|testnet only)\b',re.I)
 CPUASIC=re.compile(r'\b(cpu[- ]only|randomx|yespower|asic[- ]only|sha[- ]?256d?|scrypt)\b',re.I)
 GPU_EXCLUDED=re.compile(r'\b(?:not|non[- ]|no |without |never |unsupported |does not support |cannot |can.t )gpu[- ]?(?:mineable|mining|pow|support|compatible)|\bgpu[- ]?(?:mining|mineable|support)\s+(?:is\s+)?(?:not|disabled|unsupported|unavailable)\b',re.I)
-TESTNET_ONLY=re.compile(r'\b(?:testnet[- ]only|only\s+(?:a\s+)?testnet|no\s+mainnet\s+yet|mainnet\s+(?:not\s+)?(?:yet\s+)?(?:unreleased|not\s+launched|pending))\b',re.I)
+NEGATED_NONPOW=re.compile(r'\b(?:no|not|without)\s+(?:proof[- ]of[- ]stake|presale|ico|airdrop)\b',re.I)
+TESTNET_ONLY=re.compile(r'\b(?:testnet[- ]only|only\s+(?:a\s+)?testnet|no\s+mainnet\s+yet|mainnet\s+(?:is\s+)?(?:not\s+(?:yet\s+)?(?:live|launched)|unreleased|pending))\b',re.I)
 REPO_SOFTWARE=re.compile(r'(?:^|[/\-_])(miner|miners|mining[-_]?software|switcher|profit[-_]?switch|pool[-_]?proxy|dashboard|rig[-_]?manager)(?:$|[/\-_])',re.I)
 
 GPU_BACKEND=re.compile(r'\b(?:cuda|opencl)\b',re.I)
 MINING_BACKEND_CONTEXT=re.compile(r'\b(?:mining|miner|mineable|proof[- ]of[- ]work|pow)\b',re.I)
+
+# Match the project's own name or primary description, not incidental links
+# to a pool, wallet or miner bundled with a real blockchain.
+ARTIFACT_NAME=re.compile(r'(?:^|[-_])(?:pool|pools|wallet|wallets|sdk|explorer|proxy|miner|miners|dashboard|api|client)(?:$|[-_])|(?:gpupool|poolpayminer|miningpool|stratumproxy)',re.I)
+PRELAUNCH_CLAIM=re.compile(r'\b(?:mainnet\s+launch\s+(?:is\s+)?(?:scheduled|planned)|(?:scheduled|planned)\s+mainnet\s+launch|upcoming\s+mainnet|public[- ]testnet\s+(?:is\s+)?(?:live|open))\b',re.I)
+LIVE_MAINNET=re.compile(r'\bmainnet\s+(?:(?:is|has been)\s+)?(?:live|launched|activated|operational)\b',re.I)
+ARTIFACT_ROLE=re.compile(r'\b(?:solo mining pool|mining pool|stratum (?:server|proxy)|multi[- ]coin (?:cpu/gpu |gpu |cpu )?miner|wallet (?:app|software|library)|block(?:chain)? explorer|(?:software development kit|sdk)|mining (?:client|software))\b',re.I)
+OWN_CHAIN=re.compile(r'\b(?:full node|genesis block|native currency|(?:new|independent|programmable|public|layer[- ]?1) (?:[\w-]+ ){0,3}(?:blockchain|cryptocurrency|coin)|(?:proof[- ]of[- ]work|pow) blockchain)\b',re.I)
 
 def classify(key,item):
     """Return category: coin_candidate, non_coin, unsupported_mining, or insufficient."""
@@ -30,14 +39,23 @@ def classify(key,item):
     facts=item.get('facts') or {}
     is_repo=key.startswith(('gh:','gh-')) or kind=='repository'
     name=str((item.get('github') or {}).get('name') or title).split(' — ')[0]
+    repo_slug=name.rsplit('/',1)[-1].strip()
+    if is_repo:
+        # The description is normally first, before README text.
+        primary=body[:500]
+        if ARTIFACT_NAME.search(repo_slug):
+            return 'non_coin','artifact_repository_name'
+        if ARTIFACT_ROLE.search(primary) and not OWN_CHAIN.search(primary):
+            return 'non_coin','artifact_repository_role'
+    elif ARTIFACT_ROLE.search(title.split('|')[0]) and not OWN_CHAIN.search(title.split('|')[0]):
+        return 'non_coin','artifact_announcement_role'
     # News pages are discovery signals, never a coin by themselves.
     if kind=='news' or key.startswith(('pool:','rss:')):
         return 'non_coin','news_or_pool_service'
     if GPU_EXCLUDED.search(combined):
         return 'unsupported_mining','explicit_gpu_exclusion'
-    if TESTNET_ONLY.search(combined):
-        return 'insufficient','mainnet_not_launched'
-    if NONPOW.search(combined):
+    pending_mainnet = TESTNET_ONLY.search(combined)
+    if NONPOW.search(NEGATED_NONPOW.sub('', TESTNET_ONLY.sub('', combined))):
         return 'unsupported_mining','non_pow_or_token'
     # Some software releases incorrectly include [ANN] and the word coin.
     if re.search(r'^(?:\s*\[(?:ann|pre-ann)\]\s*)?(?:new\s+)?(?:gpu|cpu|nvidia|amd)?\s*miner\s+v?\d',title,re.I):
@@ -57,6 +75,8 @@ def classify(key,item):
     # ASIC-dominated and CPU-only networks aren't GPU PoW accumulation leads.
     if CPUASIC.search(combined) and not GPU_ALGO.search(combined):
         return 'unsupported_mining','cpu_or_asic_dominated'
+    if pending_mainnet:
+        return 'insufficient','mainnet_not_launched'
     gpu=bool(GPU_ALGO.search(combined) or GPU_WORD.search(combined) or (GPU_BACKEND.search(combined) and MINING_BACKEND_CONTEXT.search(combined)) or facts.get('algorithm') in
              ('KawPow','Ethash','Etchash','ProgPoW','FishHash','Autolykos','Equihash','Octopus','Verthash'))
     if not gpu:
@@ -72,3 +92,14 @@ def classify(key,item):
 
 def is_coin(key,item):
     return classify(key,item)[0]=='coin_candidate'
+
+
+def early_pow_watch(key, item):
+    """Keep strong pre-launch PoW claims even if GPU support is unestablished."""
+    text = (str(item.get("title") or "") + " " + str(item.get("body") or ""))[:2500]
+    category, reason = classify(key, item)
+    if category in ("non_coin", "unsupported_mining"):
+        return False
+    return bool(OWN_CHAIN.search(text) and POW.search(text)
+                and (reason == "mainnet_not_launched" or (PRELAUNCH_CLAIM.search(text)
+                     and not LIVE_MAINNET.search(text))))

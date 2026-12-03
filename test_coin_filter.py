@@ -20,6 +20,21 @@ class CoinOnlyTests(unittest.TestCase):
         for key,record in bad:
             with self.subTest(key=key):
                 self.assertFalse(is_coin(key,record),classify(key,record))
+
+    def test_artifacts_from_night_regression(self):
+        for name, body in (
+            ("NRGdigital/gpupool-rvn-solo", "Ravencoin solo mining pool. KawPow GPU mining."),
+            ("newsmoneymaker/poolpayminer", "Multi-coin GPU miner for KawPow cryptocurrencies."),
+            ("example/chain-sdk", "SDK for a proof-of-work blockchain with KawPow."),
+            ("example/coin-wallet", "Wallet app for a KawPow proof-of-work blockchain."),
+        ):
+            with self.subTest(name=name):
+                self.assertEqual(classify("gh:123", item(name, body))[0], "non_coin")
+        self.assertTrue(is_coin("gh:456", item("example/coin-core",
+            "Independent blockchain full node with KawPow PoW and a genesis block. Includes mining software.")))
+        self.assertFalse(is_coin("gh:789", item("example/sealnet-core", "Recently updated repository.")))
+        self.assertFalse(is_coin("gh:124", item("example/compute", "CUDA GPU mining benchmark.")))
+
     def test_keep_mineable_coin_announcements(self):
         good=[
           ("btt:5600215",item("[ANN] Quinvium (QU) | GPU PoW Ethash | No premine | Mainnet",kind="announcement")),

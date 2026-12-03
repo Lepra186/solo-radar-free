@@ -21,14 +21,14 @@ from telegram_recipients import parse_recipients
 from project_facts import get_facts, launch_evidence, historical_launch
 from website_research import enrich as enrich_websites
 from opportunity_review import miner_signals, sale_checks, decision
-from coin_filter import classify, is_coin
+from coin_filter import classify, early_pow_watch, is_coin
 from research_agent import analyze, report, identity_tokens
 from github_discovery import gather as discover_github, refresh_tracked, enrich_readmes
 from project_watch import reconcile
 from mineability import evaluate_all
 from mining_economics import calculate_all
 from gpu_readme_evidence import enrich as enrich_gpu_readmes
-from bitcointalk_threads import enrich as enrich_btt_threads
+from bitcointalk_threads import enrich as enrich_btt_threads, read_posts, topic_id
 from github_releases_source import check_releases
 from network_evidence import update as update_network_evidence
 from chain_progress import reconcile as reconcile_chain_progress
@@ -182,6 +182,62 @@ def save_state(state):
     temp.replace(STATE)
 
 
+BTT_LAUNCH_TITLE = re.compile(
+    r"\[\s*(?:pre[- ]?ann|(?:mainnet|testnet)\b[^\]]*)\]|\b(?:mainnet|testnet)\b",
+    re.I,
+)
+
+
+def enrich_launch_threads(results, previous, now, limit=2):
+    """Read first posts for launch headlines with insufficient detail."""
+    attempts = 0
+    for key, item in results.items():
+        tid = topic_id(key)
+        if not tid or not BTT_LAUNCH_TITLE.search(item["title"]):
+            continue
+        if classify(key, item)[0] in ("non_coin", "unsupported_mining"):
+            continue
+        old = previous.get(key) or {}
+        cached = old.get("launch_thread") or {}
+        checked = ts(cached.get("checked_at"))
+        if cached.get("title") == item["title"] and checked and timedelta(0) <= now - checked < timedelta(hours=12):
+            metadata = cached
+        elif attempts < limit:
+            attempts += 1
+            metadata = {"title": item["title"], "checked_at": now.isoformat()}
+            try:
+                first = read_posts(fetch(f"https://bitcointalk.org/index.php?topic={tid}.0"))[0]
+                metadata["body"] = first["text"][:2100]
+            except Exception as exc:
+                metadata["error"] = btt_error(exc)
+        else:
+            continue
+        item["launch_thread"] = metadata
+        if metadata.get("body"):
+            item["body"] = item["title"] + " " + metadata["body"]
+    return attempts
+
+
+def refresh_prelaunch(results, previous, now):
+    """Keep recent early claims separate from mineable-candidate delivery."""
+    watch = {}
+    for key, entry in previous.items():
+        last_seen = ts(entry.get("last_seen"))
+        if last_seen and timedelta(0) <= now - last_seen <= timedelta(days=30):
+            watch[key] = entry
+    for key, item in results.items():
+        age, _ = launch_age(item, now)
+        if age in ("historical_launch", "old_publication"):
+            watch.pop(key, None)
+        elif early_pow_watch(key, item):
+            watch[key] = {"title": item["title"], "url": item["url"],
+                          "last_seen": now.isoformat(), "status": "prelaunch_unverified"}
+        elif classify(key, item)[0] in ("coin_candidate", "non_coin", "unsupported_mining"):
+            watch.pop(key, None)
+    return dict(sorted(watch.items(), key=lambda pair: pair[1]["last_seen"],
+                       reverse=True)[:100])
+
+
 def main():
     if not TOKEN or not CHAT:
         raise RuntimeError("Telegram secrets missing: TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID")
@@ -221,19 +277,6 @@ def main():
         github_results, github_ok = {}, 0
     readmes_checked = enrich_readmes(fetch, github_results, state.get("topics") or {}, NOW)
     source_health["github"] = {"successful_queries": github_ok, "items": len(github_results), "readmes_checked": readmes_checked}
-    # Track explicitly pending mainnets separately: never call these mineable.
-    prelaunch = state.setdefault("prelaunch_watch", {})
-    for key, item in github_results.items():
-        category, reason = classify(key, item)
-        evidence = assess(item.get("body", ""), NOW)
-        if reason == "mainnet_not_launched" and evidence["gpu"] and evidence["pow"]:
-            prelaunch[key] = {"title": item["title"], "url": item["url"], "last_seen": NOW.isoformat(), "status": "prelaunch_unverified"}
-        elif category == "coin_candidate":
-            prelaunch.pop(key, None)
-    for key, item in list(prelaunch.items()):
-        last = ts(item.get("last_seen"))
-        if not last or NOW-last > timedelta(days=30):
-            prelaunch.pop(key, None)
     results.update(github_results)
     ok += github_ok
     print("GitHub discovery: sources:", github_ok, "repos:", len(github_results))
@@ -327,7 +370,12 @@ def main():
           "authorized channels:", discord_status["success"],
           "posts:", discord_status["items"])
 
+    if any(source_health.get(url, {}).get("status") == "ok" for url in BTT):
+        print("Bitcointalk launch threads checked:",
+              enrich_launch_threads(results, state.get("topics") or {}, NOW))
     state["source_health"] = source_health
+    previous_early = state.get("prelaunch_watch") or {}
+    state["prelaunch_watch"] = refresh_prelaunch(results, previous_early, NOW)
     # Retain project-specific URLs only when explicitly present in the source.
     for candidate in results.values():
         extracted = from_text(candidate.get("body") or "")
@@ -338,7 +386,11 @@ def main():
         print("All discovery sources unavailable; no state baseline change")
         # Still write connection state so greeting isn't repeated.
     seen = state.setdefault("topics", {})
-    unseen = [(key, item) for key, item in results.items() if key not in seen or (classify(key, seen[key])[0] != "coin_candidate" and classify(key, item)[0] == "coin_candidate")]
+    unseen = [(key, item) for key, item in results.items()
+              if key not in seen or (
+                  classify(key, item)[0] == "coin_candidate"
+                  and (classify(key, seen[key])[0] != "coin_candidate"
+                       or (key in previous_early and key not in state["prelaunch_watch"])))]
     pending = state.setdefault("pending_candidate_alerts", {})
     delivered = state.setdefault("delivered_candidate_alerts", {})
     for key, value in list(delivered.items()):
@@ -347,7 +399,7 @@ def main():
             delivered.pop(key, None)
     if ok and state.get("baseline_done"):
         for key, item in unseen:
-            if not previously_delivered(key, item, delivered, seen) and key not in pending and classify(key, item)[0] == "coin_candidate" and signal(item["body"], NOW):
+            if not previously_delivered(key, item, delivered, seen) and key not in pending and classify(key, item)[0] == "coin_candidate" and not early_pow_watch(key, item) and signal(item["body"], NOW):
                 pending[key] = {"item": item, "queued_at": NOW.isoformat()}
         for key, record in list(pending.items()):
             queued = ts(record.get("queued_at"))
@@ -373,6 +425,8 @@ def main():
                 reason = "already discussed project"
             elif classification != "coin_candidate":
                 reason = "not a GPU PoW coin: " + exclusion
+            elif early_pow_watch(key, item):
+                reason = "prelaunch watch only"
             elif not tier:
                 reason = "not enough evidence for alert"
             print("Candidate review:", item["source"], "| score:", points,
@@ -485,6 +539,7 @@ def main():
                          "gpu_support_evidence": old.get("gpu_support_evidence") or [],
                          "gpu_support_checked_at": old.get("gpu_support_checked_at"),
                          "thread_evidence": old.get("thread_evidence") or {},
+                         "launch_thread": item.get("launch_thread") or old.get("launch_thread") or {},
                          "explorer_origin": old.get("explorer_origin") or {},
                          "explorer_evidence": old.get("explorer_evidence") or {},
                          "explorer_checked_at": old.get("explorer_checked_at"),
@@ -508,8 +563,7 @@ def main():
     state["coin_filter_stats"] = breakdown
     print("Coin-only classification:", breakdown)
 
-    # Supplement known coin announcements with independent pool-directory clues.
-    # Never create coin alerts from pool data by itself.
+    # Keep catalog changes as enrichment only, never as Telegram signals.
     pool_catalog, updated_pool_catalog = refresh_mining_scan(fetch, state, NOW)
     if updated_pool_catalog:
         state["mining_scan"] = pool_catalog
@@ -518,15 +572,6 @@ def main():
     if new_catalog_entries:
         print("New GPU catalog entries:", len(new_catalog_entries))
     save_state(state)
-    # Notify separately: catalog addition is not a confirmed mainnet or listing.
-    if updated_pool_catalog:
-        for asset_key, candidate in list((discovery.get("pending") or {}).items())[:3]:
-            try:
-                notify("⛏️ НОВАЯ ЗАПИСЬ В КАТАЛОГЕ ПУЛОВ — НЕ ПРОВЕРЕНА\n\n" + candidate["name"] + " (" + candidate["symbol"] + ")\nАлгоритм: " + candidate["algorithm"] + "\nПулов по каталогу: " + str(candidate["pools_reported"]) + "\nДата запуска сети неизвестна; SOLO и выплаты не проверены.\n" + candidate["source"])
-            except RuntimeError:
-                continue
-            discovery["pending"].pop(asset_key, None)
-            save_state(state)
     pool_matches = matches_for(seen,pool_catalog)
     for coin_key,info in pool_matches.items():
         seen[coin_key]["pool_evidence"] = info

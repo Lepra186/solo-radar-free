@@ -61,13 +61,17 @@ class ThreadParser(HTMLParser):
         if self.current is not None and len(self.current["chunks"])<3000:
             self.current["chunks"].append(data)
 
-def parse(html,source_url,now):
+def read_posts(html):
     if not isinstance(html,str) or not html or len(html)>MAX_HTML:
         raise ValueError("Bitcointalk page invalid or too large")
     parser=ThreadParser()
     parser.feed(html)
     posts=parser.posts
     if not posts:raise ValueError("No thread posts could be parsed")
+    return posts
+
+def parse(html,source_url,now):
+    posts = read_posts(html)
     announcement=posts[0]["text"]
     premine=None
     m=PREMINE.search(announcement[:5000])
