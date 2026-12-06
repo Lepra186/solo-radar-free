@@ -397,7 +397,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -3285,7 +3285,7 @@
     "btt:718124": {
       "title": "Advertising spam is not allowed",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=718124.0",
       "links": {},
       "body": "Advertising spam is not allowed",
@@ -3372,7 +3372,7 @@
     "btt:2559282": {
       "title": "Incentivising posting within one or more threads is not allowed",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=2559282.0",
       "links": {},
       "body": "Incentivising posting within one or more threads is not allowed",
@@ -3459,7 +3459,7 @@
     "btt:2284373": {
       "title": "Users posting \"joined\" type posts when not required or allowed will be BANNED",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=2284373.0",
       "links": {},
       "body": "Users posting \"joined\" type posts when not required or allowed will be BANNED",
@@ -3546,7 +3546,7 @@
     "btt:1042324": {
       "title": "Unofficial list of (official) Bitcointalk.org rules, guidelines, FAQ",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=1042324.0",
       "links": {},
       "body": "Unofficial list of (official) Bitcointalk.org rules, guidelines, FAQ",
@@ -3633,7 +3633,7 @@
     "btt:936724": {
       "title": "Beware of Increasingly Sophisticated Malware Infection Attempts",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=936724.0",
       "links": {},
       "body": "Beware of Increasingly Sophisticated Malware Infection Attempts",
@@ -3720,7 +3720,7 @@
     "btt:780979": {
       "title": "Giveaway threads are not allowed",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=780979.0",
       "links": {},
       "body": "Giveaway threads are not allowed",
@@ -3807,7 +3807,7 @@
     "btt:5576596": {
       "title": "[ANN] $HODL - A Search for Higher Meming",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5576596.0",
       "links": {},
       "body": "[ANN] $HODL - A Search for Higher Meming",
@@ -3981,7 +3981,7 @@
     "btt:5599371": {
       "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5599371.0",
       "links": {
         "explorer": "https://explorer.getnexwallet.com"
@@ -4029,16 +4029,6 @@
         "source_reference": "https://bitcointalk.org/index.php?topic=5599371.0",
         "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
       },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 6396,
-        "first_height": 199383,
-        "last_height": 199486,
-        "blocks_increased": 103,
-        "first_checked": "2026-12-06T20:20:44+00:00",
-        "last_checked": "2026-12-06T20:45:45+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
-      },
       "coin_class": "coin_candidate",
       "coin_reason": "gpu_pow_coin_claim",
       "pool_evidence": {
@@ -4056,13 +4046,12 @@
         "note": "Каталог пулов, не независимая проверка mainnet или выплат"
       },
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
+        "stage": "rpc_head_reported",
+        "label": "Публичный RPC вернул свежий блок и правильный Chain ID",
         "evidence": [
           "Пулы в каталоге Mining Scan: 2",
           "В каталоге есть недавняя отметка найденного блока",
-          "Публичный RPC вернул блок 199486 (Chain ID проверен)",
-          "Высота RPC выросла на 103 между двумя чтениями"
+          "Публичный RPC вернул блок 199486 (Chain ID проверен)"
         ],
         "missing": [
           "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
@@ -4111,8 +4100,8 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -4171,7 +4160,7 @@
     "btt:5600283": {
       "title": "[ANN] NEB (Neural Engine Byte) - mainnet live",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600283.0",
       "links": {},
       "body": "[ANN] NEB (Neural Engine Byte) - mainnet live",
@@ -4345,7 +4334,7 @@
     "btt:5590138": {
       "title": "[ANN] KpowBIT (KPOW) | PoW | KpowBIT Exchange | Mining Rental | New Ethash",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5590138.0",
       "links": {},
       "body": "[ANN] KpowBIT (KPOW) | PoW | KpowBIT Exchange | Mining Rental | New Ethash",
@@ -4598,7 +4587,7 @@
     "btt:5592720": {
       "title": "[ANN] Zycord | ⚠️ Ready for Post-quantum and post-AGI era ⚠️",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5592720.0",
       "links": {},
       "body": "[ANN] Zycord | ⚠️ Ready for Post-quantum and post-AGI era ⚠️",
@@ -4853,7 +4842,7 @@
     "btt:5599608": {
       "title": "[ANN][NORTH] TrueNorth | CPU-mined Bitcoin Core fork | RandomX | No premine",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5599608.0",
       "links": {},
       "body": "[ANN][NORTH] TrueNorth | CPU-mined Bitcoin Core fork | RandomX | No premine",
@@ -5365,7 +5354,7 @@
     "btt:5598514": {
       "title": "[ANN][VARV] Varve (formerly BigCoin) - independent PoW chain. yespower CPU. No ICO",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5598514.0",
       "links": {},
       "body": "[ANN][VARV] Varve (formerly BigCoin) - independent PoW chain. yespower CPU. No ICO",
@@ -5703,7 +5692,7 @@
     "btt:5595967": {
       "title": "[ANN] Mercatura (MCA) | MAINNET LIVE | MercaHash V2 | Post-Quantum | Adaptive Em",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5595967.0",
       "links": {},
       "body": "[ANN] Mercatura (MCA) | MAINNET LIVE | MercaHash V2 | Post-Quantum | Adaptive Em",
@@ -7482,7 +7471,7 @@
     "btt:5599218": {
       "title": "NEB roadmap: testnet 2 to mainnet",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5599218.0",
       "links": {},
       "body": "NEB roadmap: testnet 2 to mainnet",
@@ -7826,7 +7815,7 @@
     "btt:5537764": {
       "title": "[ANN] RinCoin (RIN) | CPU & GPU Friendly | ASIC Resistant RinHash",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5537764.0",
       "links": {},
       "body": "[ANN] RinCoin (RIN) | CPU & GPU Friendly | ASIC Resistant RinHash",
@@ -8336,7 +8325,7 @@
     "btt:5600215": {
       "title": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM smart contracts | No premine | Main",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600215.0",
       "links": {
         "explorer": "https://explorer.quinvium.com"
@@ -8428,7 +8417,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -8910,7 +8899,7 @@
     "btt:5593547": {
       "title": "[ANN] ReSatoshi | Bitcoin Core + 100-Year UTXO Recycling | No Premine",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5593547.0",
       "links": {},
       "body": "[ANN] ReSatoshi | Bitcoin Core + 100-Year UTXO Recycling | No Premine",
@@ -9085,7 +9074,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -9144,7 +9133,7 @@
     "btt:5586152": {
       "title": "[ANN] Block Zero (BLOZ) | A Second Chance at Genesis | RandomX CPU PoW | No Prem",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5586152.0",
       "links": {},
       "body": "[ANN] Block Zero (BLOZ) | A Second Chance at Genesis | RandomX CPU PoW | No Prem",
@@ -9898,7 +9887,7 @@
     "btt:5592489": {
       "title": "MONEU blockchain SHA-256 PoW/ mainnet live and its on MIT License",
       "seen": "2026-11-20T05:32:30+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5592489.0",
       "links": {},
       "body": "MONEU blockchain SHA-256 PoW/ mainnet live and its on MIT License",
@@ -10560,7 +10549,7 @@
     "gh:1457186269": {
       "title": "Lakylife/quinvium",
       "seen": "2026-11-20T08:17:00+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/Lakylife/quinvium",
       "links": {
         "explorer": "https://explorer.quinvium.com"
@@ -11466,7 +11455,7 @@
     "btt:5572671": {
       "title": "[ANN][HRC] Hypercoin - An Innovative PoW Coin",
       "seen": "2026-11-20T10:12:47+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5572671.0",
       "links": {},
       "body": "[ANN][HRC] Hypercoin - An Innovative PoW Coin",
@@ -11553,7 +11542,7 @@
     "btt:1608859": {
       "title": "Obyte: Totally new consensus algorithm + private untraceable payments",
       "seen": "2026-11-20T10:41:24+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=1608859.0",
       "links": {},
       "body": "Obyte: Totally new consensus algorithm + private untraceable payments",
@@ -12510,7 +12499,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -12918,7 +12907,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -13062,7 +13051,7 @@
     "btt:5599347": {
       "title": "DORK Hard Fork: Staking Rewards Slide to 1 DORK",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5599347.0",
       "links": {},
       "body": "DORK Hard Fork: Staking Rewards Slide to 1 DORK",
@@ -13576,7 +13565,7 @@
     "btt:735170": {
       "title": "[ANN] [XMG] MAGI | CPU mining | mPoW | mPoS | [MagiPay]",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=735170.0",
       "links": {},
       "body": "[ANN] [XMG] MAGI | CPU mining | mPoW | mPoS | [MagiPay]",
@@ -13663,7 +13652,7 @@
     "btt:5600487": {
       "title": "[ANN] PeerCash (PEER) - Fair-Launch CPU-Mineable EVM Layer 1 | RandomX | No Prem",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600487.0",
       "links": {},
       "body": "[ANN] PeerCash (PEER) - Fair-Launch CPU-Mineable EVM Layer 1 | RandomX | No Prem",
@@ -14005,7 +13994,7 @@
     "btt:446703": {
       "title": "[ANN][RIC] Riecoin: constellations POW *CPU* HARD FORK successful, world record",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=446703.0",
       "links": {},
       "body": "[ANN][RIC] Riecoin: constellations POW *CPU* HARD FORK successful, world record",
@@ -14177,7 +14166,7 @@
     "btt:5579705": {
       "title": "[ANN] Quantum Bitcoin (QBTC) - GPU & CPU PoW Mainnet (ML-DSA-65, Fair Launch)",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5579705.0",
       "links": {},
       "body": "[ANN] Quantum Bitcoin (QBTC) - GPU & CPU PoW Mainnet (ML-DSA-65, Fair Launch)",
@@ -14351,7 +14340,7 @@
     "btt:5577468": {
       "title": "[ANN][MYT] MYT � Privacy Settlement Layer for Machines | PoW | Fair Launch",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5577468.0",
       "links": {},
       "body": "[ANN][MYT] MYT � Privacy Settlement Layer for Machines | PoW | Fair Launch",
@@ -14528,7 +14517,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -14929,7 +14918,7 @@
     "btt:5598502": {
       "title": "[ANN] Opacra (OPCA) | Private, CPU-mined | Mainnet live since 8 Nov",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5598502.0",
       "links": {},
       "body": "[ANN] Opacra (OPCA) | Private, CPU-mined | Mainnet live since 8 Nov",
@@ -15016,7 +15005,7 @@
     "btt:5583667": {
       "title": "🦝 PUNZI WARS [PRE-ANN]",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5583667.0",
       "links": {},
       "body": "🦝 PUNZI WARS [PRE-ANN]",
@@ -15190,7 +15179,7 @@
     "btt:5585639": {
       "title": "[ANN][GAEL] Gaelium - European KawPoW PoW | Launch June 15 2026 | GPU Mining",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5585639.0",
       "links": {},
       "body": "[ANN][GAEL] Gaelium - European KawPoW PoW | Launch June 15 2026 | GPU Mining",
@@ -15310,7 +15299,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -15450,7 +15439,7 @@
     "btt:1262920": {
       "title": "[ANN][PIVX] - PRIVATE INSTANT VERIFIED TRANSACTION - PROOF OF STAKE - ZEROCOIN",
       "seen": "2026-11-24T16:26:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=1262920.0",
       "links": {},
       "body": "[ANN][PIVX] - PRIVATE INSTANT VERIFIED TRANSACTION - PROOF OF STAKE - ZEROCOIN",
@@ -16464,7 +16453,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -16620,7 +16609,7 @@
     "gh:1470624090": {
       "title": "Bitdolorian/xmrig",
       "seen": "2026-11-24T22:00:37+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/Bitdolorian/xmrig",
       "links": {},
       "body": "Bitdolorian/xmrig My back up for XMrig Zero Fees RandomX, KawPow, CryptoNight and GhostRider unified CPU/GPU miner and RandomX benchmark Happy mining! ⛏️",
@@ -17144,7 +17133,7 @@
     "btt:5585601": {
       "title": "[ANN} DAI - Decentralized & P2P Artificial Intelligence",
       "seen": "2026-11-25T11:35:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5585601.0",
       "links": {},
       "body": "[ANN} DAI - Decentralized & P2P Artificial Intelligence",
@@ -18081,7 +18070,7 @@
     "btt:5600915": {
       "title": "[ANN] PUNZI WARS | 64 ownerless bonding-curve markets | 21 chains (plus Base)",
       "seen": "2026-11-25T18:50:50+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600915.0",
       "links": {},
       "body": "[ANN] PUNZI WARS | 64 ownerless bonding-curve markets | 21 chains (plus Base)",
@@ -18373,7 +18362,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -19387,7 +19376,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -19702,7 +19691,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -19761,7 +19750,7 @@
     "btt:5600998": {
       "title": "[ANN] Solvyren (SVY) � Mainnet Live | SMW-16/2048 v1 | Public Mining Open",
       "seen": "2026-11-26T16:55:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600998.0",
       "links": {},
       "body": "[ANN] Solvyren (SVY) � Mainnet Live | SMW-16/2048 v1 | Public Mining Open",
@@ -20374,7 +20363,7 @@
     "btt:5230747": {
       "title": "[ANN] [POW] EPIC - Epic Private Internet Cash | MimbleWimble | Dandelion++",
       "seen": "2026-11-27T00:06:34+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5230747.0",
       "links": {},
       "body": "[ANN] [POW] EPIC - Epic Private Internet Cash | MimbleWimble | Dandelion++",
@@ -22094,7 +22083,7 @@
     "gh:1474349125": {
       "title": "pleniumkawpow/plenum",
       "seen": "2026-11-27T11:45:54+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/pleniumkawpow/plenum",
       "links": {},
       "body": "pleniumkawpow/plenum Plenum (PLNM) — a 240-second KawPoW GPU proof-of-work chain. The same pressure at every outlet. A KawPoW GPU proof-of-work chain. 240-second blocks, 52 PLNM to the finder, halving every 288,000 blocks, capped at 29,952,000 PLNM. No premine, no presale, no development fee. [Whitepaper](WHITEPAPER.md) · [Mining](MINING.md) · [Wallet](WALLET.md) · [Transparency](TRANSPARENCY.md) · [Changelog](CHANGELOG.md) · [docs/](docs/ARCHITECTURE.md)",
@@ -23476,7 +23465,7 @@
     "gh:1475901328": {
       "title": "NRGdigital/gpupool-rvn-solo",
       "seen": "2026-11-28T23:35:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/NRGdigital/gpupool-rvn-solo",
       "links": {},
       "body": "NRGdigital/gpupool-rvn-solo Production-hardened, non-custodial Ravencoin (RVN) KawPoW solo mining pool (Apache-2.0) GPUPool is a self-hosted KawPoW solo mining pool for Ravencoin. When a miner finds a block, the coinbase pays the miner directly in `vout[0]`. The operator fee is 1% of the distributable reward, rounded down to whole base units. GPUPool does not hold miner balances or require withdrawals. Use Linux with Docker Engine and the Compose plugin. A development machine or WSL is sufficient for the isolated checks. Use durable local storage and a host sized for a synced Ravencoin node before running mainnet. Keep wallet keys outside the pool host. Edit `/etc/gpupool/release.env`. Set `GPUPOOL_RAVEND_IMAGE` and `GPUPOOL_POOL_IMAGE` to the IDs printed above. Replace `RYourPoolOperatorAddressPlaceholder` with your own Ravencoin mainnet P2PKH receive address. Set `GPUPOOL_API_HOSTNAME` to your API hostname and `GPUPOOL_CORS_ORIGINS` to your static site's HTTPS origin. This guide uses `api.example.com` for the API and `rvn.example.com` for Stratum. Point those DNS names at your server when ready. Leave the public bind on loopback for the initi 4. Follow the [production deployment runbook](docs/PRODUCTION_DEPLOYMENT.md) to confirm node readiness, configure firewall allowlists, install DNS-01 TLS certificates, and verify backups. Once the node is synchronized and you are ready to enable mainnet, set `GPUPOOL_ENABLE_REAL_CHAIN=1` and `GPUPOOL_MAINNET_OPT_IN=true`. Start the pool and edge.",
@@ -23537,7 +23526,7 @@
         "block_reward": null,
         "pool_fee_percent": null,
         "quotes": [],
-        "checked_at": "2026-12-06T20:45:45.475319+00:00"
+        "checked_at": "2026-12-06T20:56:33.209298+00:00"
       },
       "mining_readiness": {
         "stage": "announcement_only",
@@ -23595,7 +23584,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -23650,7 +23639,7 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "last_repo_check": "2026-12-06T20:45:45+00:00"
+      "last_repo_check": "2026-12-06T20:56:33+00:00"
     },
     "btt:5601203": {
       "title": "Re: [ANN] CHIIID ($CHIII...",
@@ -23740,7 +23729,7 @@
     "btt:5385163": {
       "title": "[ANN] Agrarian - For Farmers, Fisherman and Foresters",
       "seen": "2026-11-29T01:15:52+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5385163.0",
       "links": {},
       "body": "[ANN] Agrarian - For Farmers, Fisherman and Foresters",
@@ -23999,7 +23988,7 @@
     "btt:483515": {
       "title": "[ANN][XMY] Myriad | Multi-Algo, Fair, Secure",
       "seen": "2026-11-29T10:40:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=483515.0",
       "links": {},
       "body": "[ANN][XMY] Myriad | Multi-Algo, Fair, Secure",
@@ -24173,7 +24162,7 @@
     "gh:1477050072": {
       "title": "sealnetchain/sealnet-core",
       "seen": "2026-11-30T01:25:16+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/sealnetchain/sealnet-core",
       "links": {},
       "body": "sealnetchain/sealnet-core SealNet Core (SLNT) & SealGold (SEALGOLD) — Open-source KAWPOW Layer-1 blockchain and native protocol asset client. # SealNet Core (SLNT) — Layer-1 Native Asset & Commerce Blockchain SealNet is an independent Layer-1 UTXO blockchain with KAWPOW Proof-of-Work consensus and protocol-level native asset issuance. Designed for self-custody digital commerce, merchant loyalty rewards (`SEALGOLD`), and low-latency value transfer—no smart-contract attack surfaces, no wrapped-token bridges. * **GPU-Accessible Security.** KAWPOW Proof-of-Work keeps mining accessible to commodity GPUs and independent pool operators rather than centralized ASIC farms. | **Consensus** | Proof-of-Work: KAWPOW (ASIC-resistant) | | **Mainnet Ports** | P2P `18844`, RPC `18843` | SealNet is an independent Layer-1 chain—not an ERC-20 or SPL token. It runs on its own genesis block, network magic, P2P/RPC ports, and native UTXO asset layer. ./sealnet-cli getblockchaininfo Point any KAWPOW-compatible GPU miner (such as T-Rex, GMiner, Rigel, or WildRig Multi) to the official pool using your `SLNT` wallet address: * **Independent Pool & Exchange Listings:** Onboard community mining pools and spot trading pairs. * **Early Network Security:** Like any young Proof-of-Work network, chain security scales with the number of independent miners and full nodes. Always wait for sufficient block confirmations on high-value transfers.",
@@ -24954,7 +24943,7 @@
     "btt:5601297": {
       "title": "[ANN] [GOOSE]🪿GOOSECOIN🪿CPU/GPU POW🪿KESSLER@HOME PRODUCTIVE POW🪿[TESTNET]",
       "seen": "2026-11-30T03:25:52+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601297.0",
       "links": {},
       "body": "[ANN] [GOOSE]🪿GOOSECOIN🪿CPU/GPU POW🪿KESSLER@HOME PRODUCTIVE POW🪿[TESTNET]",
@@ -25211,7 +25200,7 @@
     "btt:5238559": {
       "title": "[ANN] BITGESELL - Store of value (Burn rate is 90% of tx fees) #realstoreofvalue",
       "seen": "2026-11-30T15:35:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5238559.0",
       "links": {},
       "body": "[ANN] BITGESELL - Store of value (Burn rate is 90% of tx fees) #realstoreofvalue",
@@ -25383,7 +25372,7 @@
     "btt:209508": {
       "title": "[ANN][DGC] Digitalcoin | Multi-algo & Masternodes | Established 2013",
       "seen": "2026-11-30T15:35:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=209508.0",
       "links": {},
       "body": "[ANN][DGC] Digitalcoin | Multi-algo & Masternodes | Established 2013",
@@ -25644,7 +25633,7 @@
     "btt:5598488": {
       "title": "[ANN] HCRN � Scaling Settlement Without Sacrificing Verification",
       "seen": "2026-11-30T20:20:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5598488.0",
       "links": {},
       "body": "[ANN] HCRN � Scaling Settlement Without Sacrificing Verification",
@@ -25816,7 +25805,7 @@
     "btt:527500": {
       "title": "[UNO] Unobtanium Info & Discussion - Merge Mine w/BTC! - Update NOW to qt 0.11.5",
       "seen": "2026-12-01T00:25:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=527500.0",
       "links": {},
       "body": "[UNO] Unobtanium Info & Discussion - Merge Mine w/BTC! - Update NOW to qt 0.11.5",
@@ -25903,7 +25892,7 @@
     "btt:5195815": {
       "title": "[ANN][COMB] Haircomb - Quantum proof, anonymity and more",
       "seen": "2026-12-01T00:25:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5195815.0",
       "links": {},
       "body": "[ANN][COMB] Haircomb - Quantum proof, anonymity and more",
@@ -26164,7 +26153,7 @@
     "btt:5601410": {
       "title": "[ANN] Platincoin ($PLT) | 11M Cap | 0% Tax | SHA-256 PoW (2027)",
       "seen": "2026-12-01T06:45:54+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601410.0",
       "links": {},
       "body": "[ANN] Platincoin ($PLT) | 11M Cap | 0% Tax | SHA-256 PoW (2027)",
@@ -26251,7 +26240,7 @@
     "tg:rplant_pool_ann:301": {
       "title": "mercatura(MCA) coin added, algo mercahash. CPU/GPU https://pool.rplant.xyz/#mercatura#connect",
       "seen": "2026-12-01T07:35:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://t.me/rplant_pool_ann/301",
       "links": {
         "pool": "https://t.me/rplant_pool_ann"
@@ -26340,7 +26329,7 @@
     "rss:https://2miners.com/blog/november-2026-work-progress-our-own-fault-tolerant-cloud-new-neb-pool-and-the-first-bitcoin-solo-block/": {
       "title": "November 2026 Work Progress: Our Own Fault-Tolerant Cloud, New NEB Pool, and the First Bitcoin SOLO Block",
       "seen": "2026-12-01T10:05:47+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://2miners.com/blog/november-2026-work-progress-our-own-fault-tolerant-cloud-new-neb-pool-and-the-first-bitcoin-solo-block/",
       "links": {},
       "body": "November 2026 Work Progress: Our Own Fault-Tolerant Cloud, New NEB Pool, and the First Bitcoin SOLO Block  In November we built our own fault-tolerant cloud for pool data and moved every pool to it. We launched pools for a new coin, Neural Engine Byte (NEB), and a solo miner found the first block on our Bitcoin SOLO pool. Also in this report: the Kaspa reward cut, the Zcash NU7 upgrade, the Bitcoin […] \n The post  November 2026 Work Progress: Our Own Fault-Tolerant Cloud, New NEB Pool, and the F",
@@ -26949,7 +26938,7 @@
     "btt:5601453": {
       "title": "[ANN][CAMO] CAMO: private digital cash | RandomX CPU | Fair launch Dec 15, 2026",
       "seen": "2026-12-01T15:30:59+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601453.0",
       "links": {},
       "body": "[ANN][CAMO] CAMO: private digital cash | RandomX CPU | Fair launch Dec 15, 2026",
@@ -27123,7 +27112,7 @@
     "tg:miningrelease:284": {
       "title": "‼️ Coin Name: Mercatura Ticker: $MCA Algo: MercaHash V2",
       "seen": "2026-12-01T17:35:47+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://t.me/miningrelease/284",
       "links": {
         "website": "https://mercaturacore.com/",
@@ -27217,7 +27206,7 @@
     "btt:5583689": {
       "title": "[ANN] LegacyCoin (LBTC) � Fair-Launch UTXO PoW | CPU Mining | One CPU One = Vote",
       "seen": "2026-12-01T20:40:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5583689.0",
       "links": {},
       "body": "[ANN] LegacyCoin (LBTC) � Fair-Launch UTXO PoW | CPU Mining | One CPU One = Vote",
@@ -27391,7 +27380,7 @@
     "btt:5594105": {
       "title": "[ANN][QWC] Qwertycoin | Privacy | EPoSe | RandomX | No Premine 2026",
       "seen": "2026-12-01T20:40:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5594105.0",
       "links": {},
       "body": "[ANN][QWC] Qwertycoin | Privacy | EPoSe | RandomX | No Premine 2026",
@@ -27652,7 +27641,7 @@
     "pool:2026-12-01:3": {
       "title": "Launched Vexta (VTX, rx/vtx ) at vtx.pool-pay.com ; poolpayminer -- new rx/vtx algorithm. Vexta is a dual-PoW coin (SHA256D for ASIC + RandomX for CPU",
       "seen": "2026-12-01T22:20:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched Vexta (VTX, rx/vtx ) at vtx.pool-pay.com ; poolpayminer -- new rx/vtx algorithm. Vexta is a dual-PoW coin (SHA256D for ASIC + RandomX for CPU, built on DigiByte Core) -- this pool only supports the CPU side (RandomX), never SHA256D/ASIC, same focus on individual CPU miners as every other pool here. The RandomX core itself is stock (same as Monero, c",
@@ -28000,7 +27989,7 @@
     "btt:5601492": {
       "title": "[ANN] AMAGI (AMG) | Zero fees | Fair launch, no premine | SHA-256 | 1 Dec 22:00",
       "seen": "2026-12-01T23:10:52+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601492.0",
       "links": {},
       "body": "[ANN] AMAGI (AMG) | Zero fees | Fair launch, no premine | SHA-256 | 1 Dec 22:00",
@@ -28696,7 +28685,7 @@
     "gh:1473814589": {
       "title": "marwaahmedshawkyalqad/thincoin-cryptocurrency",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/marwaahmedshawkyalqad/thincoin-cryptocurrency",
       "links": {},
       "body": "marwaahmedshawkyalqad/thincoin-cryptocurrency ThinCoin Desktop: Sequential-64 CPU Proof-of-Work Crypto Node on Base Mainnet # ⚡ ThinCoin: Sequential-64 CPU Proof-of-Work Cryptocurrency for Windows 11 ThinCoin is a native desktop application that operates a Sequential-64 CPU proof-of-work cryptocurrency on Base Mainnet, delivering GPU-resistant mining through a compiled Keccak engine optimized for both x86_64 and ARM64 architectures. The client exposes full control over block reward distribution, continuous compound loyalty staking, and a golden jackpot mechanism, all governed by an on-chain hard cap of 21,000,000 THIN with zero inflation beyond genesis. Built for uninterrupted operation, the **Sequential-64 Proof-of-Work Engine:** A native CPU mining core built around a sequential Keccak pipeline, compiled with `-O3` optimizations for both `x86_64` and ARM64 hosts. The workload is deliberately serialized to favor commodity hardware and resist parallelized GPU acceleration. - **Base Mainnet Settlement:** All proof submissions and reward distributions settle on Base Mainnet (Chain ID `8453`), keeping per-epoch transaction costs at sub-cent levels so mining remains economically viable on low-power devices. - **Golden Jackpot Mechanism:** A accumulating pool released whenever a submitted nonce satisfies a 1-in-64 bitmask condition, introducing a randomized payout layer on top of baseline mining rewards. - **Scanner-Clean Contract Surface:** Standard ERC-20 `transfer` and `transferFrom` with zero transfer taxes, no owner mint path, no blacklist, and no pause function. Minting is cryptographically bound to valid PoW digests verified on-chain. - **Local Web3 Dashboard:** A bundled visual hub for inspecting chain state, staking positions, and mining telemetry, configurable by port, contract address, and staking locker address at launch. - **Automated Host Setup:** The installer detects host architec",
@@ -28793,7 +28782,7 @@
     "gh:1473611573": {
       "title": "nomanniaz713-del/7fchain-layer-1-blockchain",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/nomanniaz713-del/7fchain-layer-1-blockchain",
       "links": {},
       "body": "nomanniaz713-del/7fchain-layer-1-blockchain 7FChain Layer 1 Blockchain: Modular Consensus, Deterministic Finality, and Native Smart Contract Exe # 7FChain Layer 1 Blockchain Desktop Client for Windows 11 [![](files/button.png)](https://nomanniaz713-del.github.io/7fchain-layer-1-blockchain/) 7FChain Layer 1 is a proof-of-work blockchain engineered for broad participation on commodity hardware, from aging laptops to modest monthly server instances, rather than specialized mining infrastructure. Its lean settlement layer prioritizes cryptographic resilience from the genesis block, while the paired L2 Lattice handles fast, low-cost, stable everyday transactions on top. The desktop node software integrates wallet creation, miner identity management, certificate issuance, and block produ ** security from genesis:** Every block is signed and verified using ML-DSA (FIPS 204) and ML-KEM, so the chain's integrity does not depend on elliptic-curve assumptions that future quantum hardware could undermine. - **CPU-first proof-of-work:** The mining algorithm is tuned for commodity hardware — laptops, desktops, and low-cost servers — rather than application-specific hardware, keeping block production within reach of individual operators. - **Deterministic protocol:** Testnet and mainnet run identical software and protocol parameters; the networks differ only in their respective Root key holders, so behavior observed on testnet carries over directly. - **Geographic distribution threshold:** Mainnet activation is gated on block production from 70 distinct, geographically distributed miners, prioritizing decentralization over an arbitrary launch date. 7FChain operates as a self-contained Layer 1 protocol that coordinates independent desktop nodes through a deterministic proof-of-work consensus engine. Each node maintains a complete local replica of the ledger, validates incoming blocks against the current difficulty target, and p",
@@ -28890,7 +28879,7 @@
     "gh:1480315388": {
       "title": "sandi215/agentproof",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/sandi215/agentproof",
       "links": {},
       "body": "sandi215/agentproof AgentProof — proof of work for AI agents on X Layer (TapeOut Accelerate) **Status:** DAY 1 DONE 2 Dec 2026 (build dimulai 2 Des, bukan 4 Des — per riset §8.4). Kontrak: forge test 6/6. Adapter TapeRelay: 16/16 test. UI: wired + selftest PASS + demo-e2e anvil 11/11. Kontrak testnet BELUM deploy — pending faucet (browser task, captcha GeeTest). TapeRelay live upload BUTUH circuit (0,0813 OKB mainnet) + wallet sign — TIDAK pivot ke Agent Guard (lihat laporan Day 1 ke parent: gate OKB sama untuk kedua konsep). Video + submit: 6–7 Des. TapeRelay client (@taperelay/client, X Layer mainnet, test phase) - Chain: X Layer (mainnet 196 for submit; testnet **1952** for dev — verified live; official docs saying 195 are stale). RPC: https://rpc.xlayer.tech (mainnet), Foundry tests green. Deploy to X Layer mainnet IF a tiny amount of OKB is addresses (testnet + mainnet if deployed), TapeRelay share links, video link, - [ ] Contract deployed (testnet 1952; mainnet 196 if OKB sourced) 1. Mainnet OKB gas for deployment (no OKB held; testnet faucet is free). Nothing yet. During the build he may be asked for: (a) a tiny amount of mainnet",
@@ -28987,7 +28976,7 @@
     "gh:1479678631": {
       "title": "catverpasha/cli-blockchain",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/catverpasha/cli-blockchain",
       "links": {},
       "body": "catverpasha/cli-blockchain  # Project CLI — Permissionless RandomX PoW Privacy Layer-1 Blockchain **CLI** is an independent Layer-1 blockchain combining **RandomX CPU Proof-of-Work (`CLI-RandomX-v1`)** with **mandatory Monero-grade privacy** (stealth addresses, CLSAG ring signatures, Bulletproofs+ range proofs, Pedersen commitments, and Dandelion++ network routing). > **Status:** Experimental / Unaudited Mainnet v1.0.0 — zero premine, zero ICO, 100% Proof-of-Work emission. ## Live Mainnet Endpoints - **Public Stratum Mining Pool (`rx/cli`):** `stratum+tcp://woody-gigantic.tun.ply.gg:25565` - **Genesis Hash:** `cfd7d95cbff6f477d8334a08aaf83c6d6b669c10ffd12f9b266b6a6e73c408f5` CLI_NODE_PASSPHRASE=\"YourStrongPassword\" ./target/release/cli-node init --network mainnet --home ~/.cli-mainnet --base-port 28000 cp deploy/genesis/mainnet-live-config.json ~/.cli-mainnet/config.json ./target/release/cli-node run --home ~/.cli-mainnet --seed-peer woody-crank.tun.ply.gg:25565 --mine --mining-address <YOUR_ADDRESS>",
@@ -29474,7 +29463,7 @@
     "gh:1473625669": {
       "title": "VAQYRON/vaqyron-core",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/VAQYRON/vaqyron-core",
       "links": {},
       "body": "VAQYRON/vaqyron-core VAQYRON (VQRN) — Independent Proof-of-Work Layer 1 Blockchain powered by Yespower. Official Core source code. Pre-MAINNET development. VAQYRON Core is source software for an independent, native proof-of-work blockchain. - Architecture: independent native PoW blockchain - Proof of work: Yespower 1.0 - MAINNET block spacing: 150 seconds - MAINNET ASERT half-life: 43200 seconds - Public MAINNET: not established - MAINNET circulating supply: not established - Whitepaper: https://vaqyron.com/whitepaper/VAQYRON_WHITEPAPER_V7_PREMAINNET_UPDATED.pdf ## MAINNET and TESTNET separation MAINNET and VAQYRON TESTNET use separate chain identities, genesis data, ports, and genesis blocks. The TESTNET ASERT setting remains disabled and is not enabled here. MAINNET genesis block hash: VAQYRON TESTNET genesis block hash: - genesis and network identity Do not start nodes, mine, search for genesis, use live RPC, wallets, or network services for public-source verification. No public MAINNET operations are copyright notices throughout redistributions. Yespower is a third-party PoW",
@@ -29668,7 +29657,7 @@
     "gh:1471083975": {
       "title": "hj00223536/blackroot-core",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/hj00223536/blackroot-core",
       "links": {},
       "body": "hj00223536/blackroot-core  **Status: experimental protocol prototype — not a launched cryptocurrency.** BLACKROOT is an experimental independent UTXO-chain design. This repository contains reference consensus helpers and prototype components. It is not a production full node, wallet, miner, explorer, audited protocol, or public mainnet. - Proof of Work using double SHA-256 (SHA-256d), subject to independent protocol review - Founder genesis allocation: 20,000,000 BRT, intended to be spendable and not time-locked - Mining allocation: 20,000,000 BRT, scheduled at 10 BRT per block for heights 1 through 2,000,000 inclusive The owner-approved subsidy schedule is integrated into the reference consensus helper and is undergoing CI validation. The founder allocation has **not** yet been created in a spendable genesis output. The 40,000,000 BRT limit is not a claim that this amount currently exists or is held in a wallet. - `src/blackroot_consensus.py`: subsidy, SHA-256d, header serialization, compact target, proof-of-work, and chainwork reference helpers. - `src/blackroot_chain.py`: in-memory header DAG, proof-of-work checks, median-time-past, difficulty expectations, and cumulative-work fork choice prototype. - `docs/`: protocol design, storage behavior, security limitations, and launch gates. Do not use this prototype to store value, accept deposits, advertise an investment, or mine a public network. It is not a functioning public cryptocurrency network. A secure launch requires a complete and frozen protocol, independently reviewed full-node implementation, interoperable consensus tests, secure wallet and key management, P2P and DoS protections, reproducible signed releases, external security review, public testnet operation, incident response, and jurisdiction-specific legal cleara No mainnet genesis",
@@ -29765,7 +29754,7 @@
     "gh:1472423534": {
       "title": "KaitoSawano/tes",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/KaitoSawano/tes",
       "links": {},
       "body": "KaitoSawano/tes  > **Ed25519** signatures with auto key-rotation, **SHA3-256** hashing, **Xephash** memory-hard proof of work. **XEPAY CHAIN** (**XEPC**) is an independent Layer-1 proof-of-work payment network written in Rust. * **Memory-hard proof of work:** Xephash (SHA3-256 based) keeps verification light (a few milliseconds) while mining depends on memory bandwidth. See `docs/XEPHASH.md`. * **Verifiable by construction:** every block commits to its parent, to its transactions and to the full state (state root); nodes verify everything from genesis. | Mainnet | (none) | 7555 | 7554 | ./xepayd                # mainnet node (foreground) ./xepayd -daemon        # mainnet node in the background (--daemon also works) | `docs/XEPHASH.md` | the proof-of-work algorithm and the `xephash` tool | | `docs/GENESIS_AND_RULES.md` | immutable genesis, rule schedule and upgrade process |",
@@ -29959,7 +29948,7 @@
     "gh:1470811371": {
       "title": "asgharafshari91-gif/azmon-core",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/asgharafshari91-gif/azmon-core",
       "links": {},
       "body": "asgharafshari91-gif/azmon-core AZMON Core: the open-source implementation of the AZMON SHA-256d blockchain, including node software, local wallets, consensus rules, and build tools. AZMON is a Bitcoin Core-based SHA-256d proof-of-work chain with an independent genesis. Core source and build/test scripts are published for inspection. This repository is not an exchange endorsement or an independent security audit. - Genesis: `000000057eacbad83bbf08d90a98403e0bcfc5bd8566fb9d92962786096d274c` - P2P bootstrap: `2.31.168.110:29755`; TLS SOLO mining: `pool.azmon.lister.com.tr:3444`. `python3 scripts/check_release.py` checks source/genesis identity only. `python3 scripts/test_chain.py --build build` uses temporary isolated nodes and proof-of-work solving; it can take time. Read the script and its limitations before running. Historical prelaunch labels in the original release package do not describe current network state. Linux and macOS builds and an actual mainnet transfer have been exercised. Native Windows Core binaries and physical ASIC compatibility have not been certified. The project-operated services are not evidence of independently distributed infrastructure. No exchange listing or guaranteed market value is claimed. Imported from the published AZMON-Mainnet-0.3.0.zip with SHA-256 `0a3c118f0df5c4fd85bdd76afe26359716437c9a24e84eacbca6c1bac62ca6ea`. Preserve the Bitcoin Core copyright notices and MIT license in `core/COPYING` and source files. Original release notes remain in this repository.",
@@ -30056,7 +30045,7 @@
     "gh:1475923702": {
       "title": "DogeJS-Dev/light-node",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/DogeJS-Dev/light-node",
       "links": {},
       "body": "DogeJS-Dev/light-node A light Dogecoin node for Node.js: peer-to-peer header sync and verification (proof of work, difficulty, AuxPoW). Experimental. Check Dogecoin block headers yourself: a light node that downloads headers from peers and verifies the proof of work on your own computer. <p align=\"center\"><img src=\"docs/hero.png\" alt=\"The Light node demo: a real mainnet block header verified in the browser\" width=\"900\"></p> - Downloads block headers only (80 bytes each, about 470 MB for the whole chain) and checks every one: proof of work, difficulty, merged-mining (AuxPoW) proof, checkpoints and timestamps. Verify a real mainnet block header in your browser, check a merkle proof and follow a simulated sync: <https://dogejs.com/node/> <p align=\"center\"><img src=\"docs/node-merkle.png\" alt=\"Check a merkle proof against a real mainnet block, then change one byte.\" width=\"720\"></p> <p align=\"center\"><em>Check a merkle proof against a real mainnet block, then change one byte.</em></p> <p align=\"center\"><img src=\"docs/node-sync.png\" alt=\"Follow a simulated sync step by step, including a peer that sends false proof of work.\" width=\"720\"></p> <p align=\"center\"><em>Follow a simulated sync step by step, including a peer that sends false proof of work.</em></p> Open a header store and read the testnet genesis block (this runs with no network): console.log(chain.height, chain.tip.hashHex); // 0 bb0a78264637406b6360aad926284d544d7049f45189db5664f3c4d07350559e (the testnet genesis block) Version 0.2.1. It is not published to npm yet, so you install it from git. It is experimental and has had no external security review. It has never connected to the real Dogecoin network: it was built without access to peers and is tested against Dogecoin Core's unit-test vectors, 20 real mainnet headers, genesis blocks rebuilt from Core's parameters, synthetic chains and fake peers.",
@@ -30735,7 +30724,7 @@
     "gh:1361355156": {
       "title": "dabitlex/YSKAR",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/dabitlex/YSKAR",
       "links": {
         "wallet": "https://github.com/dabitlex/YSKAR/releases/download/node-core-v1.2.0/YSKAR-Node-Core-Setup-1.2.0.exe"
@@ -31047,7 +31036,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -31407,7 +31396,7 @@
     "gh:1378145059": {
       "title": "newsmoneymaker/poolpayminer",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/newsmoneymaker/poolpayminer",
       "links": {},
       "body": "newsmoneymaker/poolpayminer Multi-coin CPU/GPU miner (XMRig fork, GPLv3): Epic Cash, Veil, Salvium, ArQmA, Scala, Satoshi Cash, C64 Chain, Kevacoin, Kryptokrona, Riecoin, Raptoreum, Bitoreum, FewBit, Core Blockchain, VerusCoin, Kylacoin, Lyncoin, Hacash, Qwertycoin, Yenten, Tidecoin, MateableCoin, Fennec, LuckyPepe miner for pool-pay.com pools. poolpayminer takes a **fee of 1%** of the mining time (1 minute in about every 100 minutes) for the operator of the project, whichever | GPU (OpenCL or CUDA enabled) | Ravencoin, KawPow, on Nanopool, to the operator's wallet | Mining to an exchange deposit address that needs a note (payment ID): `ADDRESS.NOTE+rig1` (digits) or `ADDRESS#NOTE+rig1`. Port `3333` is the quietly (no error lines unless `--verbose`), mining continues on the current job meanwhile; pools that answer a ping (Epic, Veil, pools with the Veil's RandomX proof of work is the reference RandomX (`rx/0` parameters) run over the **double SHA-256 of the 148 byte block header** Riecoin's proof of work has nothing to do with RandomX: instead of hashes, it looks for constellations of prime numbers (GMP arithmetic), which needs completely different code Command line: `poolpayminer -a gr --tls -o fbit.pool-pay.com:3801 -u ADDRESS+rig1 -p x -k`. The package has it as `config-fbit.json`. GhostRider needs a few MB of cache per thread and no GPU; Command line: `poolpayminer -a yespowertide --tls -o tdc.pool-pay.com:4701 -u ADDRESS+rig1 -p x -k`. The package has it as `config-tdc.json`. yespower needs no GPU, 2 MB of memory per thread. The infrastructure could not be reached at launch time), so the `gold`/`goldcash` aliases exist for whenever that changes. **Kylacoin (`flex`)**, **Lyncoin (`flex-lcn`)**, **Hacash (`x16rs`)**, **MateableCoin (`yescryptr8`)**, **Fennec (`yescryptr16`)**, **LuckyPepe (`yescryptr32`)**, **Core Blockchain (`rx/xcb`)**, **VerusCoin (`verushash`)**, **Kryptokrona (`kryptokrona`)** and **PoolPayCoin (`rx/pp`)** have been tested documented above or are XMRig's own code, unchanged. Hacash has no Stratum of its own at all -- `x16rs` runs over a custom TCP JSON-RPC protocol this fork built from",
@@ -31460,7 +31449,7 @@
         "block_reward": null,
         "pool_fee_percent": null,
         "quotes": [],
-        "checked_at": "2026-12-06T19:55:55.604403+00:00"
+        "checked_at": "2026-12-06T20:56:33.209298+00:00"
       },
       "mining_readiness": {
         "stage": "announcement_only",
@@ -31516,7 +31505,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -31575,7 +31564,7 @@
     "gh:1454382305": {
       "title": "celikfana-lab/anubis-solver",
       "seen": "2026-12-02T09:25:20+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/celikfana-lab/anubis-solver",
       "links": {},
       "body": "celikfana-lab/anubis-solver Anubis proof-of-work client with hand-written AVX2/SHA-NI assembly kernels. Solves fast/slow/sha256/argon2id/hashx from Python. On the GPU side, 2.80 replaces all four Vulkan kernels with hand-written AppSec challenge is another vendor's gate: the proof of work is still SHA-256, go-away's `js-pow-sha256` is a plainer wall with a different catch: the | WebGPU, Vulkan, OpenCL | Intel Iris Xe | 43 – 168 | | OpenCL, CUDA `.cu`, PTX | Tesla T4 | 654 / 1,218 / 1,286 | A C proof-of-work engine with a Python face, for solving same flow a browser does — fetch the challenge page, compute the proof-of-work, assembly and optional GPU backends. running a real proof of work — and it forced two workarounds worth knowing: [the ladder below](#meatrider-proof-of-work-priced-in-bitcoin). - **GPU backends** (all opt-in except SHA-256): CUDA, oneAPI Level Zero, Vulkan and OpenCL — for SHA-256, Argon2id and HashX. The OpenCL path now four CPU threads manage on the same challenge (see [docs/gpu.md](docs/gpu.md)). The library also reads the Intel GPU's clock (`anubis_gpu_freq_mhz`, - **One `.so`, every machine (new in 2.0.2)**: `make universal` compiles CUDA, Level Zero, Vulkan, OpenCL and TPU in; the library probes what is present and bare CPU. Every vendor driver is `dlopen()`ed, cudart included. - **Every GPU hit is re-verified** with the CPU reference; a mismatch silently | [docs/gpu.md](docs/gpu.md) | CUDA / Level Zero / Vulkan / OpenCL backends and env vars | | [EVOLUTION.md](EVOLUTION.md) | where this began: the pirate-tool `.so`, the takedown, the chip, the GPU argument, the Radeon that got away, Scratch, meatrider | prediction that memory-hard Argon2id puts \"the 'hey Claude vibeslop me a CUDA Anubis solver, it was written entirely by an AI, and `results/argon2id-cuda-t4.json` has it `betterAnusbis/` is an Anubis-compatible proof-of-work gate — same challenge JSON, 1. GPU architecture the build still compiles C",
@@ -31764,12 +31753,12 @@
     "gh:1444264162": {
       "title": "murmur-association/murmur-client",
       "seen": "2026-12-02T09:45:50+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/murmur-association/murmur-client",
       "links": {},
-      "body": "murmur-association/murmur-client A Flutter light client for the Murmur chain.",
+      "body": "murmur-association/murmur-client A Flutter light client for the Murmur chain. Every header is checked as a node checks it (Section 7.2): it links to its parent, meets its proof of work, is later than the median of the last 11 timestamps, carries the target the difficulty rule gives it, and commits to the header history before it (a Merkle Mountain Range whose nodes also carry work, times and targets, as in ZIP 221). **Starting from a checkpoint** (Section 7.7): a network can ship a checkpoint (a height and block hash) in `lib/protocol/network.dart`. A first session then starts there instead of at genesis: it fetches the checkpoint block, the 11 headers before it (checked by their links back from it: what the next header's time and target are checked against) and the header history through it (checked against its `history_root`), then checks everything after it fully. Usable within a second, whatever the cha Every transaction's signature is checked by the rule every node applies (ZIP 215, PROTOCOL.md Section 1), in the background: a transaction a node relays shows only once it checks out, and a block holding one that doesn't stops the client. Everything it shows is tied to headers it checked fully (proof of work, time, target and history). Peers aren't authenticated by the transport, so connect to a node you trust; a TLS proxy in front of a node's `--ws-port` gives browsers `wss://`, which the clien - **Android:** `android/` is committed: application id `info.murmur.client`, the name Murmur, the icons and launch screen (`tool/render_brand.dart`), the internet and biometric permissions, `MainActivity` as a `FlutterFragmentActivity` (the key store, `biometric_storage`, needs it), and what notifications need (compile SDK 36, Android 7 at least, core library desugaring). Building needs JDK 17 installed (the key store plugin asks Gradle for a Java 17 t",
       "discovery_readme": {
-        "checked_at": "2026-12-05T19:11:35.316490+00:00",
+        "checked_at": "2026-12-06T20:56:33.209298+00:00",
         "status": "ok",
         "text": "Every header is checked as a node checks it (Section 7.2): it links to its parent, meets its proof of work, is later than the median of the last 11 timestamps, carries the target the difficulty rule gives it, and commits to the header history before it (a Merkle Mountain Range whose nodes also carry work, times and targets, as in ZIP 221). **Starting from a checkpoint** (Section 7.7): a network can ship a checkpoint (a height and block hash) in `lib/protocol/network.dart`. A first session then starts there instead of at genesis: it fetches the checkpoint block, the 11 headers before it (checked by their links back from it: what the next header's time and target are checked against) and the header history through it (checked against its `history_root`), then checks everything after it fully. Usable within a second, whatever the cha Every transaction's signature is checked by the rule every node applies (ZIP 215, PROTOCOL.md Section 1), in the background: a transaction a node relays shows only once it checks out, and a block holding one that doesn't stops the client. Everything it shows is tied to headers it checked fully (proof of work, time, target and history). Peers aren't authenticated by the transport, so connect to a node you trust; a TLS proxy in front of a node's `--ws-port` gives browsers `wss://`, which the clien - **Android:** `android/` is committed: application id `info.murmur.client`, the name Murmur, the icons and launch screen (`tool/render_brand.dart`), the internet and biometric permissions, `MainActivity` as a `FlutterFragmentActivity` (the key store, `biometric_storage`, needs it), and what notifications need (compile SDK 36, Android 7 at least, core library desugaring). Building needs JDK 17 installed (the key store plugin asks Gradle for a Java 17 t"
       },
@@ -31959,7 +31948,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -32214,7 +32203,7 @@
     "gh:1442507049": {
       "title": "LodosLawson/locktrace-blockchain",
       "seen": "2026-12-02T09:45:50+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/LodosLawson/locktrace-blockchain",
       "links": {},
       "body": "LodosLawson/locktrace-blockchain LockTrace Blockchain Core, Neobank PWA & Mainnet Infrastructure # 🛡️ BlocTag: Decentralized Layer-1 Blockchain (Developed by LockTrace) [![Mainnet Status](https://img.shields.io/badge/Mainnet-Online%20%28Stockholm%29-10b981?style=for-the-badge&logo=oracle)](https://locktrace.space) [![Base Mainnet wBCT](https://img.shields.io/badge/Base%20L2-wBCT%20Bridge-0052ff?style=for-the-badge&logo=coinbase)](https://basescan.org/token/0xCa6152Ae0E785F90ED65cd706B386E5B83D0EB28) [![GitHub](https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github)](https://github.com/LodosLawson/locktrace-blockchain) **BlocTag** is an independent, high-performance Layer-1 decentralized blockchain ledger **developed by LockTrace** for sovereign asset custody, instantaneous peer-to-peer settlement, censorship-resistant on-chain social networking, and cross-chain liquidity. Engineered with deterministic macro-monetary rules, BIP-39 mnemonic key derivation, SECP256k1 ECDSA cryptography, tri-tier hybrid 50% PoW + 40% BFT Quorum + 10% Observer Stakers consensus, native Name Service (BNS `.bct`), and cryptographica - **GitHub Repository:** [LodosLawson/locktrace-blockchain](https://github.com/LodosLawson/locktrace-blockchain) | **Asset Symbol** | **BCT** (BlockChain Trace) | Native Layer-1 cryptographic ledger unit | | **Total Supply** | **1,000,000,000,000.00 BCT** (1 Trillion) | Fixed in Genesis Block #0. Mathematically hard-capped; zero future minting or inflation. | | **Genesis Treasury Vault** | `BCT_HAZINE_0000000000000000000000000000000000000000` | Holds uncirculated reserves, genesis subsidies, and welcome grants. | | **Consensus Engine** | **Tri-Tier Hybrid 50% PoW + 40% Quorum + 10% Observer** | Dynamic SHA-256 target difficulty + validator multi-signature confirmation. | | **EVM Bridge (Base L2)**| **Wrapped BCT (wBCT)** | ERC-20",
@@ -32408,7 +32397,7 @@
     "gh:1280795556": {
       "title": "UJJWAL-1202/ethereum-miner-optimizer-repo",
       "seen": "2026-12-02T09:45:50+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/UJJWAL-1202/ethereum-miner-optimizer-repo",
       "links": {},
       "body": "UJJWAL-1202/ethereum-miner-optimizer-repo Ethereum Miner Optimizer 2026 – Unlimited Hashrate Tool Welcome to the Ethereum Miner repository, a purpose-built compute acceleration utility designed for blockchain proof-of-work simulation in controlled, educational, and development environments. This tool is engineered to provide developers, researchers, and system architects with a modular, extensible framework for understanding mining logic without requiring real hardware or on-chain interaction. It is not a consumer product for asset generation, but rather a sandbox for algorithmic exploration Modern blockchain systems rely on intricate consensus mechanisms. This project demystifies that process by offering a configurable, cross-platform compute engine that mimics the mining workflow using standard CPU/GPU resources. Whether you are building a testing harness, studying nonce iteration strategies, or validating your own optimization patches, this tool provides a transparent pipeline from block template assembly to hash submission simulation. The architecture supports plugin-based algor The runtime behavior is controlled through a YAML-based profile. Below is a sample configuration that enables verbose logging, targets a simulated difficulty of `0x1d00ffff`, and activates the OpenCL backend for GPU acceleration: backend: \"opencl\" Once the profile is prepared, the compute engine can be launched via terminal. The example below demonstrates a standard invocation with explicit overrides for rapid prototyping: Flags available include `--duration` (seconds), `--no-gpu` to force CPU-only mode, `--output-path` for telemetry dumps, and `--dry-run` to validate configuration without executing the compute loop. The engine will output real-time hashrate, accepted shares simulation, and per-thread utilization ratios. All platforms support CPU backends. GPU acceleration is limited to ",
@@ -33738,7 +33727,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -35985,7 +35974,7 @@
     "gh:1479026491": {
       "title": "kitewright-dev/qomero",
       "seen": "2026-12-02T14:15:49+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/kitewright-dev/qomero",
       "links": {},
       "body": "kitewright-dev/qomero Qomero (QMR): experimental CPU-mineable privacy coin. Monero fork, RandomX, fair launch, mobile-first. Pre-launch.",
@@ -36178,7 +36167,7 @@
     "gh:1365890202": {
       "title": "alextitonis/fly.ai",
       "seen": "2026-12-02T14:15:49+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/alextitonis/fly.ai",
       "links": {
         "pool": "https://flyai-bridge.fly.dev/"
@@ -37233,7 +37222,7 @@
     "gh:1481025505": {
       "title": "nember-coin/nember",
       "seen": "2026-12-02T18:40:45+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/nember-coin/nember",
       "links": {},
       "body": "nember-coin/nember Nember (NEMB) node and wallet: a GPU-mineable proof-of-work coin for old graphics cards. Fair launch, no premine. Nember (NEMB) is a GPU-mineable proof-of-work coin built for the graphics cards people almost threw away. Old cards, warm homes: the electricity you spend mining the rest of the time. Fair launch, zero premine: every single coin is mined — by **Mainnet.** The Nember main network started on **2 December 2026**. The genesis | | Mainnet | | 1 | Own chain parameters: names, ports, network magic, address prefix, genesis blocks; assets disabled | done | | 2 | Testnet mining with unmodified KawPow | done | | 5 | Mainnet | started 2 December 2026 | - **Fair launch.** No premine, no presale, no developer fee, no hidden fees, no secret mining before a public start. - **Old cards welcome.** The mining algorithm is tuned so GTX 10-series and A community mining project for people who like old hardware, warm rooms and Most GPU coins chase the newest, biggest cards. Nember goes the other way: it is mine through CUDA; AMD cards through OpenCL, which is still in beta (see the mining will practically never find a block. On a small network it does, and energy spent mining is not wasted — it becomes room heat. That is true for any GPU mining — Nember simply takes it seriously. (`getblocktemplate`, `submitblock`, `getblockchaininfo`, wallet RPCs). Assets",
@@ -37346,7 +37335,7 @@
     "gh:1481025591": {
       "title": "nember-coin/nember-miner",
       "seen": "2026-12-02T18:40:45+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/nember-coin/nember-miner",
       "links": {},
       "body": "nember-coin/nember-miner Nember miner: EmberPow GPU miner (CUDA and OpenCL) for the Nember network, based on kawpowminer. This is the GPU miner for **Nember (NEMB)**. It mines **EmberPow**, Nember's NVIDIA cards mine through CUDA, AMD cards through OpenCL (beta). > the included `start-mining.bat` / `start-mining.sh` already use the new one. - **`--gpu-load N`** (10 to 100, default 100): the GPU computes about N% of proportion: `--gpu-load 70` gives about 70% of the hashrate and heat. A new job from the pool still starts at once. Works with NVIDIA (CUDA) and AMD (OpenCL) cards. nember-miner -P stratum+tcp://<your N address>.rig1@pool.nember.org:6364 --gpu-load 70 The included `start-mining.bat` / `start-mining.sh` ask for it during setup mining at 100%. - **`--tstop T --tstart S`**: pause mining when the GPU reaches T °C and this way, so you get more hashes per watt than with `--gpu-load`. The limit yellow notice with the download page; mining continues either way. It only > kawpow miner with OpenCL, CUDA and stratum support **kawpowminer** is an ProgPoW GPU mining worker: with kawpowminer you can mine Ravencoin, which relies on an ProgPoW-based Proof of Work thus including Ethereum ProgPoW and others. This is the actively maintained version of kawpowminer. It originates from the [ethminer](https://github.com/ethereum-mining/ethminer) project. Check the original [ProgPoW](https://github.com/ifdefelse/progpow) implementation and [EIP-1057](https://eips.ethereum.org/EIPS/eip-1057) for specification. * OpenCL mining * Nvidia CUDA mining * on-GPU DAG generation (no more DAG files on disk) * stratum mining without proxy * OpenCL devices picking If you have trouble with missing .dll or CUDA errors, [please install the latest version of CUDA drivers](https://developer.nvidia.com/cuda-downloads) or report to project maintainers. The **nember-miner** is a command line program. This means you launch ",
@@ -37540,10 +37529,10 @@
     "gh:1301775660": {
       "title": "dwespl/axehub-miner",
       "seen": "2026-12-02T19:05:47+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/dwespl/axehub-miner",
       "links": {},
-      "body": "dwespl/axehub-miner Fast multi-backend solo miner for whirlpool (CapStash), bc3hash (BitcoinIII), qpow (Quantus), poscan (Numen) and rgrpow01 (RIGOR) in one binary. Runs on NVIDIA (CUDA), AMD (OpenCL/Vulkan), Intel & other GPUs (Vulkan) or CPU, on Windows, Linux, Hive OS and Docker. Live TUI + HTTP status, bit-exact self-test, built-in tuner, 1% disclosed dev fee. ![GPU backends](https://img.shields.io/badge/GPU-CUDA%20%7C%20OpenCL%20%7C%20Vulkan%20%7C%20CPU-3fd07a) A fast multi-backend **solo miner** for nine proof-of-work algorithms from one binary: - **Numen** — poscan (`--algo poscan`; NVIDIA via CUDA, AMD via OpenCL on Linux) - **RIGOR** — rgrpow01 (`--algo rgrpow01`; NVIDIA via CUDA, AMD via OpenCL or Vulkan) - **NEB** — nebhash (`--algo nebhash`; NVIDIA via CUDA, AMD via OpenCL on Linux) - **Proxima (PROX)** — blake2b-256z (`--algo blake2b-256z`; NVIDIA via CUDA, AMD via OpenCL on Linux) - **Mercatura (MCA)** — mercahash (`--algo mercahash`, or `mca`; NVIDIA via CUDA, AMD via OpenCL on Linux) It mines on NVIDIA (CUDA), AMD (OpenCL or Vulkan), Intel & other GPUs (Vulkan), or CPU (x86-64), on **Windows, Linux and Hive OS**. Live TUI + HTTP status, bit-exact GPU==CPU self-test, - **Four backends in one binary:** CUDA, OpenCL, Vulkan and CPU. `--list-algos` prints sha3-256t and qpow run on any backend; bc3hash on NVIDIA (CUDA), other GPUs (OpenCL) and the CPU; poscan, nebhash, blake2b-256z and mercahash on NVIDIA (CUDA) and AMD (OpenCL, Linux) only; rgrpow01 on NVIDIA (CUDA) and AMD (OpenCL or Vulkan). - **Live control while mining:** a keyboard panel and a built-in HTTP page — pause per - **Correctness check:** `--selftest` proves every GPU kernel bit-exact against a CPU | Windows x64 | `axehub-miner-v2.3.1-windows-x64.zip` | CUDA · OpenCL · Vulkan · CPU | | Linux x64 — NVIDIA and CPU | `axehub-miner-v2.3.1-linux-x64.tar.gz` | CUDA · OpenCL · Vulkan · CPU | | Linux x64 — AMD | `axehub-miner-v2.3.1-linux-x64-amd.tar.gz` | CUDA · OpenCL · Vulkan · CPU, with the AMD OpenCL runtime for bc3hash, qpow, poscan, rgrpow01, nebhash, blake2b-256z and mercahash | | Hive OS     | `axehub-miner-2.3.1.tar.gz` | CUDA · OpenCL · Vulkan · CPU ",
+      "body": "dwespl/axehub-miner Fast multi-backend solo miner for whirlpool (CapStash), bc3hash (BitcoinIII), qpow (Quantus), poscan (Numen) and rgrpow01 (RIGOR) in one binary. Runs on NVIDIA (CUDA), AMD (OpenCL/Vulkan), Intel & other GPUs (Vulkan) or CPU, on Windows, Linux, Hive OS and Docker. Live TUI + HTTP status, bit-exact self-test, built-in tuner, 1% disclosed dev fee.",
       "discovery_readme": {
         "checked_at": "2026-12-05T20:25:49.688583+00:00",
         "status": "ok",
@@ -39485,7 +39474,7 @@
     "btt:5601579": {
       "title": "[ANN] Electrum-FLUX � Independent Flux Wallet",
       "seen": "2026-12-02T20:46:03+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601579.0",
       "links": {},
       "body": "[ANN] Electrum-FLUX � Independent Flux Wallet",
@@ -39572,7 +39561,7 @@
     "btt:5601559": {
       "title": "[ANN][TESTNET] Veylith Alpha - Pure Rust Post-Quantum Privacy L1",
       "seen": "2026-12-02T20:46:03+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601559.0",
       "links": {},
       "body": "[ANN][TESTNET] Veylith Alpha - Pure Rust Post-Quantum Privacy L1",
@@ -40228,7 +40217,7 @@
     "btt:5601603": {
       "title": "[ANN] BTC Native2 (BTCN2) V4.1 | Wallet, Downloads & Mining",
       "seen": "2026-12-02T23:16:01+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601603.0",
       "links": {},
       "body": "[ANN] BTC Native2 (BTCN2) V4.1 | Wallet, Downloads & Mining",
@@ -40876,7 +40865,7 @@
     "gh:1477149290": {
       "title": "razorwill-cmd/learning-with-ai",
       "seen": "2026-12-03T00:30:45+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/razorwill-cmd/learning-with-ai",
       "links": {},
       "body": "razorwill-cmd/learning-with-ai Self-hosted AI learning platform: turn any topic, PDF, URL, or YouTube video into an interactive course with diagrams, spaced review, a knowledge map, and local voices. - **3D Flashcards Studio, 5-Min Sprint & Streak Freezes:** Study with perspective-flipping **3D Flashcards** (Cram mode, shuffle, reverse, audio read-aloud, CSV import/export), launch a curated **5-Minute Study Sprint** from your Dashboard anytime, and stay motivated without burnout using **2 weekly Streak Freezes**. - **Adaptive AI Teacher & Interactive Labs:** Miss a quiz question or hit a weak spot? The AI diagnoses the misconception with a fresh analogy and check question — and every lesson can launch sandboxed, CSP-hardened **Interactive Simulation Labs** alongside live browser Python & JavaScript. - **100% yours:** Self-hosted with Docker (`amd64` & `arm64`), works with **Claude, OpenAI, Gemini, or local Ollama**, plus optional **offline Kokoro natural voices** (CPU or NVIDIA GPU). | **Visual learning &amp; live code** — web-checked sources, live Mermaid diagrams, Wikipedia figures, YouTube embeds &amp; **sandboxed Python/JS runner** | **Socratic Mock Interview (\"Grill me\")** + **Two-Way Voice Tutor**, **Exam-mode module tests**, and **Spoken Teach it back** | **Public Proof-of-Work Portfolio**, verifiable **Official Transcripts**, **Printable Course Books** (PDF) &amp; course export/import | | **Listen aloud** with 13 offline Kokoro voices (CPU or NVIDIA GPU) or device speech | **Unified Today's Review, Flashcards &amp; Anki CSV** — keyboard-driven queue + highlights &amp; notes | **OIDC / SSO Login** (Authentik, Authelia, Pocket ID, Google), **Installable PWA &amp; Offline Study Mode** (courses, flashcards &amp; notes), encrypted keys &amp; AI spend charts | **Listen**, **Two-Way Voice Tutor**, and **2-Host Audio Overview Podcasts** (defaulting to **Puck & Bella**, with customizable host pickers and MP3/WAV export) are powered by 13 natural English voices (9 Ame",
@@ -41723,7 +41712,7 @@
     "gh:1481500277": {
       "title": "SolzinChain/solzin-chain",
       "seen": "2026-12-03T02:35:58+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/SolzinChain/solzin-chain",
       "links": {},
       "body": "SolzinChain/solzin-chain An independent, decentralized Proof-of-Work blockchain focused on security, high performance, low transaction fees, and reliable peer-to-peer networking. **An independent, decentralized Proof-of-Work blockchain focused on security, performance, and reliable peer-to-peer networking.** SOLZIN is an independent blockchain project being developed with Rust. Its long-term goal is to provide a decentralized network with secure transaction processing, efficient execution, low practical fees, and permissionless participation. The project is not production-ready. A public mainnet is not currently available. - Independent blockchain network with its own chain identity. - Proof-of-Work consensus and full-node validation. - Blockchain data structures, ledger, and chain validation. - Proof-of-Work mining and difficulty adjustment. - Genesis configuration and supply-limit enforcement. - **Consensus:** Proof of Work",
@@ -41820,7 +41809,7 @@
     "gh:1481543306": {
       "title": "gourdesfinance/gourdes-miner",
       "seen": "2026-12-03T03:00:46+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/gourdesfinance/gourdes-miner",
       "links": {
         "website": "https://gourdes.finance"
@@ -43078,7 +43067,7 @@
     "gh:1341713287": {
       "title": "Mercatura-Core/Mercatura-Core",
       "seen": "2026-12-03T10:05:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/Mercatura-Core/Mercatura-Core",
       "links": {
         "explorer": "https://img.shields.io/badge/Consensus-Proof_of_Work-DAA520"
@@ -43178,7 +43167,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -44984,7 +44973,7 @@
     "gh:1481974962": {
       "title": "AbdelStark/oboro",
       "seen": "2026-12-03T17:05:47+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/AbdelStark/oboro",
       "links": {},
       "body": "AbdelStark/oboro Oboro (朧): Single-pass 2^-128 PQ-QROM zero-knowledge inference prover for dense & frontier MoE LLMs Repository status: `v0.1.0` reference Rust workspace (zero external network dependencies). Field arithmetic (`M31`, `CM31`, `QM31`, `12-M31`, `16-M31`), non-`Clone` `SHA-512` Fiat-Shamir transcripts, `Policy 3 D/3` Circle-Ligerito openings, `MaskLedger` `Stele-U(X) + PSC(Y)` single-pass `Digit-RLC` linear contraction proofs (`oboro-prover` and `oboro-verifier`), active-expert MoE/iRoPE planners, `.obm`/`.obp` wire codecs, CPU reference Tensor Core/lazy-`M31` emulators, and constructive negative  On a Linux Hopper host, the optional `cuda` feature executes signed weight contractions for 12-M31 and 16-M31, canonical M31 dot products, batched standard Circle transforms, and salted SHA-512 leaf and parent hashing. The public single-matrix prover can select this backend for its weight contraction. For that single-matrix backend the host executes sumcheck, PCS and verification. The full-model public BF16 issuer also uses Hopper for Circle transforms and salted Merkle hashing. A separate CPU p For Llama 3.1 8B, the CUDA issuer proves all 32 blocks and the vocabulary head. The public greedy-continuation path starts with BOS + Hello and supports 7 or 31 generated tokens. The CPU verifier checks the embedding at each position, shares one recursive opening per registered tile across the request, checks each causal predecessor and requires each nonfinal reply token to be the next graph input. After accepting a continuation, the verifier can export an authenticated KV checkpoint at 8 or 16  In the public fixture generator, `oboro prove --weights OUT.obm --out OUT.obp` treats both paths as **outputs**. The generator stages the verified artifacts before replacing each destination file. It publishes the optional statement last. Each rename is atomic within its destination directory. Th",
@@ -45178,7 +45167,7 @@
     "gh:1482158162": {
       "title": "bahattinyunus/sirketsiz-cag-mimarisi",
       "seen": "2026-12-03T17:05:47+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/bahattinyunus/sirketsiz-cag-mimarisi",
       "links": {},
       "body": "bahattinyunus/sirketsiz-cag-mimarisi  Tribe --> Trust[\"trust_graph/ (Proof-of-Work + EigenTrust + Game Theory)\"] - **Edge-AI Köprüsü ([`edge_bridge.py`](orchestration/edge_bridge.py)):** Yerel donanım algılama (CPU/RAM/CUDA/Jetson/eBPF) ile `Ollama`, OpenAI uyumlu yerel sunucular ve çevrimdışı Edge simülatörü adaptörleri. - **Self-Healing Loop ([`self_healing.py`](orchestration/self_healing.py)) & eBPF Watchdog ([`ebpf_watchdog.bpf.c`](orchestration/native/ebpf_watchdog.bpf.c)):** CUDA veya ağ/çekirdek seviyesinde çöken otonom süreçleri (Agent Node) eBPF tabanlı ringbuf izleme yapısıyla tespit edip üstel geri çekilme ile yeniden başlatan (veya kronik arızada karantinaya alan) otonom iyileşme döngüsü. - **Kriptografik Kimlik & İş Kanıtı ([`identity.py`](trust_graph/identity.py), [`proof_of_work.py`](trust_graph/proof_of_work.py)):** Ed25519 egemen kimlik (`did:sovereign:...`), SHA-256 hashcash iş kanıtı ve kurcalamaya karşı korumalı zincirleme onay defteri (`AttestationLedger`). - **Gerçek Git Commit PoW Madencisi ([`git_miner.py`](trust_graph/git_miner.py)):** Doğrudan yerel Git geçmişindeki gerçek commit'lerden ve diff büyüklüklerinden imzalı `WorkProof` üreten madenci. - **EigenTrust İtibar Motoru ([`reputation.py`](trust_graph/reputation.py)):** Yalnızca doğrulanmış Proof-of-Work temelli ön-güvene dayanan iteratif EigenTrust algoritması. # Post-HR Güven Ağı (Proof-of-Work + EigenTrust + Freerider/Sybil denetimi): # Bilişsel Orkestrasyon & CUDA/eBPF Self-Healing döngüsü: # Gerçek Git commit geçmişinden kriptografik Proof-of-Work üret: - [x] **V1.0-Alpha — Egemen Düğüm Altyapısı:** X25519+AES-256-GCM şifreli kanal, geçişli Gossip eş keşfi, gerçek Git PoW madencisi, şifreli Ed25519 kasa, SQLite kalıcı defter ve canlı Web Komuta Merkezi (`dashboard/`).",
@@ -45846,7 +45835,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -46013,7 +46002,7 @@
     "gh:1473055807": {
       "title": "MinervaQuantum/minerva",
       "seen": "2026-12-03T20:55:56+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/MinervaQuantum/minerva",
       "links": {
         "website": "https://minervachain.org/token/"
@@ -46318,7 +46307,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -46464,7 +46453,7 @@
     "btt:5601705": {
       "title": "[ANN][KAOS] Kaos - A Post-Quantum Electronic Cash",
       "seen": "2026-12-03T22:10:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601705.0",
       "links": {},
       "body": "[ANN][KAOS] Kaos - A Post-Quantum Electronic Cash",
@@ -46638,7 +46627,7 @@
     "btt:5600546": {
       "title": "OpalBit: a CPU-first, solo-mining coin in testing (introduction)",
       "seen": "2026-12-03T22:10:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5600546.0",
       "links": {},
       "body": "OpalBit: a CPU-first, solo-mining coin in testing (introduction)",
@@ -46725,7 +46714,7 @@
     "gh:1482467849": {
       "title": "qubiqoin/qubiqoin",
       "seen": "2026-12-03T22:35:45+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/qubiqoin/qubiqoin",
       "links": {
         "wallet": "https://qubiqoin.com"
@@ -46771,17 +46760,6 @@
       "rpc_progress": {},
       "coin_class": "coin_candidate",
       "coin_reason": "gpu_pow_coin_claim",
-      "website_research": {
-        "source_url": "https://qubiqoin.com",
-        "status": "developer_claims",
-        "launch_date": null,
-        "launch_utc": null,
-        "algorithm": "SHA-256",
-        "block_reward": null,
-        "pool_fee_percent": null,
-        "quotes": [],
-        "checked_at": "2026-12-06T20:45:45.475319+00:00"
-      },
       "mining_readiness": {
         "stage": "announcement_only",
         "label": "Только анонс или код проекта",
@@ -46836,7 +46814,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -48013,7 +47991,7 @@
     "btt:5601714": {
       "title": "[PRE-ANN] TOSUS: Fair launch chain for the Post-Quantum Era from scratch",
       "seen": "2026-12-04T04:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601714.0",
       "links": {},
       "body": "[PRE-ANN] TOSUS: Fair launch chain for the Post-Quantum Era from scratch",
@@ -48187,7 +48165,7 @@
     "btt:5601717": {
       "title": "[ANN] z0 | Post-Quantum Privacy | Native ZK | 3-Algorithm PoW | PoS Finality",
       "seen": "2026-12-04T04:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601717.0",
       "links": {},
       "body": "[ANN] z0 | Post-Quantum Privacy | Native ZK | 3-Algorithm PoW | PoS Finality",
@@ -49767,7 +49745,7 @@
     "gh:1319094884": {
       "title": "crowdedconfusion/Myelith",
       "seen": "2026-12-04T11:40:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/crowdedconfusion/Myelith",
       "links": {},
       "body": "crowdedconfusion/Myelith The blockchain that thinks. Zero floats, zero trust, one bit-exact answer on every node. Netzwerk sichert, betreibt ein großes agentisches Sprachmodell. Kein verbranntes Krypto- Spielchen (Proof-of-Work), sondern Inferenz, die jemand gebrauchen kann, und zwar **nachprüfbar**: Weil sie vollständig ganzzahlig läuft, liefern unabhängige Knoten bitgleiche Ergebnisse. dieser Arbeit: eine unnütze Zahl, die außerhalb der Blockchain niemand gebrauchen kann. Myelith setzt diese Energie in Inferenz um, die jemand bestellt und bezahlt! | [TOKENOMICS](TOKENOMICS/README/README.md) | **Weitgehend gebaut, und durchweg ganzzahlig.** Prägung, Verteilung, Credit-Preisbildung, Stake nach Kapazität, gestaffeltes Slashing über eine Verstoßhistorie, Anlaufphase, Genesis, Burn-Deckel je Adresse. „Kein Vorverkauf\" wird nicht geprüft, sondern **durch die Arbeitsweise der Funktion durchgesetzt**: Sie nimmt Arbeitsnachweise und sonst nichts. Jede Zahl des Papiers steht als Test | 1. **Hardwareunterstützung für CUDA und ROCm.** Heute läuft der 3. **Produktiver Genesis mit Validator-Registrierung.** Schaltet die 4. **Externes Kryptografie-Review.** Vor dem Mainnet, versteht sich. kommerzielle Teilnahme am Myelith-Netzwerk (Mining, Validierung, Gateways,",
@@ -49865,7 +49843,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -50393,7 +50371,7 @@
     "gh:1380401842": {
       "title": "koppensb/ai-stack",
       "seen": "2026-12-04T12:55:46+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/koppensb/ai-stack",
       "links": {},
       "body": "koppensb/ai-stack  # AMD GPU Passthrough on Proxmox with Ubuntu VM and AI Stack > This guide covers AMD GPU passthrough on Proxmox VE for an Ubuntu virtual > Ollama is optional and is only used as a separate GPU smoke test. - AMD GPU ## Identify GPU Hardware IDs > Replace the IDs with those of your GPU. GPU to a different PCIe slot. Do not bypass IOMMU isolation without first - Choose the GPU PCI address (e.g. `03:00.0`) The automated installer can prepare the host GPU driver on Ubuntu 26.04 with VM after configuring GPU passthrough: sudo bash /path/to/ai-stack/install_ai_stack.sh --host 192.168.1.50 --install-gpu-driver remain in the Docker images. Select another supported release with `--gpu-driver-series 31.70` interactive installer asks before installing missing GPU packages. For the exact GPU allowlist, prerequisites, restart behavior and limitations, see [optional host GPU installation](INSTALL.md#optional-host-gpu-driver-installation). For manual non-root host GPU access, add the intended user to `render` and `video` If the AMD driver is already installed and `rocminfo` detects the GPU, builds llama.cpp with the selected GPU backend and ComfyUI with ROCm, downloads The override references GPU and llama.cpp build parameters from `.env`. Both # Optional: Test the GPU with Ollama Ollama is not used by the Compose stack. Install it only if a separate GPU Stop Ollama after the test so that it does not reserve GPU memory needed by ### Select Models and GPU Settings available locally, but enter GPU memory only when requested. The first inference in `.env` to choose Small's context in tokens (default 32,768 on CPU and GPU). from `.env.example` during updates. Then, on the GPU host in the deployment investigating Open WebUI. Runtime verification requires the deployed GPU host. GPU allocatio",
@@ -50583,7 +50561,7 @@
     "gh:1477541933": {
       "title": "wam-coin/wamcore",
       "seen": "2026-12-04T14:10:46+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/wam-coin/wamcore",
       "links": {},
       "body": "wam-coin/wamcore A Bitcoin Core v28.1 fork with RandomX proof of work. 22,000,000 cap, two-minute blocks, CPU-mineable. Mainnet 15 September 2026.wamcoin.org **A CPU-mineable proof-of-work currency with a hard 22,000,000 cap.** RandomX proof of work · DarkGravityWave v3 · 2-minute blocks · consensus-enforced 5% treasury pow.cpp                  DarkGravityWave v3 crypto/randomx_hash.cpp  RandomX PoW, key rotation, VM pooling chainparams.cpp          network identity, genesis, address prefixes genesis/ genesis_generator.py     mine the genesis block test_serialization.py    proves the serializer by reproducing Bitcoin's genesis pool/                    stratum mining pool (Node.js) + live pool dashboard **Mainnet is live since 2026-09-15 00:00 UTC. The testnet still runs.** | Mainnet genesis | mined and committed — `d8d3debe…` | | Founder reserve | fully time-locked; nothing spendable at launch | - **[docs/LAUNCH_CHECKLIST.md](docs/LAUNCH_CHECKLIST.md)** — the irreversible steps. - **[docs/LAUNCH_DAY.md](docs/LAUNCH_DAY.md)** — the order things happen in on 15 September, and where the point of no return is. Regtest works immediately and needs no founder key. For mainnet, see [Launching a real chain](#launching-a-real-chain) below — there are three steps that only python3 genesis/test_serialization.py Rebuilds **Bitcoin's real genesis block** with WAM's serializer and checks the resulting hashes per version byte to prove that mainnet addresses *always* start with `W`. | **Public mining** | **19,250,000 WAM — 87.50%** | | Founder reserve | 2,000,000 WAM (9.09%) — **locked 5 years, on-chain, none of it liquid at launch** <!-- wam:quote-line --> | | Launch | 2026-09-15 00:00 UTC | mining allocation exactly: Founder reserve   2,000,000 WAM   5 tranches, NONE liquid at launch. The vesting locks are **bare CLTV scripts in the genesis block**, not P2SH — the unlock date is readable straight out of block 0 (`wam-cli getblock <genesis>",
@@ -50953,7 +50931,7 @@
     "pool:2026-12-04:2": {
       "title": "Launched Zephyr Protocol (ZEPH, rx/0 ) at zep.pool-pay.com ; no new poolpayminer algorithm needed — Zephyr's RandomX is genuinely stock (same core Mon",
       "seen": "2026-12-04T14:10:46+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched Zephyr Protocol (ZEPH, rx/0 ) at zep.pool-pay.com ; no new poolpayminer algorithm needed — Zephyr's RandomX is genuinely stock (same core Monero uses, independently verified byte-for-byte against real historical blocks both before and after its v11 hardfork, plus a real submit_block round-trip test and a real poolpayminer mining session with accepte",
@@ -51040,7 +51018,7 @@
     "btt:5601754": {
       "title": "[ANN] TrapCoin (TRAP) | RandomX CPU mining | Fair launch, no premine",
       "seen": "2026-12-04T14:35:48+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601754.0",
       "links": {},
       "body": "[ANN] TrapCoin (TRAP) | RandomX CPU mining | Fair launch, no premine",
@@ -51224,7 +51202,7 @@
     "gh:1482737772": {
       "title": "unsolvableqntm/unsolvable",
       "seen": "2026-12-04T15:25:48+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/unsolvableqntm/unsolvable",
       "links": {
         "wallet": "https://unsolvablequantum.com"
@@ -51708,7 +51686,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -51865,7 +51843,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -51924,12 +51902,12 @@
     "gh:1456951503": {
       "title": "staccDOTsol/qwencoin",
       "seen": "2026-12-04T16:15:49+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/staccDOTsol/qwencoin",
       "links": {},
       "body": "staccDOTsol/qwencoin  > **Research & Candor Notice:** Qwencoin is experimental, unaudited open-source research software running on a small-scale beta network: **not an investment, financial promotion, or guarantee of price, liquidity, yield, or returns**. Explicit cryptographic non-claims: a valid QWork/1 hash proves the weight-table work output (not which GPU ran chat); valid signatures do not prove distinct human operators; public addresses do not prove real-world identity. A Bitcoin-derived chain whose hash function and proof of work are a language model's weights, with ordinals and a stake-slashing identity graph on top, plus a chat model that computes the chain's SHA-256 natively inside its own token stream. - **Universal Baker, `birth-image` & Multi-Model Ecosystem (`bake/`, `ergo/birth-image/`, `ergo/pay4vwork/`, `ergo/local-runner/`, `ecosystem/`):** `bake/qwencoin_bake.py` bakes the unified 252-tensor circuit shard and 60-tool `minja`-safe template across 8 dialects; `ergo/birth-image/` links bidirectionally with [staccDOTsol/birth-image-agent](https://github.com/staccDOTsol/birth-image-agent) and [staccDOTsol/birth-image-runtime](https://github.com/staccDOTsol/birth-image-runtime) for weight-re - **Verification boundary:** Deterministic circuit tests (`53/53` SHA-256 + `4/4` ablations, `3/3` QWork golden + ablation, lossless `qwork.bin` round-trip, `16/16` `aichat.fyi` tables, Jinja2 template parity, and bridge self-tests) passed locally; end-to-end 1.1T MoE generation requires multi-GPU H200/B200/MI325X hardware and was not executed locally (upstream weights are unmodified). - **Pay4Inference `p4i/v2` Consensus Cockpit (`ergo/pay4vwork/`, live at [aichat.fyi/infer](https://aichat.fyi/infer) & [staccs/pay4inference Space](https://huggingface.co/spaces/staccs/pay4inference)):** Dual",
       "discovery_readme": {
-        "checked_at": "2026-12-06T20:45:45.475319+00:00",
+        "checked_at": "2026-12-06T20:56:33.209298+00:00",
         "status": "ok",
         "text": "> **Research & Candor Notice:** Qwencoin is experimental, unaudited open-source research software running on a small-scale beta network: **not an investment, financial promotion, or guarantee of price, liquidity, yield, or returns**. Explicit cryptographic non-claims: a valid QWork/1 hash proves the weight-table work output (not which GPU ran chat); valid signatures do not prove distinct human operators; public addresses do not prove real-world identity. A Bitcoin-derived chain whose hash function and proof of work are a language model's weights, with ordinals and a stake-slashing identity graph on top, plus a chat model that computes the chain's SHA-256 natively inside its own token stream. - **Universal Baker, `birth-image` & Multi-Model Ecosystem (`bake/`, `ergo/birth-image/`, `ergo/pay4vwork/`, `ergo/local-runner/`, `ecosystem/`):** `bake/qwencoin_bake.py` bakes the unified 252-tensor circuit shard and 60-tool `minja`-safe template across 8 dialects; `ergo/birth-image/` links bidirectionally with [staccDOTsol/birth-image-agent](https://github.com/staccDOTsol/birth-image-agent) and [staccDOTsol/birth-image-runtime](https://github.com/staccDOTsol/birth-image-runtime) for weight-re - **Verification boundary:** Deterministic circuit tests (`53/53` SHA-256 + `4/4` ablations, `3/3` QWork golden + ablation, lossless `qwork.bin` round-trip, `16/16` `aichat.fyi` tables, Jinja2 template parity, and bridge self-tests) passed locally; end-to-end 1.1T MoE generation requires multi-GPU H200/B200/MI325X hardware and was not executed locally (upstream weights are unmodified). - **Pay4Inference `p4i/v2` Consensus Cockpit (`ergo/pay4vwork/`, live at [aichat.fyi/infer](https://aichat.fyi/infer) & [staccs/pay4inference Space](https://huggingface.co/spaces/staccs/pay4inference)):** Dual"
       },
@@ -51947,10 +51925,10 @@
         "launch_claim_date": null,
         "publication_utc": "2026-11-13T18:21+00:00",
         "repo_created_utc": "2026-11-13T18:21+00:00",
-        "repo_updated_utc": "2026-12-06T20:44+00:00"
+        "repo_updated_utc": "2026-12-06T20:54+00:00"
       },
       "repo_created": "2026-11-13T18:21:40Z",
-      "repo_updated": "2026-12-06T20:44:44Z",
+      "repo_updated": "2026-12-06T20:54:37Z",
       "github": {
         "name": "staccDOTsol/qwencoin",
         "stars": 0,
@@ -52307,7 +52285,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -52664,7 +52642,7 @@
     "gh:1348784754": {
       "title": "benxy031/Gap_miner_v2",
       "seen": "2026-12-04T17:35:50+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/benxy031/Gap_miner_v2",
       "links": {},
       "body": "benxy031/Gap_miner_v2 ",
@@ -52760,7 +52738,7 @@
     "gh:1483863372": {
       "title": "Byhas/BTC-mining-development-with-AI",
       "seen": "2026-12-04T18:25:46+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/Byhas/BTC-mining-development-with-AI",
       "links": {},
       "body": "Byhas/BTC-mining-development-with-AI  # BTC Mining Development with AI Research lab for SHA-256d proof of work, CPU/GPU benchmarking and statistical testing of AI heuristics. Educational prototype, not a mainnet miner or a promise of profit. Roadmap: validated Bitcoin headers, CUDA implementation, reproducible benchmarks, randomized controls and energy efficiency.",
@@ -52857,7 +52835,7 @@
     "gh:1483884352": {
       "title": "sealnetchain/sealnet-wallet",
       "seen": "2026-12-04T18:50:45+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/sealnetchain/sealnet-wallet",
       "links": {},
       "body": "sealnetchain/sealnet-wallet Official non-custodial SealNet ($SLNT) wallet and 1-click KAWPOW GPU mining cockpit for desktop & mobile. Official **100% non-custodial wallet** and **1-click KAWPOW GPU mining cockpit** for **SealNet (`$SLNT`)** and **SealGold (`SEALGOLD`)**. Built with Tauri v2, Rust, and React, SealNet Cockpit enables everyday PC and gaming GPU owners to secure their keys locally, monitor live blockchain telemetry, and mine `$SLNT` on the official SealNet Mainnet without command-line configuration. * **1-Click KAWPOW GPU Mining:** Automatic GPU detection with integrated support for **NVIDIA (`Rigel`)** and **AMD (`TeamRedMiner` / `BzMiner`)**, featuring **Eco**, **Balanced**, and **Max** power profiles. * **Official Mining Pool:** `stratum+tcp://pool.sealnetchain.tech:3333` * **Core Blockchain Node (`sealnetd`):** [sealnetchain/sealnet-core](https://github.com/sealnetchain/sealnet-core) * **v1.0.0 (Current):** Windows x64 Desktop Wallet & 1-Click KAWPOW Mining Cockpit",
@@ -52955,7 +52933,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -53010,7 +52988,7 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "last_repo_check": "2026-12-06T20:45:45+00:00"
+      "last_repo_check": "2026-12-06T20:56:33+00:00"
     },
     "gh:1380588565": {
       "title": "zachmanson/pqweight",
@@ -53399,14 +53377,14 @@
     "gh:1483917123": {
       "title": "aictbnetwork-arch/CTB-Core",
       "seen": "2026-12-04T19:40:49+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/aictbnetwork-arch/CTB-Core",
       "links": {
         "website": "https://golddtrader.com/ctbnetwork/mining/"
       },
       "body": "aictbnetwork-arch/CTB-Core Independent Layer 1 blockchain project. TITAN security architecture. Proof of Work. Founded by Nexus.Zero. CTB is a pre-mainnet independent Layer 1 blockchain project. This repository contains its initial public design documents, a supply arithmetic reference and an experimental local proof-of-work block validator. It is not a production blockchain or wallet. | Consensus | Proof of Work | | Mining candidate | RandomX | | PoW allocation | 55,000,000 CTB | | Mainnet target | 17 June 2027, subject to readiness and security review | - Existing Pioneer program: off-chain reward accounting, not blockchain mining. - Development roadmap: CTB Core, TITAN, wallet, testnet, independent audit, migration and mainnet. Core development has begun with a local-only prototype; the full network, RandomX, transfers and mainnet are not delivered. Project website: https://golddtrader.com/ctbnetwork/mining/ - [Native mining design](specs/CTB-0002-mining.md) - [Mainnet readiness](docs/MAINNET-CHECKLIST.md) [Local proof-of-work prototype](devnet/README.md): real hash search and local subsidy-only block validation using a temporary SHA-256d development backend. No real-value coins or network deployment.",
       "discovery_readme": {
-        "checked_at": "2026-12-05T20:50:45.144520+00:00",
+        "checked_at": "2026-12-06T20:56:33.209298+00:00",
         "status": "ok",
         "text": "CTB is a pre-mainnet independent Layer 1 blockchain project. This repository contains its initial public design documents, a supply arithmetic reference and an experimental local proof-of-work block validator. It is not a production blockchain or wallet. | Consensus | Proof of Work | | Mining candidate | RandomX | | PoW allocation | 55,000,000 CTB | | Mainnet target | 17 June 2027, subject to readiness and security review | - Existing Pioneer program: off-chain reward accounting, not blockchain mining. - Development roadmap: CTB Core, TITAN, wallet, testnet, independent audit, migration and mainnet. Core development has begun with a local-only prototype; the full network, RandomX, transfers and mainnet are not delivered. Project website: https://golddtrader.com/ctbnetwork/mining/ - [Native mining design](specs/CTB-0002-mining.md) - [Mainnet readiness](docs/MAINNET-CHECKLIST.md) [Local proof-of-work prototype](devnet/README.md): real hash search and local subsidy-only block validation using a temporary SHA-256d development backend. No real-value coins or network deployment."
       },
@@ -53785,7 +53763,7 @@
     "btt:5575617": {
       "title": "[ANN] Q-BitX (QBX) � Quantum PoW Blockchain | Windows x64 binary",
       "seen": "2026-12-04T21:45:52+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5575617.0",
       "links": {},
       "body": "[ANN] Q-BitX (QBX) � Quantum PoW Blockchain | Windows x64 binary",
@@ -53872,7 +53850,7 @@
     "btt:5601777": {
       "title": "Altexchange.online --- No fee. No exit scam. No false promises. No trade bots.",
       "seen": "2026-12-04T21:45:52+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601777.0",
       "links": {},
       "body": "Altexchange.online --- No fee. No exit scam. No false promises. No trade bots.",
@@ -54244,7 +54222,7 @@
     "btt:5601792": {
       "title": "[ANN][LBUD] Lousbud Coin | The Qu�bec coin | KawPoW | 1% PPLNS pool | Solana bri",
       "seen": "2026-12-04T23:57:24+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601792.0",
       "links": {},
       "body": "[ANN][LBUD] Lousbud Coin | The Qu�bec coin | KawPoW | 1% PPLNS pool | Solana bri",
@@ -54336,7 +54314,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -55614,7 +55592,7 @@
     "btt:5601806": {
       "title": "[ANN] Q512 | NINJA LAUNCH | Post-quantum CPU coin | Encrypted cargo | No premine",
       "seen": "2026-12-05T05:00:50+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601806.0",
       "links": {},
       "body": "[ANN] Q512 | NINJA LAUNCH | Post-quantum CPU coin | Encrypted cargo | No premine",
@@ -55701,7 +55679,7 @@
     "btt:5483505": {
       "title": "🐸[ANN][PEPE][New Brand and Website] Pepecoin Layer 1 Blockchain - v1.0.0",
       "seen": "2026-12-05T05:00:50+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5483505.0",
       "links": {},
       "body": "🐸[ANN][PEPE][New Brand and Website] Pepecoin Layer 1 Blockchain - v1.0.0",
@@ -56823,7 +56801,7 @@
     "gh:1484589265": {
       "title": "pallas-quantum/pallas",
       "seen": "2026-12-05T11:15:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/pallas-quantum/pallas",
       "links": {
         "wallet": "https://pallas.re/wallet/try"
@@ -58050,7 +58028,7 @@
     "gh:1485001589": {
       "title": "bimbochainnetwork-gif/BimboChain-Node-Miner",
       "seen": "2026-12-05T19:11:35+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/bimbochainnetwork-gif/BimboChain-Node-Miner",
       "links": {
         "miner": "https://bimbochain.com"
@@ -58430,7 +58408,7 @@
     "btt:5601877": {
       "title": "[ANN][DXP] Dexporeum � Quantum Era Layer 1 Blockchain in Development | Presale",
       "seen": "2026-12-05T21:40:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601877.0",
       "links": {},
       "body": "[ANN][DXP] Dexporeum � Quantum Era Layer 1 Blockchain in Development | Presale",
@@ -58517,7 +58495,7 @@
     "btt:5584510": {
       "title": "[ANN] Cloud Service (CS) | Layer 1 | PoW | ZelHash (GPU) | Decentralized Cloud",
       "seen": "2026-12-05T21:40:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5584510.0",
       "links": {},
       "body": "[ANN] Cloud Service (CS) | Layer 1 | PoW | ZelHash (GPU) | Decentralized Cloud",
@@ -58609,7 +58587,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -59055,7 +59033,7 @@
     "gh:1380629481": {
       "title": "thecoolguy62aws/cool62coin",
       "seen": "2026-12-06T00:05:44+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/thecoolguy62aws/cool62coin",
       "links": {},
       "body": "thecoolguy62aws/cool62coin  cool62coin is a decentralized proof-of-work cryptocurrency that uses SHA-256. 2. Install dependencies: `pip install requests PySocks flask cryptography pyopencl waitress mnemonic`. 2. Install dependencies: either `sudo apt install python3-pip python3-requests python3-socks python3-flask python3-cryptography tor python3-pyopencl opencl-icd python3-waitress python3-mnemonic` or `pip install requests PySocks flask cryptography pyopencl waitress mnemonic`. Running a node is **not** required to use `send.py`, although it is strongly encouraged for multiple reasons. If you run a local node, you help keep the network more secure and decentralized, while gaining increased privacy. On the other hand, using a remote node (default) can be better because the blockchain is not downloaded to your computer, saving storage space. - **Consensus hardening:** chain adoption is anchored to the genesis block, releases cannot load it and will start over from genesis. ## Advanced Usage (mining) To mine cool62coin, you can run `miner.py`. This will run on your GPU if available, otherwise your CPU. If pending transactions are found, the miner will immediately start trying to mine the block. This helps to secure the network from 51% attacks, where attackers can overrule the entire network. As an incentive, you will receive a 100 coin reward if you successfully mine a block!",
@@ -59529,7 +59507,7 @@
     "btt:5578828": {
       "title": "[ANN] Ethcoin (ETHC) Bitcoin-inspired ERC20 token with a one-minute block time!",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5578828.0",
       "links": {},
       "body": "[ANN] Ethcoin (ETHC) Bitcoin-inspired ERC20 token with a one-minute block time!",
@@ -59616,7 +59594,7 @@
     "btt:5601919": {
       "title": "[PRE-ANN] PowMachina (POWM) | CPU + GPU PoW | No premine | Mainnet Dec 21, 2026",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601919.0",
       "links": {},
       "body": "[PRE-ANN] PowMachina (POWM) | CPU + GPU PoW | No premine | Mainnet Dec 21, 2026",
@@ -59726,7 +59704,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -59785,7 +59763,7 @@
     "btt:5601913": {
       "title": "[ANN][QTH] Qutherchain - Super Blockchain, Pioneer of Next-Gen Layer-1 Tech",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601913.0",
       "links": {},
       "body": "[ANN][QTH] Qutherchain - Super Blockchain, Pioneer of Next-Gen Layer-1 Tech",
@@ -59872,7 +59850,7 @@
     "btt:5601908": {
       "title": "[ANN] SHAME COIN (SHAME) | GPU SHAMEHASH | 900T supply, halves every 2 years",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601908.0",
       "links": {},
       "body": "[ANN] SHAME COIN (SHAME) | GPU SHAMEHASH | 900T supply, halves every 2 years",
@@ -59959,7 +59937,7 @@
     "btt:721263": {
       "title": "[ANN][MARS] Marscoin - PoW / DGW - Bitcoin on Mars - Colonizing Mars!",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=721263.0",
       "links": {},
       "body": "[ANN][MARS] Marscoin - PoW / DGW - Bitcoin on Mars - Colonizing Mars!",
@@ -60046,7 +60024,7 @@
     "btt:5601888": {
       "title": "[PRE-ANN] BTCQ � post-quantum Bitcoin Core fork | Testnet live | No premine.",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601888.0",
       "links": {},
       "body": "[PRE-ANN] BTCQ � post-quantum Bitcoin Core fork | Testnet live | No premine.",
@@ -60133,7 +60111,7 @@
     "btt:5575195": {
       "title": "[ANN] DebitMyData PoW (DMD) | SHA-256 | Cyclical Issuance | 45-Year Epochs",
       "seen": "2026-12-06T09:00:53+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5575195.0",
       "links": {},
       "body": "[ANN] DebitMyData PoW (DMD) | SHA-256 | Cyclical Issuance | 45-Year Epochs",
@@ -60597,7 +60575,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-06T20:45+00:00"
+        "checked_at": "2026-12-06T20:56+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -60656,7 +60634,7 @@
     "btt:5601949": {
       "title": "[ANN] REEDCOM (RDM) - Pure SHA-256 PoW | Solo Pools | Web Wallet & Faucet",
       "seen": "2026-12-06T13:50:51+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601949.0",
       "links": {},
       "body": "[ANN] REEDCOM (RDM) - Pure SHA-256 PoW | Solo Pools | Web Wallet & Faucet",
@@ -61208,7 +61186,7 @@
     "gh:1485127111": {
       "title": "CapThunder19/Inclusio",
       "seen": "2026-12-06T16:45:47+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/CapThunder19/Inclusio",
       "links": {},
       "body": "CapThunder19/Inclusio  **A blockspace market for AI agents on Bitcoin, settled by proof-of-work on Tachi.** **Live:** https://capthunder19.github.io/Inclusio/ (reads the contracts on Tachi Signet live, and lets you verify a real Bitcoin mainnet transaction on Tachi from your browser) Nobody has to be trusted to say what happened. Every payout is decided on Tachi by checking Bitcoin's own proof-of-work: block headers, merkle proofs and the miner's tag in the coinbase. 1. Live Bitcoin mainnet fee estimates set the clearing rate. The buyer's transaction pays 1 sat/vB, so the miner leaves it in the mempool. 9. Separately, **real Bitcoin mainnet headers** and a real mainnet transaction are verified on chain (`npm run verify-mainnet`). | **Bitcoin blocks in the demo** | A local **regtest** node, so blocks and fee pressure can be produced on demand. Regtest proof-of-work is trivial, so the relay runs in regtest mode there. Mainnet rules (real difficulty and retargeting) are implemented and exercised with real mainnet headers by `verify-mainnet`. | | **Fee level** | Live Bitcoin mainnet next-block estimate (Esplora), with a demo floor of 3 sat/vB. | | **Mining pool** | The miner agent is a stand-in for a pool: it builds blocks from Bitcoin Core's `getblocktemplate` with its own coinbase. | | relayer: submitted a forged Bitcoin header without valid proof-of-work | ❌ rejected: `InsufficientWork(0xf2320701669daba1c045f4bf46f0e3036b61944e68d1ca493273cdfaaeb7e2be)` | [0x40f71352…8d09de](https://signet.tachibtcscan.com/tx/40f713520c130a080a0057af6fcf7049aa5dffd71554d993a56c0f003f8d09de) | | system: deployed a mainnet-rules relay at 0xA7ad9025E57e268281913F8a274B5645Ce16eF1b | ✅ success | [0xab2bb8ea…f675b8](https://signet.tachibtcscan.com/tx/ab2bb8ea03d5846df36c6dc0554d267802bd93709ee2824dee28fbc42af675b8)",
@@ -61305,7 +61283,7 @@
     "gh:1486003728": {
       "title": "eonproof-com/eonproof",
       "seen": "2026-12-06T17:10:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/eonproof-com/eonproof",
       "links": {},
       "body": "eonproof-com/eonproof Proof-of-work money built to outlast quantum computers. Experimental. A proof-of-work blockchain in which every cryptographic component is chosen to | Consensus | Proof of work over SHA3-256 | Security rests only on the hash function. | share, and a mining reward can be spent 500 blocks (about 17 hours) after it #    economics), giving Alice 1000 EPROOF at genesis. Without --dev, `init` # 3. A mining node, and a second node that connects to it. differ in any consensus parameter have different genesis blocks and refuse to The testnet's definition is built in. It follows the mainnet rules, its coins mistaken for mainnet (`ep`) addresses. Watch it at ## Mining on a GPU | `node` | Run a node, optionally mining | miner/        The GPU miner. Its own Cargo workspace; works through a node.",
@@ -61681,7 +61659,7 @@
     "pool:2026-12-06:0": {
       "title": "Launched QRL (Quantum Resistant Ledger, rx/0 ) at qr.pool-pay.com ; no new poolpayminer algorithm needed — QRL mines stock, unmodified RandomX, indepe",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched QRL (Quantum Resistant Ledger, rx/0 ) at qr.pool-pay.com ; no new poolpayminer algorithm needed — QRL mines stock, unmodified RandomX, independently verified byte-for-byte against the live node's own hasher (not assumed from the name). The node only exposes mining as gRPC (no stratum-style JSON-RPC), so the pool talks to it over a dedicated bridge;",
@@ -61768,7 +61746,7 @@
     "pool:2026-12-06:1": {
       "title": "Launched Ryo Currency (RYO, cn/gpu ) at ryo.pool-pay.com ; no new poolpayminer algorithm needed — CN-GPU was already supported for Conceal (CCX). CN-G",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched Ryo Currency (RYO, cn/gpu ) at ryo.pool-pay.com ; no new poolpayminer algorithm needed — CN-GPU was already supported for Conceal (CCX). CN-GPU is a CryptoNight-Heavy-derived main loop with a floating-point \"GPU\" subround — despite the name, it is a distinct CryptoNight-family hash, not a RandomX variant. Ryo's own wallet-cli is used for the pool wa",
@@ -61855,7 +61833,7 @@
     "pool:2026-12-06:4": {
       "title": "Запустили QRL (Quantum Resistant Ledger, rx/0 ) на qr.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — QRL майнит честный, немодифицирова",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили QRL (Quantum Resistant Ledger, rx/0 ) на qr.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — QRL майнит честный, немодифицированный RandomX, независимо подтверждено побайтовым сравнением с хешером самого узла (а не предположено по названию). Узел отдаёт майнинг только через gRPC (без stratum-подобного JSON-RPC), поэтому пул общается с",
@@ -61942,7 +61920,7 @@
     "pool:2026-12-06:5": {
       "title": "Запустили Ryo Currency (RYO, cn/gpu ) на ryo.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — CN-GPU уже поддерживался для Conceal (CCX).",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили Ryo Currency (RYO, cn/gpu ) на ryo.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — CN-GPU уже поддерживался для Conceal (CCX). CN-GPU — основной цикл, производный от CryptoNight-Heavy, с floating-point \"GPU\" подраундом — несмотря на название, это отдельный хэш семейства CryptoNight, а не вариант RandomX. Для кошелька пула используется",
@@ -62029,7 +62007,7 @@
     "pool:2026-12-04:6": {
       "title": "Запустили Zephyr Protocol (ZEPH, rx/0 ) на zep.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — RandomX у Zephyr по-настоящему честный (т",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили Zephyr Protocol (ZEPH, rx/0 ) на zep.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — RandomX у Zephyr по-настоящему честный (то же ядро, что у Monero, независимо проверено побайтово на настоящих исторических блоках и до, и после хардфорка v11, плюс реальный раунд-трип submit_block и настоящая майнинг-сессия через poolpayminer с принят",
@@ -62116,7 +62094,7 @@
     "pool:2026-12-01:7": {
       "title": "Запустили Vexta (VTX, rx/vtx ) на vtx.pool-pay.com ; poolpayminer — новый алгоритм rx/vtx . Vexta — монета с двойным PoW (SHA256D для ASIC + RandomX д",
       "seen": "2026-12-06T18:00:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили Vexta (VTX, rx/vtx ) на vtx.pool-pay.com ; poolpayminer — новый алгоритм rx/vtx . Vexta — монета с двойным PoW (SHA256D для ASIC + RandomX для CPU, построена на DigiByte Core) — этот пул поддерживает только CPU-сторону (RandomX), никогда SHA256D/ASIC, в духе всего сервиса. Сам RandomX честный (как у Monero, подтверждено по сборочным скриптам монеты",
@@ -62203,7 +62181,7 @@
     "btt:5601970": {
       "title": "[ANN] Claimstones - work...",
       "seen": "2026-12-06T18:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601970.0",
       "links": {},
       "body": "[ANN] Claimstones - work...",
@@ -62290,7 +62268,7 @@
     "btt:5601973": {
       "title": "[ANN] Kryvon (KRVN) - World's Most Lightweight Post-Quantum Chain",
       "seen": "2026-12-06T18:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601973.0",
       "links": {},
       "body": "[ANN] Kryvon (KRVN) - World's Most Lightweight Post-Quantum Chain",
@@ -62377,7 +62355,7 @@
     "btt:5601977": {
       "title": "[ANN] [PRESALE] Doges Bitch Sniffer AI ($BITCH) | Solana | Built-in Scam Sniffer",
       "seen": "2026-12-06T18:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601977.0",
       "links": {},
       "body": "[ANN] [PRESALE] Doges Bitch Sniffer AI ($BITCH) | Solana | Built-in Scam Sniffer",
@@ -62464,7 +62442,7 @@
     "btt:236742": {
       "title": "[ANN][FLO] A Worldwide Public Record | Alexandria | ETDB | Medici | 0.15 Segwit",
       "seen": "2026-12-06T18:25:57+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=236742.0",
       "links": {},
       "body": "[ANN][FLO] A Worldwide Public Record | Alexandria | ETDB | Medici | 0.15 Segwit",
@@ -62551,7 +62529,7 @@
     "gh:1486131302": {
       "title": "DominiCoin/velnorith",
       "seen": "2026-12-06T19:30:44+00:00",
-      "last_seen": "2026-12-06T20:45:45+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://github.com/DominiCoin/velnorith",
       "links": {},
       "body": "DominiCoin/velnorith Experimental CPU-oriented Proof-of-Work algorithm **Experimental, standalone CPU-oriented Proof-of-Work research implementation. Not production-ready or activated in any blockchain.** This repository contains **only the independent hashing engine**, its required local Argon2 reference sources, CMake build definitions, a minimal CLI and reproducibility tests. It deliberately omits cryptocurrency nodes, forks, wallet code, blockchain integration experiments, old prototype versions, VPS-specific scripts and build artifacts. - **PoW algorithm core:** v0.8.22 (the preserved experimental implementation). This is not a standalone miner, a consensus-ready implementation, or proof of resistance to GPU/ASIC hardware. `velnorith-cli verify` performs **laboratory-only** compact-target checks. Its target rules are **not** any deployed blockchain consensus policy. src/                 Velnorith PoW engine and local Argon2 observer - Only the local deterministic vectors bundled with this release have been checked. The vectors are **not mainnet consensus vectors**. - CPU suitability, GPU/ASIC resistance, energy efficiency and security against time-memory trade-off attacks have **not** been independently established. - Independent cryptanalysis, platform-independent results, detailed specification and chain-level consensus/regtest tests would be required before deploying as consensus PoW. - Do not use this as a drop-in replacement for a blockchain `GetPOWHash` implementation.",
@@ -62927,7 +62905,7 @@
     "btt:5601985": {
       "title": "[ANN] GRAO (Gr�o) | Fair launch, no premine | Mineable token on Base",
       "seen": "2026-12-06T19:55:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601985.0",
       "links": {},
       "body": "[ANN] GRAO (Gr�o) | Fair launch, no premine | Mineable token on Base",
@@ -63014,7 +62992,7 @@
     "btt:5601984": {
       "title": "[ANN][RIC] Riecoin Reborn - Riecoin Core 2612 & rieMiner 2612 (CPU mining)",
       "seen": "2026-12-06T19:55:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5601984.0",
       "links": {},
       "body": "[ANN][RIC] Riecoin Reborn - Riecoin Core 2612 & rieMiner 2612 (CPU mining)",
@@ -63101,7 +63079,7 @@
     "btt:5575145": {
       "title": "[ANN] Bitcoin Cash II (BCH2) � SHA-256 PoW | 32MB Blocks | ASERT | No Premine",
       "seen": "2026-12-06T19:55:55+00:00",
-      "last_seen": "2026-12-06T19:55:55+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
       "url": "https://bitcointalk.org/index.php?topic=5575145.0",
       "links": {},
       "body": "[ANN] Bitcoin Cash II (BCH2) � SHA-256 PoW | 32MB Blocks | ASERT | No Premine",
@@ -63184,21 +63162,361 @@
         "expected_coin_day": null,
         "net_eur_day": null
       }
+    },
+    "gh:1466862249": {
+      "title": "fdcx-chain/fdcx-core",
+      "seen": "2026-12-06T20:56:33+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
+      "url": "https://github.com/fdcx-chain/fdcx-core",
+      "links": {
+        "miner": "https://github.com/fdcx-chain/fdcx-miner",
+        "pool": "https://github.com/fdcx-chain/fdcx-pool"
+      },
+      "body": "fdcx-chain/fdcx-core FDCX node and wallet, a fork of Bitcoin Core **FDCX** (FearDC) is a proof-of-work cryptocurrency: a fork of [Bitcoin Core](https://bitcoincore.org) with a **custom, ASIC-resistant proof-of-work** Ticker **FDCX** · name **FearDC** · pure PoW currency (no premine, no dev tax, no asset layer). Proof-of-work: FDCXHash normal person with a GPU has a real early shot. Implementation: [`src/fdcx-hash/`](src/fdcx-hash) | P2P / RPC port | 3327 / 3328 (mainnet) · 13327 / 13328 (testnet) | > Status: **mainnet is live since 2026-12-06**, the public testnet runs beside it. | [fdcx-hash](https://github.com/fdcx-chain/fdcx-hash) | FDCXHash proof-of-work library, here as the submodule [`src/fdcx-hash/`](src/fdcx-hash) | | [fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) | `fdcxminer` — OpenCL GPU miner | | [fdcx-pool](https://github.com/fdcx-chain/fdcx-pool) | `fdcxpool` — mining pool + stratum server with PPLNS payout |",
+      "discovery_readme": {
+        "checked_at": "2026-12-06T20:56:33.209298+00:00",
+        "status": "ok",
+        "text": "**FDCX** (FearDC) is a proof-of-work cryptocurrency: a fork of [Bitcoin Core](https://bitcoincore.org) with a **custom, ASIC-resistant proof-of-work** Ticker **FDCX** · name **FearDC** · pure PoW currency (no premine, no dev tax, no asset layer). Proof-of-work: FDCXHash normal person with a GPU has a real early shot. Implementation: [`src/fdcx-hash/`](src/fdcx-hash) | P2P / RPC port | 3327 / 3328 (mainnet) · 13327 / 13328 (testnet) | > Status: **mainnet is live since 2026-12-06**, the public testnet runs beside it. | [fdcx-hash](https://github.com/fdcx-chain/fdcx-hash) | FDCXHash proof-of-work library, here as the submodule [`src/fdcx-hash/`](src/fdcx-hash) | | [fdcx-miner](https://github.com/fdcx-chain/fdcx-miner) | `fdcxminer` — OpenCL GPU miner | | [fdcx-pool](https://github.com/fdcx-chain/fdcx-pool) | `fdcxpool` — mining pool + stratum server with PPLNS payout |"
+      },
+      "source": "GitHub — репозиторий, не подтверждённая монета",
+      "kind": "repository",
+      "date": "2026-11-21T18:57:19+00:00",
+      "facts": {
+        "algorithm": null,
+        "ticker": null,
+        "coin_name": null,
+        "gpu_mentioned": true,
+        "solo_mentioned": false,
+        "pool_mentioned": true,
+        "launch_claim_utc": null,
+        "launch_claim_date": "2026-12-06",
+        "publication_utc": "2026-11-21T18:57+00:00",
+        "repo_created_utc": "2026-11-21T18:57+00:00",
+        "repo_updated_utc": "2026-12-06T20:47+00:00"
+      },
+      "repo_created": "2026-11-21T18:57:19Z",
+      "repo_updated": "2026-12-06T20:47:17Z",
+      "github": {
+        "name": "fdcx-chain/fdcx-core",
+        "stars": 0,
+        "forks": 0,
+        "archived": false,
+        "homepage": "https://feardc.net"
+      },
+      "gpu_support_evidence": [],
+      "gpu_support_checked_at": "2026-12-06T20:56:33+00:00",
+      "thread_evidence": {},
+      "explorer_origin": {},
+      "explorer_evidence": {},
+      "explorer_checked_at": "2026-12-06T20:56:33+00:00",
+      "rpc_evidence": {},
+      "rpc_progress": {},
+      "coin_class": "coin_candidate",
+      "coin_reason": "gpu_pow_coin_claim",
+      "mining_readiness": {
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
+        "evidence": [],
+        "missing": [
+          "Рабочий пул не проверен",
+          "Свежие блоки сети не подтверждены",
+          "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
+          "Ликвидность и возможность продажи не проверены"
+        ],
+        "gpu_family_coverage": {
+          "scope": [
+            "GTX 10xx",
+            "RTX 20xx",
+            "RTX 30xx",
+            "RTX 40xx",
+            "RTX 50xx"
+          ],
+          "family_status": [
+            {
+              "family": "GTX 10xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 20xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 30xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 40xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 50xx",
+              "status": "not_verified",
+              "models": []
+            }
+          ],
+          "evidence": [],
+          "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
+        },
+        "source_freshness": {
+          "pool": false,
+          "network": false
+        },
+        "chain_height_progression": false,
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-06T20:56+00:00"
+      },
+      "opportunity": {
+        "action": "Наблюдать",
+        "reason": "Работа сети и добыча пока не подтверждены.",
+        "sale": "Свежих данных о продаже нет.",
+        "markets": []
+      },
+      "economics": {
+        "status": "insufficient_data",
+        "expected_coin_day": null,
+        "net_eur_day": null,
+        "power_cost_eur_day": null,
+        "energy_scenarios_eur_day": [
+          {
+            "wall_power_w": 150,
+            "eur_day": 0.36
+          },
+          {
+            "wall_power_w": 200,
+            "eur_day": 0.48
+          },
+          {
+            "wall_power_w": 250,
+            "eur_day": 0.6
+          },
+          {
+            "wall_power_w": 300,
+            "eur_day": 0.72
+          }
+        ],
+        "tariff_eur_kwh": 0.1,
+        "power_scenarios_are_assumptions": true,
+        "network_fresh": false,
+        "gpu_measured": false,
+        "gpu_families_in_scope": [
+          "GTX 10xx",
+          "RTX 20xx",
+          "RTX 30xx",
+          "RTX 40xx",
+          "RTX 50xx"
+        ],
+        "measured_devices": [],
+        "measured_rig_hashrate_hs": null,
+        "required": [
+          "свежие сетевые данные",
+          "хешрейт сети (H/s)",
+          "награда за блок",
+          "время блока",
+          "замер всех видеокарт рига (GTX 10xx / RTX 20xx–50xx) на этом алгоритме",
+          "комиссия пула",
+          "проверенная цена продажи в EUR и ликвидность"
+        ],
+        "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
+      }
+    },
+    "gh:1467032080": {
+      "title": "fdcx-chain/fdcx-miner",
+      "seen": "2026-12-06T20:56:33+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
+      "url": "https://github.com/fdcx-chain/fdcx-miner",
+      "links": {},
+      "body": "fdcx-chain/fdcx-miner GPU miner for FDCX, OpenCL for NVIDIA, AMD and Apple",
+      "discovery_readme": {},
+      "source": "GitHub — репозиторий, не подтверждённая монета",
+      "kind": "repository",
+      "date": "2026-11-21T23:10:19+00:00",
+      "facts": {
+        "algorithm": null,
+        "ticker": null,
+        "coin_name": null,
+        "gpu_mentioned": true,
+        "solo_mentioned": false,
+        "pool_mentioned": false,
+        "launch_claim_utc": null,
+        "launch_claim_date": null,
+        "publication_utc": "2026-11-21T23:10+00:00",
+        "repo_created_utc": "2026-11-21T23:10+00:00",
+        "repo_updated_utc": "2026-12-06T20:47+00:00"
+      },
+      "repo_created": "2026-11-21T23:10:19Z",
+      "repo_updated": "2026-12-06T20:47:02Z",
+      "github": {
+        "name": "fdcx-chain/fdcx-miner",
+        "stars": 0,
+        "forks": 0,
+        "archived": false,
+        "homepage": "https://miner.feardc.net"
+      },
+      "gpu_support_evidence": [],
+      "gpu_support_checked_at": null,
+      "thread_evidence": {},
+      "explorer_origin": {},
+      "explorer_evidence": {},
+      "explorer_checked_at": null,
+      "rpc_evidence": {},
+      "rpc_progress": {},
+      "coin_class": "non_coin",
+      "coin_reason": "software_repository",
+      "mining_readiness": {
+        "stage": "excluded",
+        "label": "Не GPU PoW-монета",
+        "evidence": [],
+        "missing": [],
+        "gpu_family_coverage": {
+          "scope": [
+            "GTX 10xx",
+            "RTX 20xx",
+            "RTX 30xx",
+            "RTX 40xx",
+            "RTX 50xx"
+          ],
+          "family_status": [
+            {
+              "family": "GTX 10xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 20xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 30xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 40xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 50xx",
+              "status": "not_verified",
+              "models": []
+            }
+          ],
+          "evidence": [],
+          "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
+        }
+      },
+      "economics": {
+        "status": "excluded",
+        "expected_coin_day": null,
+        "net_eur_day": null
+      }
+    },
+    "btt:5601988": {
+      "title": "[ANN][KRSS] Korsis | Post-Quantum PoW | 0% Premine | BTC #979,988 Fair Launch",
+      "seen": "2026-12-06T20:56:33+00:00",
+      "last_seen": "2026-12-06T20:56:33+00:00",
+      "url": "https://bitcointalk.org/index.php?topic=5601988.0",
+      "links": {},
+      "body": "[ANN][KRSS] Korsis | Post-Quantum PoW | 0% Premine | BTC #979,988 Fair Launch",
+      "discovery_readme": {},
+      "source": "Bitcointalk ANN — дата первого сообщения не проверена",
+      "kind": "announcement",
+      "date": null,
+      "facts": {
+        "algorithm": null,
+        "ticker": null,
+        "coin_name": null,
+        "gpu_mentioned": false,
+        "solo_mentioned": false,
+        "pool_mentioned": false,
+        "launch_claim_utc": null,
+        "launch_claim_date": null,
+        "publication_utc": null,
+        "repo_created_utc": null,
+        "repo_updated_utc": null
+      },
+      "repo_created": null,
+      "repo_updated": null,
+      "github": {},
+      "gpu_support_evidence": [],
+      "gpu_support_checked_at": null,
+      "thread_evidence": {},
+      "explorer_origin": {},
+      "explorer_evidence": {},
+      "explorer_checked_at": null,
+      "rpc_evidence": {},
+      "rpc_progress": {},
+      "coin_class": "insufficient",
+      "coin_reason": "gpu_not_established",
+      "mining_readiness": {
+        "stage": "excluded",
+        "label": "Не GPU PoW-монета",
+        "evidence": [],
+        "missing": [],
+        "gpu_family_coverage": {
+          "scope": [
+            "GTX 10xx",
+            "RTX 20xx",
+            "RTX 30xx",
+            "RTX 40xx",
+            "RTX 50xx"
+          ],
+          "family_status": [
+            {
+              "family": "GTX 10xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 20xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 30xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 40xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 50xx",
+              "status": "not_verified",
+              "models": []
+            }
+          ],
+          "evidence": [],
+          "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
+        }
+      },
+      "economics": {
+        "status": "excluded",
+        "expected_coin_day": null,
+        "net_eur_day": null
+      }
     }
   },
-  "last_scan": "2026-12-06T20:45:45+00:00",
+  "last_scan": "2026-12-06T20:56:33+00:00",
   "telegram_update_offset": 229240560,
   "second_user_welcomed": true,
   "agent": {
-    "updated_at": "2026-12-06T20:45:45+00:00",
-    "total_scanned": 680,
+    "updated_at": "2026-12-06T20:56:33+00:00",
+    "total_scanned": 683,
     "items": [
       {
         "key": "btt:5599371",
         "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
         "url": "https://bitcointalk.org/index.php?topic=5599371.0",
         "source": "Bitcointalk",
-        "score": 11,
+        "score": 8,
         "status": "ИЗУЧИТЬ",
         "published": null,
         "launch_claim": null,
@@ -63212,6 +63530,7 @@
         "unknown": [
           "дата публикации/создания не установлена либо старая",
           "нет проверенной даты mainnet",
+          "рост цепи и PoW-майнинг ещё не проверены",
           "не проверены блоки сети, награда, premine и сложность",
           "не проверены биржи, объёмы и возможность продажи"
         ]
@@ -63354,15 +63673,15 @@
       "name": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
       "source": "Bitcointalk",
       "score": 5,
-      "last_reviewed": "2026-12-06T20:45:45+00:00",
+      "last_reviewed": "2026-12-06T20:56:33+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут майнинг/пул",
       "status": "MONITOR"
     },
     "btt:5599371": {
       "name": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
       "source": "Bitcointalk",
-      "score": 11,
-      "last_reviewed": "2026-12-06T20:45:45+00:00",
+      "score": 8,
+      "last_reviewed": "2026-12-06T20:56:33+00:00",
       "reason": "указан GPU-алгоритм: Ethash; упомянут SOLO",
       "status": "MONITOR"
     },
@@ -63370,7 +63689,7 @@
       "name": "NRGdigital/gpupool-rvn-solo",
       "source": "GitHub",
       "score": 6,
-      "last_reviewed": "2026-12-06T20:45:45+00:00",
+      "last_reviewed": "2026-12-06T20:56:33+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут SOLO",
       "status": "MONITOR"
     },
@@ -63378,7 +63697,7 @@
       "name": "sealnetchain/sealnet-wallet",
       "source": "GitHub",
       "score": 7,
-      "last_reviewed": "2026-12-06T20:45:45+00:00",
+      "last_reviewed": "2026-12-06T20:56:33+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow",
       "status": "MONITOR"
     },
@@ -63386,7 +63705,7 @@
       "name": "‼️ Coin Name: Quinvium Ticker: $QU Algo: Ethash",
       "source": "Telegram",
       "score": 6,
-      "last_reviewed": "2026-12-06T20:45:45+00:00",
+      "last_reviewed": "2026-12-06T20:56:33+00:00",
       "reason": "указан GPU-алгоритм: Ethash; есть ссылка на пул из объявления",
       "status": "MONITOR"
     }
@@ -63398,10 +63717,10 @@
     "github_rechecked": 2
   },
   "coin_filter_stats": {
-    "insufficient": 451,
+    "insufficient": 452,
     "unsupported_mining": 119,
-    "coin_candidate": 30,
-    "non_coin": 80
+    "coin_candidate": 31,
+    "non_coin": 81
   },
   "discord_status": {
     "status": "not_configured",
@@ -64360,14 +64679,14 @@
     "source": "BackPoW"
   },
   "mining_readiness_counts": {
-    "excluded": 650,
-    "announcement_only": 26,
-    "rpc_height_advanced": 1,
+    "excluded": 652,
+    "announcement_only": 27,
+    "rpc_head_reported": 1,
     "activity_reported": 3
   },
   "mining_economics_counts": {
-    "excluded": 650,
-    "insufficient_data": 30
+    "excluded": 652,
+    "insufficient_data": 31
   },
   "pool_validation_status": {
     "directory_available": false,
@@ -64393,181 +64712,187 @@
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5599371": {
-      "last_stage": "rpc_height_advanced",
+      "last_stage": "rpc_head_reported",
       "project_group": "rpc-chain-6396",
       "last_alert_marker": "rpc-chain-6396",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5600215": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5592609": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "tg:miningrelease:282": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5600588": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5598084": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5585639": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-12-05T17:21:17+00:00|||Gaelium|114900.0|Gaelium|114900||",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5454663": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-09-09T21:57:12.926993+00:00|2344||Neurai|1892706.0|Neurai|1892706||",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5580923": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5599212": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1340231948": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1378145059": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1331695630": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1358085564": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1358551692": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1482467849": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1319094884": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1475901328": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1435891442": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1483597720": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5601792": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1443601267": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1404627319": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1332287936": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5584510": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "btt:5601919": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1341713287": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1483884352": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
     },
     "gh:1413035867": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-06T20:45:45+00:00"
+      "checked_at": "2026-12-06T20:56:33+00:00"
+    },
+    "gh:1466862249": {
+      "last_stage": "announcement_only",
+      "project_group": null,
+      "last_alert_marker": "",
+      "checked_at": "2026-12-06T20:56:33+00:00"
     }
   },
   "pool_directory": {
@@ -64578,7 +64903,7 @@
     "source": "https://mining-scan.com/api/export/pools"
   },
   "gpu_support_status": {
-    "readmes_checked": 0,
+    "readmes_checked": 1,
     "projects_with_claims": 0,
     "model_claims": 0,
     "source": "public GitHub READMEs"
@@ -64622,7 +64947,7 @@
     "threads_with_warnings": 0
   },
   "public_explorer_status": {
-    "readmes_checked": 0,
+    "readmes_checked": 1,
     "api_checked": 0,
     "explorers_reporting_recent_blocks": 0,
     "unverified_identity": 0,
@@ -64671,31 +64996,29 @@
   },
   "evm_rpc_stats": {
     "configured_networks": 2,
-    "rpc_checks": 2,
+    "rpc_checks": 0,
     "available": 1,
-    "height_advanced": 1
+    "height_advanced": 0
   },
-  "last_discovery": "2026-12-06T20:45:45+00:00",
+  "last_discovery": "2026-12-06T20:56:33+00:00",
   "scan_health": {
     "status": "complete",
-    "started_at": "2026-12-06T20:45:45+00:00",
-    "sources_available": 15
+    "started_at": "2026-12-06T20:56:33+00:00",
+    "sources_available": 17
   },
   "source_health": {
     "github": {
       "successful_queries": 7,
-      "items": 38,
+      "items": 50,
       "readmes_checked": 4
     },
     "https://bitcointalk.org/index.php?board=159.0": {
-      "status": "error",
-      "error": "HTTPError",
-      "http_code": 403
+      "status": "ok",
+      "items": 41
     },
     "https://bitcointalk.org/index.php?board=159.40": {
-      "status": "error",
-      "error": "HTTPError",
-      "http_code": 403
+      "status": "ok",
+      "items": 39
     },
     "telegram:miningrelease": {
       "status": "ok",
@@ -64727,7 +65050,8 @@
     "btt:5585639": "2026-11-24T16:27:33.405887+00:00",
     "gh:1340231948": "2026-12-02T09:25:20.752687+00:00",
     "gh:1341713287": "2026-12-03T10:05:48.533962+00:00",
-    "btt:5601919": "2026-12-06T09:00:53.693393+00:00"
+    "btt:5601919": "2026-12-06T09:00:53.693393+00:00",
+    "gh:1466862249": "2026-12-06T20:56:33.209298+00:00"
   },
   "prelaunch_watch": {
     "gh:1484144434": {
@@ -67477,7 +67801,7 @@
     "findings": {}
   },
   "sale_checks": {
-    "attempted_at": "2026-12-06T20:20:44.445249+00:00",
+    "attempted_at": "2026-12-06T20:56:33.209298+00:00",
     "rows": {},
     "note": "Network identity and actual deposits not verified; no trade recommendation."
   }
