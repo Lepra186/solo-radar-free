@@ -1,26 +1,27 @@
 {
-  "generated_at": "2026-12-11T01:29:01+00:00",
+  "generated_at": "2026-12-12T01:27:27+00:00",
   "mode": "rules_only",
   "model": null,
-  "candidate_count": 7,
-  "scan_updated_at": "2026-12-11T01:20:52+00:00",
+  "candidate_count": 6,
+  "scan_updated_at": "2026-12-12T01:05:44+00:00",
   "summary": "Автоподбор по правилам без ИИ. Только кандидаты для дальнейшего изучения.",
   "picks": [
     {
-      "key": "btt:5599371",
-      "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
-      "source": "Bitcointalk",
-      "url": "https://bitcointalk.org/index.php?topic=5599371.0",
+      "key": "gh-1457186269",
+      "title": "[GitHub] Lakylife/quinvium — Quinvium (QU): a programmable proof-of-work blockchain with an EVM, GPU mining (Ethash), full node, wallet, ex",
+      "source": "GitHub",
+      "url": "https://github.com/Lakylife/quinvium",
       "algorithm": "Ethash",
-      "published": null,
+      "published": "2026-11-13T23:04+00:00",
       "launch_claim": null,
-      "score": 11,
+      "score": 9,
       "mining_readiness": {
         "stage": "rpc_height_advanced",
         "label": "Публичный RPC сообщил рост высоты сети",
         "evidence": [
-          "Публичный RPC вернул блок 228531 (Chain ID проверен)",
-          "Высота RPC выросла на 97 между двумя чтениями"
+          "Публичный RPC вернул блок 160295 (Chain ID проверен)",
+          "Высота RPC выросла на 101 между двумя чтениями",
+          "Есть свежий релиз проекта на GitHub"
         ],
         "missing": [
           "Рабочий пул не проверен",
@@ -72,7 +73,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": true,
-        "checked_at": "2026-12-11T01:20+00:00"
+        "checked_at": "2026-12-12T01:05+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -121,125 +122,9 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "rationale": "указан GPU-алгоритм: Ethash; упомянут SOLO",
+      "rationale": "указан GPU-алгоритм: Ethash; упомянут майнинг/пул",
       "mining": "Работающий GPU-майнинг и выплаты не проверены",
       "risks": "дата публикации/создания не установлена либо старая; нет проверенной даты mainnet"
-    },
-    {
-      "key": "gh:1488479268",
-      "title": "derivativescalculation/Proofmint",
-      "source": "GitHub",
-      "url": "https://github.com/derivativescalculation/Proofmint",
-      "algorithm": "Autolykos",
-      "published": "2026-12-08T13:08+00:00",
-      "launch_claim": null,
-      "score": 6,
-      "mining_readiness": {
-        "stage": "announcement_only",
-        "label": "Только анонс или код проекта",
-        "evidence": [],
-        "missing": [
-          "Рабочий пул не проверен",
-          "Свежие блоки сети не подтверждены",
-          "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
-          "Ликвидность и возможность продажи не проверены"
-        ],
-        "gpu_family_coverage": {
-          "scope": [
-            "GTX 10xx",
-            "RTX 20xx",
-            "RTX 30xx",
-            "RTX 40xx",
-            "RTX 50xx"
-          ],
-          "family_status": [
-            {
-              "family": "GTX 10xx",
-              "status": "not_verified",
-              "models": []
-            },
-            {
-              "family": "RTX 20xx",
-              "status": "not_verified",
-              "models": []
-            },
-            {
-              "family": "RTX 30xx",
-              "status": "not_verified",
-              "models": []
-            },
-            {
-              "family": "RTX 40xx",
-              "status": "not_verified",
-              "models": []
-            },
-            {
-              "family": "RTX 50xx",
-              "status": "not_verified",
-              "models": []
-            }
-          ],
-          "evidence": [],
-          "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
-        },
-        "source_freshness": {
-          "pool": false,
-          "network": false
-        },
-        "chain_height_progression": false,
-        "rpc_height_progression": false,
-        "checked_at": "2026-12-11T01:20+00:00"
-      },
-      "economics": {
-        "status": "insufficient_data",
-        "expected_coin_day": null,
-        "net_eur_day": null,
-        "power_cost_eur_day": null,
-        "energy_scenarios_eur_day": [
-          {
-            "wall_power_w": 150,
-            "eur_day": 0.36
-          },
-          {
-            "wall_power_w": 200,
-            "eur_day": 0.48
-          },
-          {
-            "wall_power_w": 250,
-            "eur_day": 0.6
-          },
-          {
-            "wall_power_w": 300,
-            "eur_day": 0.72
-          }
-        ],
-        "tariff_eur_kwh": 0.1,
-        "power_scenarios_are_assumptions": true,
-        "network_fresh": false,
-        "gpu_measured": false,
-        "gpu_families_in_scope": [
-          "GTX 10xx",
-          "RTX 20xx",
-          "RTX 30xx",
-          "RTX 40xx",
-          "RTX 50xx"
-        ],
-        "measured_devices": [],
-        "measured_rig_hashrate_hs": null,
-        "required": [
-          "свежие сетевые данные",
-          "хешрейт сети (H/s)",
-          "награда за блок",
-          "время блока",
-          "замер всех видеокарт рига (GTX 10xx / RTX 20xx–50xx) на этом алгоритме",
-          "комиссия пула",
-          "проверенная цена продажи в EUR и ликвидность"
-        ],
-        "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
-      },
-      "rationale": "недавняя публикация или создание репозитория; указан GPU-алгоритм: Autolykos",
-      "mining": "Работающий GPU-майнинг и выплаты не проверены",
-      "risks": "дата mainnet не подтверждена; репозиторий сам по себе не подтверждает mainnet"
     },
     {
       "key": "gh:1475901328",
@@ -306,7 +191,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-11T01:20+00:00"
+        "checked_at": "2026-12-12T01:05+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -358,6 +243,122 @@
       "rationale": "указан GPU-алгоритм: KawPow; упомянут SOLO",
       "mining": "Работающий GPU-майнинг и выплаты не проверены",
       "risks": "дата mainnet не подтверждена; репозиторий сам по себе не подтверждает mainnet"
+    },
+    {
+      "key": "btt:5599371",
+      "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
+      "source": "Bitcointalk",
+      "url": "https://bitcointalk.org/index.php?topic=5599371.0",
+      "algorithm": "Ethash",
+      "published": null,
+      "launch_claim": null,
+      "score": 6,
+      "mining_readiness": {
+        "stage": "announcement_only",
+        "label": "Только анонс или код проекта",
+        "evidence": [],
+        "missing": [
+          "Рабочий пул не проверен",
+          "Свежие блоки сети не подтверждены",
+          "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
+          "Ликвидность и возможность продажи не проверены"
+        ],
+        "gpu_family_coverage": {
+          "scope": [
+            "GTX 10xx",
+            "RTX 20xx",
+            "RTX 30xx",
+            "RTX 40xx",
+            "RTX 50xx"
+          ],
+          "family_status": [
+            {
+              "family": "GTX 10xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 20xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 30xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 40xx",
+              "status": "not_verified",
+              "models": []
+            },
+            {
+              "family": "RTX 50xx",
+              "status": "not_verified",
+              "models": []
+            }
+          ],
+          "evidence": [],
+          "note": "В поиске все поколения; совместимость каждого GPU, майнера и памяти проверяется отдельно"
+        },
+        "source_freshness": {
+          "pool": false,
+          "network": false
+        },
+        "chain_height_progression": false,
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-12T01:05+00:00"
+      },
+      "economics": {
+        "status": "insufficient_data",
+        "expected_coin_day": null,
+        "net_eur_day": null,
+        "power_cost_eur_day": null,
+        "energy_scenarios_eur_day": [
+          {
+            "wall_power_w": 150,
+            "eur_day": 0.36
+          },
+          {
+            "wall_power_w": 200,
+            "eur_day": 0.48
+          },
+          {
+            "wall_power_w": 250,
+            "eur_day": 0.6
+          },
+          {
+            "wall_power_w": 300,
+            "eur_day": 0.72
+          }
+        ],
+        "tariff_eur_kwh": 0.1,
+        "power_scenarios_are_assumptions": true,
+        "network_fresh": false,
+        "gpu_measured": false,
+        "gpu_families_in_scope": [
+          "GTX 10xx",
+          "RTX 20xx",
+          "RTX 30xx",
+          "RTX 40xx",
+          "RTX 50xx"
+        ],
+        "measured_devices": [],
+        "measured_rig_hashrate_hs": null,
+        "required": [
+          "свежие сетевые данные",
+          "хешрейт сети (H/s)",
+          "награда за блок",
+          "время блока",
+          "замер всех видеокарт рига (GTX 10xx / RTX 20xx–50xx) на этом алгоритме",
+          "комиссия пула",
+          "проверенная цена продажи в EUR и ликвидность"
+        ],
+        "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
+      },
+      "rationale": "указан GPU-алгоритм: Ethash; упомянут SOLO",
+      "mining": "Работающий GPU-майнинг и выплаты не проверены",
+      "risks": "дата публикации/создания не установлена либо старая; нет проверенной даты mainnet"
     },
     {
       "key": "gh:1483884352",
@@ -422,7 +423,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-11T01:20+00:00"
+        "checked_at": "2026-12-12T01:05+00:00"
       },
       "economics": {
         "status": "insufficient_data",
