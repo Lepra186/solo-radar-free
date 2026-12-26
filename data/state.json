@@ -342,11 +342,10 @@
         }
       ],
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
+        "stage": "rpc_head_reported",
+        "label": "Публичный RPC вернул свежий блок и правильный Chain ID",
         "evidence": [
           "Публичный RPC вернул блок 244980 (Chain ID проверен)",
-          "Высота RPC выросла на 196 между двумя чтениями",
           "Есть свежий релиз проекта на GitHub"
         ],
         "missing": [
@@ -398,8 +397,8 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -478,16 +477,6 @@
         "checked_at": "2026-12-26T21:35:48+00:00",
         "source_reference": "https://github.com/Lakylife/quinvium/blob/main/README.md",
         "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 52401,
-        "first_height": 244784,
-        "last_height": 244980,
-        "blocks_increased": 196,
-        "first_checked": "2026-12-26T20:45:47+00:00",
-        "last_checked": "2026-12-26T21:35:48+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "gh-1361355156": {
@@ -4058,13 +4047,12 @@
         "note": "Каталог пулов, не независимая проверка mainnet или выплат"
       },
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
+        "stage": "rpc_head_reported",
+        "label": "Публичный RPC вернул свежий блок и правильный Chain ID",
         "evidence": [
           "Пулы в каталоге Mining Scan: 2",
           "В каталоге есть недавняя отметка найденного блока",
-          "Публичный RPC вернул блок 329149 (Chain ID проверен)",
-          "Высота RPC выросла на 228 между двумя чтениями"
+          "Публичный RPC вернул блок 329149 (Chain ID проверен)"
         ],
         "missing": [
           "Совместимость GTX 10xx / RTX 20xx–50xx, Stratum и выплаты не проверены",
@@ -4113,8 +4101,8 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -4180,16 +4168,6 @@
         "checked_at": "2026-12-26T21:35:48+00:00",
         "source_reference": "https://bitcointalk.org/index.php?topic=5599371.0",
         "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 6396,
-        "first_height": 328921,
-        "last_height": 329149,
-        "blocks_increased": 228,
-        "first_checked": "2026-12-26T20:45:47+00:00",
-        "last_checked": "2026-12-26T21:35:48+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "btt:5600283": {
@@ -8431,11 +8409,10 @@
       "coin_class": "coin_candidate",
       "coin_reason": "gpu_pow_coin_claim",
       "mining_readiness": {
-        "stage": "rpc_height_advanced",
-        "label": "Публичный RPC сообщил рост высоты сети",
+        "stage": "rpc_head_reported",
+        "label": "Публичный RPC вернул свежий блок и правильный Chain ID",
         "evidence": [
-          "Публичный RPC вернул блок 244980 (Chain ID проверен)",
-          "Высота RPC выросла на 196 между двумя чтениями"
+          "Публичный RPC вернул блок 244980 (Chain ID проверен)"
         ],
         "missing": [
           "Рабочий пул не проверен",
@@ -8486,8 +8463,8 @@
           "network": false
         },
         "chain_height_progression": false,
-        "rpc_height_progression": true,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "rpc_height_progression": false,
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -8553,16 +8530,6 @@
         "checked_at": "2026-12-26T21:35:48+00:00",
         "source_reference": "https://github.com/Lakylife/quinvium/blob/main/README.md",
         "note": "RPC chain ID совпал; это не независимый аудит PoW и не проверка выплат"
-      },
-      "rpc_progress": {
-        "source": "project public JSON-RPC",
-        "chain_id": 52401,
-        "first_height": 244784,
-        "last_height": 244980,
-        "blocks_increased": 196,
-        "first_checked": "2026-12-26T20:45:47+00:00",
-        "last_checked": "2026-12-26T21:35:48+00:00",
-        "note": "Рост между чтениями RPC; PoW и получение выплат не проверены"
       }
     },
     "btt:5598138": {
@@ -9176,7 +9143,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "economics": {
         "status": "insufficient_data",
@@ -12610,7 +12577,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -13018,7 +12985,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -14636,7 +14603,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -15419,7 +15386,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -16543,7 +16510,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -18458,7 +18425,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -19478,7 +19445,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -19795,7 +19762,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -23692,7 +23659,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -23747,7 +23714,7 @@
         ],
         "note": "Сценарии энергии — не измерение GPU/рига. Доходность и продажа не подтверждены."
       },
-      "last_repo_check": "2026-12-26T21:35:48+00:00"
+      "last_repo_check": "2026-12-26T21:38:54+00:00"
     },
     "btt:5601203": {
       "title": "Re: [ANN] CHIIID ($CHIII...",
@@ -25163,7 +25130,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -31228,7 +31195,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -31683,7 +31650,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -32126,7 +32093,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -33913,7 +33880,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -38782,7 +38749,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -43456,7 +43423,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -43758,7 +43725,7 @@
         "block_reward": null,
         "pool_fee_percent": null,
         "quotes": [],
-        "checked_at": "2026-12-26T09:36:06.813888+00:00"
+        "checked_at": "2026-12-26T21:38:54.318095+00:00"
       },
       "mining_readiness": {
         "stage": "announcement_only",
@@ -43814,7 +43781,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -46218,7 +46185,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -50094,7 +50061,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -51937,7 +51904,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -52094,7 +52061,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -52551,7 +52518,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -53196,7 +53163,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -54595,7 +54562,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -54938,7 +54905,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -58970,7 +58937,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -60069,7 +60036,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -63588,7 +63555,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -64883,7 +64850,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -66018,7 +65985,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -66719,7 +66686,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -72184,7 +72151,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -72546,7 +72513,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -76683,7 +76650,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -78886,7 +78853,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -80592,7 +80559,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -85046,7 +85013,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -90091,7 +90058,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Изучить условия добычи",
@@ -90695,7 +90662,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -92074,7 +92041,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -92310,7 +92277,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -92753,7 +92720,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -92904,7 +92871,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -95079,7 +95046,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -95317,7 +95284,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -96302,7 +96269,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -96640,7 +96607,7 @@
     "gh:1494765491": {
       "title": "lezi-fun/nodeloc-chain",
       "seen": "2026-12-13T08:00:46+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/lezi-fun/nodeloc-chain",
       "links": {},
       "body": "lezi-fun/nodeloc-chain NodeLoc 社区链：Ethash PoW + EVM，Web3 域名（.nodeloc 身份名 / .loc 抢注），代币 NLOC NodeLoc 论坛社区的实验链：Ethash PoW 挖矿 + EVM，链上有 Web3 域名。 | 共识 | Ethash PoW，区块奖励 0.1 NLOC/块（高度 28000 起；此前 0.02） | `NodeLoc-Miner-Windows-v0.3.1.zip`，解压后双击 `start-mining.bat`， # 1. 用本仓库的 genesis.json 初始化数据目录 geth --datadir ./nodeloc-data init genesis.json | `genesis.json` | 创世文件（chainId 20261212，London 前全部 EIP 激活） |",
@@ -96738,7 +96705,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -100230,7 +100197,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -102792,7 +102759,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -104337,7 +104304,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -105958,7 +105925,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -106667,7 +106634,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -106992,7 +106959,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -107887,7 +107854,7 @@
     "gh:1498286221": {
       "title": "IboTheSecond/hartii-kawpow",
       "seen": "2026-12-15T20:00:45+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/IboTheSecond/hartii-kawpow",
       "links": {},
       "body": "IboTheSecond/hartii-kawpow Native Vulkan KawPoW GPU miner for Quai's SOAP lane (beta, Rust, zero crates, per-period kernel generation) > **Beta.** Verified bit-exact against `go-quai`'s KawPoW consensus code and 15 real Ravencoin mainnet blocks, with both GPU > (5.86 GiB) or found a mainnet workshare on a dedicated discrete GPU. Start with `--dry-run` and report issues. Native KawPoW GPU miner for Quai's SOAP KawPoW lane (MIT, Rust, **zero crates**, Vulkan compute loaded at run time). It is the GPU half of \"mine Quai and Monero at the same time\": it speaks standard KawPoW stratum to mining loop swaps the pipeline handle and runs a fast 1-nonce GPU-vs-CPU known-answer self-check (~28 ms once per period). | KawPoW CPU reference (keccak-f800, KISS99, FNV, ethash cache + DAG item, per-period program, full hash) | **verified**: 15 of 15 real Ravencoin mainnet block vectors reproduce `go-quai`'s reference mix hashes (`hash_literal == hash_program`) and, in production display byte order, meet their own on-chain difficulty targets | | GPU DAG generation (Vulkan compute) | **verified** vs CPU: 32 MiB DAG in 8 chunks (every chunk border), and the **real epoch-622 cache** with 1100 MiB DAG in the 3 x 512 MiB multi-chunk layout | | GPU search kernel (one-nonce-per-lane, shared-memory & subgroup-shuffle) | **verified** vs CPU on Intel Iris Xe for periods 4001 & 4002: BOTH the shared-memory kernel and the barrier-free `subgroupShuffle` / `subgroupShuffleXor` kernel (Vulkan 1.3 `subgroupSizeControl` `requiredSubgroupSize=16`) match the CPU candidate sets and mix hashes across 32-bit nonce carry and 32-result cap | | Runtime kernel verification & CPU share gate | every newly compiled period kernel runs a 1-nonce GPU-vs-CPU known-answer check in `mine` mode (falling back to shared-memory if subgroup shuffle ever mismatches), and every GPU share candidate is re-hashed on the CPU before submission (`gpu_invalid` mismatch",
@@ -107985,7 +107952,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -112689,7 +112656,7 @@
     "gh:1499952718": {
       "title": "Veinium/veinium",
       "seen": "2026-12-17T00:20:46+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/Veinium/veinium",
       "links": {},
       "body": "Veinium/veinium Veinium (VNM): merged-mined, multi-algorithm proof-of-work cryptocurrency in pure Go. Fair launch 2 Jan 2027 17:00 UTC, no premine. Veinium is a proof-of-work cryptocurrency written in pure Go. Its blocks are secured by several proof-of-work algorithms at once: **five at the mainnet launch** (sha256d, scrypt, KawPow, X11, Groestl) and up to thirteen as the VNM is mined **by algorithm, not by coin**. Whatever you mine today (ASIC, GPU or CPU), there are two ways to earn VNM: - **Merged mining** with **any** coin that uses one of these algorithms, for example SHA-256d (Bitcoin, Bitcoin Cash, counts for both chains, and you keep mining the coin you chose with VNM on top, at no extra hashing cost. - **Direct mining** of VNM with the same algorithm, solo or in a pool, with no other coin involved. > Status: **pre-launch / testnet**. There is no mainnet yet. Consensus constants may still change. Guides: [running a node](docs/running-a-node.md) (Windows, Linux, macOS, Docker) · [mining](docs/mining.md) · | Multi-algo merged mining (AuxPoW) | Namecoin-compatible AuxPoW for **sha256d**, **scrypt**, **KawPow**, **X11** and **Groestl** parents at launch (13 algorithms in the code, see [docs/mining.md](docs/mining.md)). Pools add Veinium as an aux chain, next to Namecoin/Dogecoin-style aux chains. | | LWMA per algorithm | Each algo has its own difficulty (LWMA-1, 45-block window, target 60 s × the number of enabled algos, so 300 s per algo with the five launch algos and one block per minute on average), so a hashrate swing on one algo does not disturb the others. | | Multi-hardware finality | A block becomes final (never reorganized by the node) once 10 blocks are on top of it, with at least 2 blocks from each of 2 hardware families (ASIC and GPU). **On mainnet, no block is final before height 1,440 (about the first day).** | | Fair launch | 10 VNM base reward, halving every 1,051,200 blocks (about 2 years), har",
@@ -113325,7 +113292,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -114405,7 +114372,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -114665,7 +114632,7 @@
     "gh:1501206412": {
       "title": "arturgigulin2015-ctrl/cynix",
       "seen": "2026-12-17T20:50:45+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/arturgigulin2015-ctrl/cynix",
       "links": {},
       "body": "arturgigulin2015-ctrl/cynix Cynix (NXC) — open-source cryptocurrency in Rust. Fair mining on CPU (RandomX) and GPU (KawPoW), service nodes, hard limit of 50M NXC with self-regulating fees. Free software (GPL-3.0). Ready-made builds: cynix-releases. A cryptocurrency written in Rust: hybrid proof-of-work (RandomX for CPU, KawPoW for GPU), service nodes, a (node, wallet, CPU miner, GPU bridge, launcher). Programs appear in `target/release/`: `nxc-launcher` (start here), `nxc-node`, `nxc-wallet`, `nxc-miner`, `nxc-stratum`.",
@@ -114763,7 +114730,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -118656,7 +118623,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -119683,7 +119650,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -120683,7 +120650,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -121217,7 +121184,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -122584,7 +122551,7 @@
     "gh:1498452315": {
       "title": "Mazufa/Mazufa-AutoIncome",
       "seen": "2026-12-19T23:35:52+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/Mazufa/Mazufa-AutoIncome",
       "links": {},
       "body": "Mazufa/Mazufa-AutoIncome Rust-powered autonomous revenue engine for GPU and CPU cryptocurrency mining, AI computing, distributed computing, bandwidth sharing and decentralized storage. Features automated profitability optimization, resource management, 24/7 monitoring, reporting and centralized administration. 1. GPU cryptocurrency mining: existing MazufaMine RX580 rig; SWARM integration candidate. 2. CPU mining: RandomX candidate. 3. AI GPU compute: Salad candidate.",
@@ -122948,7 +122915,7 @@
     "gh:1504032175": {
       "title": "Hashhaven-eu/hashhaven-coin",
       "seen": "2026-12-20T06:03:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/Hashhaven-eu/hashhaven-coin",
       "links": {},
       "body": "Hashhaven-eu/hashhaven-coin HashHaven Coin (HHV) — 100% Fair-Launch GPU PoW Cryptocurrency (KawPoW, 0% Premine, 210M Max Supply, 60s Blocks, DGWv3) **100% Fair-Launch, Non-Custodial GPU Proof-of-Work Cryptocurrency (KawPoW)** Launched on **20 December 2026** with **0% premine, 0% ICO, and 0% dev tax**. | **Algorithm** | **KawPoW** (GPU-only, ASIC-resistant — active from Block 1) | | **Premine / Dev Fee** | **0%** (100% Fair Launch) | | **Genesis Hash** | `0000001fe2da24ca3e662ca4ba63daf6d74fa261496ee1b7ad5136ab4af33c21` | | **Genesis Merkle Root** | `eda0f8e71770d4eb39f8d6d4ce55fc2a96e6b1b1d8bd9a084fee652cb2fea086` | | **Genesis Nonce** | `7481612` (`nTime = 1797745200`) | ## Official Seed Nodes & Mining Pool - **Compatible GPU Miners:** Rigel, lolMiner, WildRig-Multi, SRBMiner-MULTI, T-Rex, TeamRedMiner, HashHaven OS, HiveOS",
@@ -123421,7 +123388,7 @@
     "gh:1504134772": {
       "title": "mordelis/mordelis",
       "seen": "2026-12-20T08:30:52+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/mordelis/mordelis",
       "links": {},
       "body": "mordelis/mordelis Mordelis (MDL) - KawPow proof-of-work coin for GPUs. Docs, specs and mining guide. KawPow GPU proof-of-work coin. 150 MDL every 120-second block, 100% to the miner. - [Specs](docs/specs.md) · [Mining guide](docs/mining-guide.md) · [Windows wallet](docs/wallet-guide-windows.md) · [FAQ](docs/faq.md) · [Roadmap](docs/roadmap.md)",
@@ -123474,7 +123441,7 @@
         "block_reward": null,
         "pool_fee_percent": null,
         "quotes": [],
-        "checked_at": "2026-12-26T21:35:48.998535+00:00"
+        "checked_at": "2026-12-26T21:38:54.318095+00:00"
       },
       "mining_readiness": {
         "stage": "announcement_only",
@@ -123530,7 +123497,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -123814,7 +123781,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -124611,7 +124578,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -124757,7 +124724,7 @@
     "pool:2026-12-20:3": {
       "title": "Launched PoolPayMiner Mobile (Android) — a standalone app that mines ANY coin on this page straight from your phone, download at github.com/newsmoneym",
       "seen": "2026-12-20T10:36:05+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched PoolPayMiner Mobile (Android) — a standalone app that mines ANY coin on this page straight from your phone, download at github.com/newsmoneymaker/poolpayminer-mobile . Pick a coin from a dropdown, paste your own address for it, set the thread count, and start — the same real foreground-service background mining already proven in the PPC wallet's own",
@@ -126697,7 +126664,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -127119,7 +127086,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -127908,7 +127875,7 @@
     "pool:2026-12-20:4": {
       "title": "Launched the PoolPayCoin mobile wallet (Android) — download at ppc.pool-pay.com/downloads . Send/receive PPC, mine straight to your own address from y",
       "seen": "2026-12-21T13:50:55+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched the PoolPayCoin mobile wallet (Android) — download at ppc.pool-pay.com/downloads . Send/receive PPC, mine straight to your own address from your phone (with a live speedometer and a running estimate of your share of still-confirming blocks, not just a frozen \"wait 100 confirmations\" screen), buy PPC with SOL or USDT (Solana or, now, also BEP20 — whi",
@@ -129185,7 +129152,7 @@
     "gh:1506065144": {
       "title": "AethelBlock/aethelblock-havn-mining-pool",
       "seen": "2026-12-21T18:49:54+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/AethelBlock/aethelblock-havn-mining-pool",
       "links": {
         "pool": "https://aethelblock.com/api/pools"
@@ -129285,7 +129252,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -131283,7 +131250,7 @@
     "gh:1506374692": {
       "title": "KeysteadCoin/keystead",
       "seen": "2026-12-22T03:51:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/KeysteadCoin/keystead",
       "links": {},
       "body": "KeysteadCoin/keystead Keystead (KSTD): a fair-launch Layer-1 with no premine. Four-lane proof of work (SHA-256, Scrypt, RandomX, KawPow), staking, and a self-custody desktop wallet with a built-in miner. Keystead (KSTD): your keys, your ground. A self-custody, one-ecosystem (SC1E) Layer-1 cryptocurrency. Hybrid PoW + PoS with Casper FFG finality, four-lane merged mining (SHA-256, Scrypt, RandomX, KawPow), a 21M hard cap, and no premine. Rust node and desktop wallet with built-in mining, staking and encrypted chat.",
@@ -131381,7 +131348,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -135110,7 +135077,7 @@
     "gh:1508238444": {
       "title": "dashminer00000/dash-miner",
       "seen": "2026-12-23T07:00:49+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/dashminer00000/dash-miner",
       "links": {},
       "body": "dashminer00000/dash-miner Windows NVIDIA KawPow miner for Neurai, Ravencoin, Quai, and Field. Public fee 0.25%. Windows NVIDIA KawPow miner. Pool mining covers Neurai (XNA), Ravencoin (RVN), Quai (QUAI), and Field (FLD). Those coins use the same KawPow job. Any other algorithm stops with an error before GPU work starts. Pearl is recognized and does not submit a share until a Pearl reference hash matches. Visual Studio 2022 Build Tools and the CUDA 13.5 toolkit are required. From this directory run `build.bat`. `RUN-DASH.bat` starts pool mining and starts the process again if it exits. The console keeps a live lap line. Every 60 seconds it prints the average hash rate, average kernel time, and GPU temperature. On one RTX 5060 at a 150 W limit, the current kernel held about 22.5 MH/s across two minutes. Kernel time was about 340 ms and the GPU was about 78 C. The register file is 64 registers per thread, with no local memory. The previous kernel on that card held about 21.2 MH/s for a short run and about 19.5 MH/s for many hours, with 305 accepted shares, 0 rejected, and 2 stale.",
@@ -138584,7 +138551,7 @@
     "pool:2026-12-24:0": {
       "title": "Added six new free tools to the AI-generation Shop at shop.pool-pay.com (and in the PoolPayCoin wallet app's own AI-generation tab, full-APK build): s",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Added six new free tools to the AI-generation Shop at shop.pool-pay.com (and in the PoolPayCoin wallet app's own AI-generation tab, full-APK build): subtitle (.srt) export from the existing Transcribe tool, free text-to-speech (Silero voices), background removal, image upscaling (2x/3x/4x), RU<->EN translation and a Russian grammar/spell checker. Unlike the",
@@ -138671,7 +138638,7 @@
     "pool:2026-12-23:1": {
       "title": "Added two new paid tools to the AI-generation Shop at shop.pool-pay.com (and in the PoolPayCoin wallet app's own AI-generation tab, full-APK build): T",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Added two new paid tools to the AI-generation Shop at shop.pool-pay.com (and in the PoolPayCoin wallet app's own AI-generation tab, full-APK build): Transcribe turns an uploaded audio or video file into a text transcript (2 credits per started minute); Digitize turns an uploaded PDF, DJVU, JPEG or PNG into text, pulling the embedded text layer when there is",
@@ -138758,7 +138725,7 @@
     "pool:2026-12-21:2": {
       "title": "Launched Monero (XMR, rx/0 ) at monero.pool-pay.com ; no new poolpayminer algorithm needed — rx/0 is stock, unmodified RandomX, already supported sinc",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Launched Monero (XMR, rx/0 ) at monero.pool-pay.com ; no new poolpayminer algorithm needed — rx/0 is stock, unmodified RandomX, already supported since this miner's first release. The daemon and wallet are an already-synced, pre-existing setup on a separate server, reached by the pool over a local-only SSH tunnel (same split-server pattern as several other c",
@@ -138845,7 +138812,7 @@
     "pool:2026-12-24:5": {
       "title": "Добавили шесть новых бесплатных инструментов в AI-магазин на shop.pool-pay.com (и во вкладку AI-генерации приложения-кошелька PoolPayCoin, full-сборка",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Добавили шесть новых бесплатных инструментов в AI-магазин на shop.pool-pay.com (и во вкладку AI-генерации приложения-кошелька PoolPayCoin, full-сборка): экспорт субтитров (.srt) из существующей Транскрипции, бесплатная озвучка текста (голоса Silero), удаление фона с фото, увеличение разрешения изображения (2x/3x/4x), перевод RU<->EN и проверка грамотности ру",
@@ -138932,7 +138899,7 @@
     "pool:2026-12-23:6": {
       "title": "Добавили два новых платных инструмента в AI-магазин на shop.pool-pay.com (и во вкладку AI-генерации приложения-кошелька PoolPayCoin, full-сборка): Тра",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Добавили два новых платных инструмента в AI-магазин на shop.pool-pay.com (и во вкладку AI-генерации приложения-кошелька PoolPayCoin, full-сборка): Транскрипция превращает загруженный аудио- или видеофайл в текстовую расшифровку (2 кредита за начатую минуту); Оцифровка превращает загруженный PDF, DJVU, JPEG или PNG в текст — сначала пробует вытащить встроенны",
@@ -139019,7 +138986,7 @@
     "pool:2026-12-21:7": {
       "title": "Запустили Monero (XMR, rx/0 ) на monero.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — rx/0 это обычный, немодифицированный RandomX, по",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили Monero (XMR, rx/0 ) на monero.pool-pay.com ; новый алгоритм в poolpayminer не понадобился — rx/0 это обычный, немодифицированный RandomX, поддерживается с самого первого релиза этого майнера. Демон и кошелёк — уже синхронизированная, ранее существовавшая установка на отдельном сервере, пул обращается к ней через локальный SSH-туннель (та же схема р",
@@ -139106,7 +139073,7 @@
     "pool:2026-12-20:8": {
       "title": "Запустили PoolPayMiner Mobile (Android) — отдельное приложение, которое майнит ЛЮБУЮ монету с этой страницы прямо с телефона, скачать на github.com/ne",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили PoolPayMiner Mobile (Android) — отдельное приложение, которое майнит ЛЮБУЮ монету с этой страницы прямо с телефона, скачать на github.com/newsmoneymaker/poolpayminer-mobile . Выбираете монету из списка, вставляете свой адрес для неё, задаёте число потоков и запускаете — тот же настоящий фоновый майнинг через foreground-сервис, что уже проверен в ма",
@@ -139193,7 +139160,7 @@
     "pool:2026-12-20:9": {
       "title": "Запустили мобильный кошелёк PoolPayCoin (Android) — скачать на ppc.pool-pay.com/downloads . Отправка/приём PPC, майнинг прямо на свой адрес с телефона",
       "seen": "2026-12-24T01:21:08+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://pool-pay.com/",
       "links": {},
       "body": "Запустили мобильный кошелёк PoolPayCoin (Android) — скачать на ppc.pool-pay.com/downloads . Отправка/приём PPC, майнинг прямо на свой адрес с телефона (с живым спидометром и текущей оценкой вашей доли по ещё не подтверждённым блокам, а не просто замороженным экраном «ждите 100 подтверждений»), покупка PPC за SOL или USDT (Solana, а теперь ещё и BEP20 — какая",
@@ -139673,7 +139640,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -141316,7 +141283,7 @@
     "gh:1510266666": {
       "title": "mordelis/tarnelis",
       "seen": "2026-12-24T15:02:56+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/mordelis/tarnelis",
       "links": {},
       "body": "mordelis/tarnelis Tarnelis (TRN) — KawPow GPU Proof-of-Work Cryptocurrency (Whitepaper, Docs & Consensus Source) Tarnelis is a KawPow GPU proof-of-work cryptocurrency. A new block arrives about every 75 seconds and pays **120 TRN**, all of it to the miner who finds the block. No premine, no developer fee, no token sale, no masternodes, no staking. The genesis coinbase is unspendable. - Documentation: [Specification](docs/SPECIFICATION.md) · [Emission](docs/EMISSION.md) · [Mining](docs/MINING.md) · [Architecture](docs/ARCHITECTURE.md) · [Build](docs/BUILD.md) | Algorithm | KawPow (GPU proof of work) | | Genesis | TBD, announced at least 7 days before launch | │   ├── MINING.md │   ├── pow/           256-bit arithmetic and LWMA-3 │   ├── chainparams.*  mainnet / testnet parameters",
@@ -141414,7 +141381,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -141749,7 +141716,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -142269,7 +142236,7 @@
     "gh:1510459802": {
       "title": "amini89/ARVION-Core",
       "seen": "2026-12-24T18:20:50+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/amini89/ARVION-Core",
       "links": {},
       "body": "amini89/ARVION-Core Experimental open-source cryptocurrency and Bitcoin-inspired Proof-of-Work blockchain in C++20; planned GPU mining (KAWPOW), 21M ARV supply, and decentralized payments. Pre-launch research prototype; no live coin, mining rewards, or income claims. # ARVION Core (ARV) — C++ Proof-of-Work Cryptocurrency Blockchain ARVION Core is an experimental, open-source cryptocurrency research project exploring an independent **Proof-of-Work (PoW) blockchain** written in **C++20**. Inspired by Bitcoin's fixed-supply model and decentralized digital payments, ARVION plans GPU mining with KAWPOW. This is a pre-launch prototype: the ARV coin, mining rewards, consensus implementation, and exchange listings do not exist yet, and no income or investment return is promised. > **Pre-launch notice:** ARVION is not Bitcoin, is not a Bitcoin fork, and is not currently a mineable or tradable cryptocurrency. Do not send funds to anyone claiming to sell ARV, offer ARV mining, or guarantee ARV income. ARVION Core aims to become an independent digital currency network for peer-to-peer payments. Its design research explores familiar cryptocurrency concepts—Proof of Work, a capped coin supply, block rewards, halving, GPU mining, and a peer-to-peer node network—while developing a separate codebase. | Network type | Independent blockchain | | Consensus | Proof of Work (PoW) | | Intended mining algorithm | KAWPOW (planned; not implemented) | | Intended mining hardware | GPU (planned) | These are design targets, not a deployed monetary system. The consensus rules, emission arithmetic, genesis allocation, and mining implementation must be completed and independently tested before a public testnet or launch. Bitcoin is the established cryptocurrency that popularized a decentralized Proof-of-Work network and a limited supply. ARVION takes inspiration from those broad design ideas, including a proposed 21-million-unit cap, but it is intended to be a separate blockchain with its own implementation and protocol. The default `main` branch contains early C++",
@@ -142367,7 +142334,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -144502,7 +144469,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -144654,7 +144621,7 @@
     "gh:1511558498": {
       "title": "mordelis/orvand",
       "seen": "2026-12-25T16:20:50+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/mordelis/orvand",
       "links": {},
       "body": "mordelis/orvand Orvand (OVD) — Fair-launch KawPow GPU Proof-of-Work cryptocurrency Orvand is a fair-launch proof-of-work cryptocurrency mined on GPUs with **KawPow** (ProgPoW 0.9.4 + Keccak-f800). A block is found every **100 seconds** and pays **180 OVD**, all of it to the miner. The reward halves every **630,720 blocks**, exactly two years. | Ports | mainnet 31217/31218, testnet 31227/31228, regtest 31237/31238 | | Magic | mainnet `F4 4F 56 44`, testnet `0B B0 A9 BB`, regtest `DA AF 56 44` | | Launch | 0% premine, 0% dev fee, 0% founder reward, 100% mined | - [Mining guide](docs/MINING.md)",
@@ -144752,7 +144719,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -144996,7 +144963,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -145505,7 +145472,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -146876,7 +146843,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -147575,7 +147542,7 @@
     "gh:1512559139": {
       "title": "mordelis/zeldran",
       "seen": "2026-12-26T13:28:55+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/mordelis/zeldran",
       "links": {},
       "body": "mordelis/zeldran Zeldran (ZLD) — Fair-launch KawPow GPU Proof-of-Work cryptocurrency Zeldran is a fair-launch, GPU-only proof-of-work cryptocurrency that uses **KawPow** (ProgPoW 0.9.4 with Keccak-f800). Blocks are targeted every **80 seconds**, and each block pays **96 ZLD** entirely to the miner who finds it. The subsidy is cut in half every **788,400 blocks**, which is exactly two years at the 80-second cadence. | Ports | mainnet 33517/33518, testnet 33527/33528, regtest 33537/33538 | | Magic | mainnet `D9 5A 4C 44`, testnet `26 A5 B3 BB`, regtest `C7 A5 4C 44` | | Launch | 0% premine, 0% dev fee, 0% founder cut, 100% mined from block 1 | - [Mining guide](docs/MINING.md)",
@@ -147673,7 +147640,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -148499,7 +148466,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -148651,7 +148618,7 @@
     "gh:1512887751": {
       "title": "mordelis/brelvox",
       "seen": "2026-12-26T18:40:50+00:00",
-      "last_seen": "2026-12-26T21:35:48+00:00",
+      "last_seen": "2026-12-26T21:38:54+00:00",
       "url": "https://github.com/mordelis/brelvox",
       "links": {},
       "body": "mordelis/brelvox Brelvox (BVX) — KawPow GPU proof-of-work cryptocurrency specification and C++17 consensus reference Brelvox is a fair-launch, GPU-only proof-of-work cryptocurrency built on **KawPow** (ProgPoW 0.9.4 with Keccak-f800). A new block is targeted every **50 seconds**, and each block pays **72 BVX** entirely to the miner who finds it. The subsidy halves every **1,261,440 blocks**, exactly two years at the 50-second cadence. | Ports | mainnet 34617/34618, testnet 34627/34628, regtest 34637/34638 | | Magic | mainnet `E4 42 56 58`, testnet `1B BD A9 A7`, regtest `C4 BD 56 58` | | Launch | 0% premine, 0% dev fee, 0% founder cut, 100% mined from block 1 | - [Mining guide](docs/MINING.md)",
@@ -148749,7 +148716,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -149187,7 +149154,7 @@
         },
         "chain_height_progression": false,
         "rpc_height_progression": false,
-        "checked_at": "2026-12-26T21:35+00:00"
+        "checked_at": "2026-12-26T21:38+00:00"
       },
       "opportunity": {
         "action": "Наблюдать",
@@ -149517,58 +149484,13 @@
       }
     }
   },
-  "last_scan": "2026-12-26T21:35:48+00:00",
+  "last_scan": "2026-12-26T21:38:54+00:00",
   "telegram_update_offset": 229240560,
   "second_user_welcomed": true,
   "agent": {
-    "updated_at": "2026-12-26T21:35:48+00:00",
+    "updated_at": "2026-12-26T21:38:54+00:00",
     "total_scanned": 1569,
     "items": [
-      {
-        "key": "btt:5599371",
-        "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
-        "url": "https://bitcointalk.org/index.php?topic=5599371.0",
-        "source": "Bitcointalk",
-        "score": 11,
-        "status": "ИЗУЧИТЬ",
-        "published": null,
-        "launch_claim": null,
-        "algorithm": "Ethash",
-        "reasons": [
-          "указан GPU-алгоритм: Ethash",
-          "упомянут SOLO",
-          "упомянут майнинг/пул",
-          "есть ссылка на обозреватель из объявления"
-        ],
-        "unknown": [
-          "дата публикации/создания не установлена либо старая",
-          "нет проверенной даты mainnet",
-          "не проверены блоки сети, награда, premine и сложность",
-          "не проверены биржи, объёмы и возможность продажи"
-        ]
-      },
-      {
-        "key": "btt:5600215",
-        "title": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM | No premine | P2P DEX | Mainnet",
-        "url": "https://bitcointalk.org/index.php?topic=5600215.0",
-        "source": "Bitcointalk",
-        "score": 10,
-        "status": "ИЗУЧИТЬ",
-        "published": null,
-        "launch_claim": null,
-        "algorithm": "Ethash",
-        "reasons": [
-          "указан GPU-алгоритм: Ethash",
-          "есть ссылка на обозреватель из объявления",
-          "два последовательных чтения публичного RPC показали рост высоты"
-        ],
-        "unknown": [
-          "дата публикации/создания не установлена либо старая",
-          "дата mainnet не подтверждена",
-          "не проверены блоки сети, награда, premine и сложность",
-          "не проверены биржи, объёмы и возможность продажи"
-        ]
-      },
       {
         "key": "gh:1509582350",
         "title": "BackerVacuum/uzyjlg",
@@ -149588,6 +149510,30 @@
         "unknown": [
           "дата mainnet не подтверждена",
           "репозиторий сам по себе не подтверждает mainnet",
+          "не проверены блоки сети, награда, premine и сложность",
+          "не проверены биржи, объёмы и возможность продажи"
+        ]
+      },
+      {
+        "key": "btt:5599371",
+        "title": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
+        "url": "https://bitcointalk.org/index.php?topic=5599371.0",
+        "source": "Bitcointalk",
+        "score": 8,
+        "status": "ИЗУЧИТЬ",
+        "published": null,
+        "launch_claim": null,
+        "algorithm": "Ethash",
+        "reasons": [
+          "указан GPU-алгоритм: Ethash",
+          "упомянут SOLO",
+          "упомянут майнинг/пул",
+          "есть ссылка на обозреватель из объявления"
+        ],
+        "unknown": [
+          "дата публикации/создания не установлена либо старая",
+          "нет проверенной даты mainnet",
+          "рост цепи и PoW-майнинг ещё не проверены",
           "не проверены блоки сети, награда, premine и сложность",
           "не проверены биржи, объёмы и возможность продажи"
         ]
@@ -149638,6 +149584,29 @@
         ]
       },
       {
+        "key": "btt:5600215",
+        "title": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM | No premine | P2P DEX | Mainnet",
+        "url": "https://bitcointalk.org/index.php?topic=5600215.0",
+        "source": "Bitcointalk",
+        "score": 7,
+        "status": "НАБЛЮДАТЬ",
+        "published": null,
+        "launch_claim": null,
+        "algorithm": "Ethash",
+        "reasons": [
+          "указан GPU-алгоритм: Ethash",
+          "есть ссылка на обозреватель из объявления",
+          "официально указанный публичный RPC вернул свежий блок и Chain ID"
+        ],
+        "unknown": [
+          "дата публикации/создания не установлена либо старая",
+          "дата mainnet не подтверждена",
+          "рост цепи и PoW-майнинг ещё не проверены",
+          "не проверены блоки сети, награда, premine и сложность",
+          "не проверены биржи, объёмы и возможность продажи"
+        ]
+      },
+      {
         "key": "btt:5454663",
         "title": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
         "url": "https://bitcointalk.org/index.php?topic=5454663.0",
@@ -149668,7 +149637,7 @@
       "name": "[ANN] Neurai [XNA] - Layer1 Blockchain 🟣 KAWPOW - GPU mining",
       "source": "Bitcointalk",
       "score": 5,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут майнинг/пул",
       "status": "MONITOR"
     },
@@ -149676,23 +149645,23 @@
       "name": "NRGdigital/gpupool-rvn-solo",
       "source": "GitHub",
       "score": 5,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут SOLO",
       "status": "MONITOR"
     },
     "btt:5600215": {
       "name": "[ANN] Quinvium (QU) | GPU PoW (Ethash) | EVM | No premine | P2P DEX | Mainnet",
       "source": "Bitcointalk",
-      "score": 10,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "score": 7,
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: Ethash; есть ссылка на обозреватель из объявления",
       "status": "MONITOR"
     },
     "btt:5599371": {
       "name": "[ANN] NEX Chain (NEXC) | Ethash PoW | GPU & CPU | Free Solo Miner | EVM + DEX",
       "source": "Bitcointalk",
-      "score": 11,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "score": 8,
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: Ethash; упомянут SOLO",
       "status": "MONITOR"
     },
@@ -149700,7 +149669,7 @@
       "name": "BackerVacuum/uzyjlg",
       "source": "GitHub",
       "score": 8,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: Ethash",
       "status": "MONITOR"
     },
@@ -149708,7 +149677,7 @@
       "name": "amini89/ARVION-Core",
       "source": "GitHub",
       "score": 7,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow",
       "status": "MONITOR"
     },
@@ -149716,7 +149685,7 @@
       "name": "mordelis/orvand",
       "source": "GitHub",
       "score": 6,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow, ProgPoW",
       "status": "MONITOR"
     },
@@ -149724,7 +149693,7 @@
       "name": "mordelis/zeldran",
       "source": "GitHub",
       "score": 6,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow, ProgPoW",
       "status": "MONITOR"
     },
@@ -149732,7 +149701,7 @@
       "name": "IboTheSecond/hartii-kawpow",
       "source": "GitHub",
       "score": 5,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: KawPow, Ethash; упомянут майнинг/пул",
       "status": "MONITOR"
     },
@@ -149740,7 +149709,7 @@
       "name": "mordelis/brelvox",
       "source": "GitHub",
       "score": 6,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "недавняя публикация или создание репозитория; указан GPU-алгоритм: KawPow, ProgPoW",
       "status": "MONITOR"
     },
@@ -149748,7 +149717,7 @@
       "name": "AethelBlock/aethelblock-havn-mining-pool",
       "source": "GitHub",
       "score": 7,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут SOLO",
       "status": "MONITOR"
     },
@@ -149756,13 +149725,13 @@
       "name": "sealnetchain/sealnet-wallet",
       "source": "GitHub",
       "score": 5,
-      "last_reviewed": "2026-12-26T21:35:48+00:00",
+      "last_reviewed": "2026-12-26T21:38:54+00:00",
       "reason": "указан GPU-алгоритм: KawPow; упомянут майнинг/пул",
       "status": "MONITOR"
     }
   },
   "tracking_stats": {
-    "added": 3,
+    "added": 2,
     "removed": 2,
     "active": 12,
     "github_rechecked": 1
@@ -150744,7 +150713,7 @@
   },
   "mining_readiness_counts": {
     "excluded": 1484,
-    "rpc_height_advanced": 3,
+    "rpc_head_reported": 3,
     "announcement_only": 77,
     "activity_reported": 5
   },
@@ -150773,514 +150742,514 @@
   },
   "evidence_history": {
     "gh-1457186269": {
-      "last_stage": "rpc_height_advanced",
+      "last_stage": "rpc_head_reported",
       "project_group": "rpc-chain-52401",
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5599371": {
-      "last_stage": "rpc_height_advanced",
+      "last_stage": "rpc_head_reported",
       "project_group": "rpc-chain-6396",
       "last_alert_marker": "rpc-chain-6396",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5600215": {
-      "last_stage": "rpc_height_advanced",
+      "last_stage": "rpc_head_reported",
       "project_group": "rpc-chain-52401",
       "last_alert_marker": "rpc-chain-52401",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5592609": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "tg:miningrelease:282": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5600588": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5598084": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5585639": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-12-22T21:25:56+00:00|||Gaelium|129016.0|Gaelium|129016||",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5454663": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-09-09T21:57:12.926993+00:00|2026||Neurai|1925596.0|Neurai|1925596||",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5580923": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5599212": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1378145059": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1331695630": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1358085564": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1435891442": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1483597720": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5601792": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1332287936": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5584510": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5601919": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1341713287": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1314603473": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1486908073": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602227": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5601297": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1488479268": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1490128056": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602499": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1484134775": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1475901328": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:3238497": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-12-25T10:35:45.951965+00:00|1632|||||||",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1466862249": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1366474355": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602680": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602679": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602714": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1488521991": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1485628395": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1496466728": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1319094884": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1443601267": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602958": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1483884352": {
       "last_stage": "activity_reported",
       "project_group": null,
       "last_alert_marker": "Mining Scan|2026-12-26T14:45:53.951250+00:00|899|||||||",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5602716": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1497793371": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1500988393": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1501206412": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1279686745": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5603368": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1504134772": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5603487": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1497656726": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5603589": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1340231948": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1444000813": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1469344090": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1490752575": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1375111357": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1404627319": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1493514229": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1509582350": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1510266666": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5603979": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1510459802": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1494765491": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1492087730": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1511165960": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1494664412": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1473789221": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1511558498": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5604096": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1459345804": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5604119": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1501940914": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1506374692": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1512146590": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1495659686": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1512559139": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1498286221": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1512887751": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "btt:5604202": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1504370102": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1506065144": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1420582009": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     },
     "gh:1512704410": {
       "last_stage": "announcement_only",
       "project_group": null,
       "last_alert_marker": "",
-      "checked_at": "2026-12-26T21:35:48+00:00"
+      "checked_at": "2026-12-26T21:38:54+00:00"
     }
   },
   "pool_directory": {
@@ -151291,7 +151260,7 @@
     "source": "https://mining-scan.com/api/export/pools"
   },
   "gpu_support_status": {
-    "readmes_checked": 2,
+    "readmes_checked": 0,
     "projects_with_claims": 0,
     "model_claims": 0,
     "source": "public GitHub READMEs"
@@ -151335,7 +151304,7 @@
     "threads_with_warnings": 0
   },
   "public_explorer_status": {
-    "readmes_checked": 2,
+    "readmes_checked": 0,
     "api_checked": 0,
     "explorers_reporting_recent_blocks": 0,
     "unverified_identity": 0,
@@ -151384,21 +151353,21 @@
   },
   "evm_rpc_stats": {
     "configured_networks": 2,
-    "rpc_checks": 2,
+    "rpc_checks": 0,
     "available": 2,
-    "height_advanced": 2
+    "height_advanced": 0
   },
-  "last_discovery": "2026-12-26T21:35:48+00:00",
+  "last_discovery": "2026-12-26T21:38:54+00:00",
   "scan_health": {
     "status": "complete",
-    "started_at": "2026-12-26T21:35:48+00:00",
-    "sources_available": 14
+    "started_at": "2026-12-26T21:38:54+00:00",
+    "sources_available": 11
   },
   "source_health": {
     "github": {
-      "successful_queries": 6,
-      "items": 44,
-      "readmes_checked": 4
+      "successful_queries": 3,
+      "items": 15,
+      "readmes_checked": 0
     },
     "https://bitcointalk.org/index.php?board=159.0": {
       "status": "error",
@@ -151470,7 +151439,7 @@
     "gh:1499952718": {
       "title": "Veinium/veinium",
       "url": "https://github.com/Veinium/veinium",
-      "last_seen": "2026-12-26T21:35:48.998535+00:00",
+      "last_seen": "2026-12-26T21:38:54.318095+00:00",
       "status": "prelaunch_unverified"
     },
     "gh:1506572806": {
